@@ -203,9 +203,9 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
   - Ventana con fichas, objeto del SBDB o de los ejemplos, gráficas apiladas y resumen.
   - Presentación, ícono, idiomas y barra de la familia desde el primer commit.
 - **0.2:** visor de órbitas con animación, resonancias, encuentros, catálogo del MPC por familias, órbitas a mano, los dos PDF.
-- **0.3:** problema restringido de 3 cuerpos en el sistema rotante (modo didáctico), y la estimación previa.
 - **0.2 (integradores):** Wisdom–Holman, híbrido tipo EVORB, RMVS3 y el cambio de Mercury, para 10⁵–10⁶ años
   (adelantado desde la 0.4).
+- **0.3:** problema restringido de 3 cuerpos en el sistema rotante (modo didáctico), y la estimación previa del tiempo.
 - **0.5:** DE440 en 1550–2650, plano b, importar órbitas de Astrographia.
 - **Después:** familias enteras en una corrida, criterios D, fragmentación y catálogo de elementos.
 
