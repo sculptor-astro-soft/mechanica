@@ -17,6 +17,16 @@ typedef struct {
     unsigned perturbers;    /* bits: 1 << MC_MERCURY … 1 << MC_NEPTUNE */
     int    moon_apart;      /* la Tierra y la Luna por separado (si no, su baricentro) */
     int    threads;         /* 0: todos los procesadores */
+    int    problem;         /* 0: 2 cuerpos, 1: 3 cuerpos, 2: N cuerpos */
+    int    planet3;         /* McBodyId del planeta del problema de 3 cuerpos */
+    int    circular3;
+    int    use_ng;          /* fuerzas no gravitacionales del JPL */
+    int    horizons;        /* los planetas del comienzo desde Horizons */
+    double every_days;      /* cada cuánto guardar; 0 = automático */
+    double step_days;       /* paso del integrador; 0 = el recomendado */
+    unsigned fields;        /* MC_OUT_* */
+    int    format;          /* McFormat */
+    int    energy, planet_elements;
 } Settings;
 
 #define MC_CLONES_MAX 100
