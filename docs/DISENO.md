@@ -4,7 +4,7 @@ App de escritorio de Sculptor Astro Soft de **integración numérica de 2, 3 y N
 
 Es una **herramienta teórica**: solo integra y analiza. Las efemérides de la noche, los eclipses y las ocultaciones van en **Ephemerides**, que es otra app.
 
-Repo: `sculptor-astro-soft/mechanica`. Ya existe, es **público** y por ahora tiene solo el README. Descripción:
+Repo: `sculptor-astro-soft/mechanica` (público). Descripción:
 > Numerical integration of 2, 3 and N bodies: asteroids, comets and planets, with clones, close encounters and resonances. C + GTK2
 
 ---
@@ -135,7 +135,7 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
 
 ---
 
-## 3. Propuesta para escritorio (para discutir en el chat nuevo)
+## 3. Propuesta para escritorio
 
 ### Ventana
 - **Izquierda, pestaña «Corridas»:**
@@ -174,12 +174,8 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
 - **Catálogo propio tipo AstDyS** de elementos propios o medios.
 
 ### Presentación
-- **Medallón:** en el aro de astrolabio dorado (#d9b054 sobre noche #0b1220), una órbita planetaria circular y una órbita de cometa excéntrica que se abre en un abanico de clones, con un pequeño encuentro marcado.
-  - Se dibuja en `uranographia/tools/splash_art.py`, como los demás.
-- **Lema en inglés**, en la línea de los otros:
-  - «Orbits, integrated over the ages»
-  - «Celestial mechanics, step by step»
-  - «Many bodies, one sky»
+- **Medallón y lema:** decididos, ver la sección 0. La propuesta original (una órbita de cometa que se abre en un
+  abanico de clones) quedó como variante en `tools/splash_art_mechanica.py`.
 
 ---
 
