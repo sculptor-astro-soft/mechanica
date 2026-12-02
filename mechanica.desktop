@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Mechanica
+GenericName=Orbit integrator
+GenericName[es]=Integrador de órbitas
+GenericName[fr]=Intégrateur d'orbites
+GenericName[pt]=Integrador de órbitas
+Comment=Numerical integration of 2, 3 and N bodies: asteroids, comets and planets, with clones, close encounters and resonances
+Comment[es]=Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, con clones, encuentros cercanos y resonancias
+Exec=mechanica
+Icon=sculptor-astro-soft
+Terminal=false
+Categories=Education;Science;Astronomy;
