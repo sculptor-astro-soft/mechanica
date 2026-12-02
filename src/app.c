@@ -858,9 +858,6 @@ int main(int argc, char **argv)
                     rp_use_preset(a, k);
                 }
         }
-#ifdef MC_SHOT_REFS
-    mc_refs_dialog(a);
-#endif
     gtk_main();
     views_stop(&a->views);
     rp_store(a);
