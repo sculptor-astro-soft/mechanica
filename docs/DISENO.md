@@ -46,8 +46,9 @@ Repo: `sculptor-astro-soft/mechanica` (público). Descripción:
   (3 y N cuerpos). Se muestran solo las pestañas que corresponden al problema.
 - **Corridas**: varios objetos por corrida, cada uno con sus clones; las órbitas se bajan del SBDB con su
   covarianza y se llevan a la época común integrándolas antes de empezar. Familias enteras, más adelante.
-- **Tomado sin confirmar** (se puede cambiar): el modo didáctico es un tipo de corrida (con la vista «Sistema
-  rotante»), el catálogo del MPC va empaquetado y se puede bajar para actualizarlo, y el techo de clones es 100.
+- **Tomado sin confirmar** (se puede cambiar): el sistema rotante es una pestaña de las corridas de 3 cuerpos (no
+  un modo aparte), el catálogo del MPC va empaquetado (`data/catalog/`, el de Orbit Lab; también con `--catalog`)
+  y el techo de clones es 100.
 
 
 ## 1. Lo común a la familia de escritorio (decidido)
