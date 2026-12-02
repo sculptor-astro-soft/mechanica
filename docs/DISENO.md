@@ -20,6 +20,19 @@ Repo: `sculptor-astro-soft/mechanica` (público). Descripción:
   (Rein & Spiegel 2015, Wisdom & Holman 1991, Levison & Duncan 1994, Chambers 1999, …), citándolos, sin traducir
   código de REBOUND (GPL v3), SWIFT ni Mercury; esos programas sirven solo para comparar resultados en las
   pruebas. Mientras tanto el repo va sin LICENSE.
+- **Integradores** (2-dic-2026): además de portar IAS15, la 0.2 trae los simplécticos para 10⁵–10⁶ años, escritos
+  desde los artículos: Wisdom–Holman, un híbrido al estilo de **EVORB** (Fernández, Gallardo y Brunini 2002: segundo
+  orden y Bulirsch–Stoer en los encuentros; se compara con ORBE), RMVS3 de SWIFT y el cambio de Chambers (Mercury).
+- **El paso**: el programa muestra el paso con el que la corrida sale bien, 1/40 del período más corto entre los
+  planetas integrados y los objetos; el usuario puede elegir uno más chico, nunca uno más largo. En IAS15 es el paso
+  máximo. La salida va cada tanto (configurable), nunca más fina que el paso.
+- **Salida configurable**: elementos asteroidales o cometarios, posición y velocidad heliocéntricas, q mínima y e
+  máxima por intervalo, T_J; energía del sistema; elementos de los planetas. CSV o binario (64 o 32 bits). El
+  espacio en disco se calcula antes de correr (partículas × muestras × columnas).
+- **Problemas**: 2 cuerpos (el Sol), 3 cuerpos (el Sol y un planeta a elección, en órbita **circular o real**, a
+  elección) y N cuerpos (los perturbadores elegidos).
+- **Corridas**: varios objetos por corrida, cada uno con sus clones; las órbitas se bajan del SBDB con su
+  covarianza y se llevan a la época común integrándolas antes de empezar. Familias enteras, más adelante.
 - **Tomado sin confirmar** (se puede cambiar): el modo didáctico es un tipo de corrida (con la vista «Sistema
   rotante»), el catálogo del MPC va empaquetado y se puede bajar para actualizarlo, y el techo de clones es 100.
 
@@ -182,16 +195,19 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
 ## 4. Hoja de ruta tentativa
 
 - **0.1:**
-  - Motor IAS15 + planetas (VSOP87A/ELP sin red, Horizons con red) + clones + eventos.
+  - Motor IAS15 + planetas (VSOP87A/ELP sin red, Horizons con red) + clones + eventos. **Hecho.**
+  - SBDB con covarianza, varios objetos, época común, 2/3/N cuerpos, salida configurable con el espacio estimado,
+    el paso recomendado. **Hecho.**
   - Las pruebas de Orbit Lab pasando en `make test`.
   - Línea de comandos `--run`.
   - Ventana con fichas, objeto del SBDB o de los ejemplos, gráficas apiladas y resumen.
   - Presentación, ícono, idiomas y barra de la familia desde el primer commit.
 - **0.2:** visor de órbitas con animación, resonancias, encuentros, catálogo del MPC por familias, órbitas a mano, los dos PDF.
-- **0.3:** fuerzas no gravitacionales, problema restringido de 3 cuerpos en el sistema rotante (modo didáctico), y la estimación previa.
-- **0.4:** simbléctico híbrido (WH + RMVS3 / Mercury) para 10⁵–10⁶ años.
+- **0.2 (integradores):** Wisdom–Holman, híbrido tipo EVORB, RMVS3 y el cambio de Mercury, para 10⁵–10⁶ años
+  (adelantado desde la 0.4).
+- **0.3:** problema restringido de 3 cuerpos en el sistema rotante (modo didáctico), y la estimación previa del tiempo.
 - **0.5:** DE440 en 1550–2650, plano b, importar órbitas de Astrographia.
-- **Después:** criterios D, fragmentación y catálogo de elementos.
+- **Después:** familias enteras en una corrida, criterios D, fragmentación y catálogo de elementos.
 
 ## 5. Pendiente de decidir
 - La **licencia**: GPL v3 como la familia, BSD, o BSD en `core/` y GPL en la interfaz.

@@ -15,7 +15,7 @@ CFLAGS    ?= -O2 -g
 CFLAGS    += -std=gnu99 -Wall -Wextra -Wno-unused-parameter
 # Archivos de más de 2 GB también en sistemas de 32 bits.
 CPPFLAGS  += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE
-LDLIBS    += -lm
+LDLIBS    += -lm -pthread
 
 # Sin los archivos de desarrollo de GTK 2, pkg-config no devuelve nada y el compilador se detiene en
 # «glib.h: No such file or directory». Se avisa antes, solo si se compila el programa (las pruebas no usan GTK).
@@ -38,8 +38,9 @@ I18N    = -DGETTEXT_PACKAGE='"mechanica"' -DLOCALEDIR='"$(LOCALEDIR)"'
 
 APP  = mechanica
 # core/: el motor, sin GTK (portado de Orbit Lab, engine/). Se prueba con make test.
-CORE = core/bodies.o core/kepler.o core/presets.o
-SRC  = src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o src/mc_icons.o src/i18n.o src/app.o
+CORE = core/bodies.o core/kepler.o core/presets.o core/json.o core/ias15.o core/ephem.o core/forces.o \
+       core/planets.o core/particle.o core/orbit.o core/run.o core/runfile.o
+SRC  = src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o src/mc_icons.o src/i18n.o src/runpanel.o src/app.o
 
 all: $(APP) $(MO)
 
@@ -71,17 +72,18 @@ test: tests/test_core
 
 asan:
 	$(CC) $(CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lm
+	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lm -pthread
 	./tests/test_core_asan
 
 # Sin «install -D» (GNU): así también anda con el install de los BSD.
 SHARE = $(DESTDIR)$(PREFIX)/share
 install: $(APP) $(MO)
-	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts \
+	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/ephem \
 	  $(SHARE)/applications $(SHARE)/doc/mechanica
 	install -m 755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
 	install -m 644 data/themes/classic.gtkrc data/themes/night.gtkrc $(DESTDIR)$(DATADIR)/themes/
 	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
+	install -m 644 data/ephem/* $(DESTDIR)$(DATADIR)/ephem/
 	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/mechanica.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
 	install -m 644 mechanica.desktop $(SHARE)/applications/
