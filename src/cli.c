@@ -10,6 +10,7 @@
 #include "../core/orbit.h"
 #include "../core/presets.h"
 #include "../core/run.h"
+#include "views.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -41,7 +42,9 @@ static void usage(void)
              "  mechanica --run corrida.json [--out DIR] integra una corrida guardada\n"
              "  mechanica --version\n\n"
              "Opciones de --new:\n"
-             "  --years N            años (negativo: hacia el pasado; 100)\n"
+             "  --title NOMBRE       el nombre de la corrida («Integración N»)\n"
+             "  --catalog            los objetos del catálogo del MPC que viene con el programa (sin red ni covarianza)\n"
+             "  --years N            años (negativo: hacia el pasado; 100). En 2 cuerpos no cuenta: un período\n"
              "  --start JD           comienzo (la época de la primera órbita)\n"
              "  --clones N           clones por objeto, desde la covarianza (0; hasta 100)\n"
              "  --lov                clones a lo largo de la línea de variaciones\n"
@@ -53,12 +56,12 @@ static void usage(void)
              "  --horizons           los planetas del comienzo desde Horizons (si no, VSOP87A/ELP)\n"
              "  --no-nongrav         sin las fuerzas no gravitacionales\n"
              "  --step DÍAS          paso del integrador; más chico que el recomendado para más precisión\n"
-             "                       (1/40 del período más corto; en IAS15, el paso máximo)\n"
-             "  --every DÍAS         cada cuánto guardar, nunca menos que el paso (unas 8 muestras por órbita)\n"
+             "                       (el máximo: 1/20 del período más corto, 1/400 en 2 cuerpos; en IAS15, el paso máximo)\n"
+             "  --every DÍAS         cada cuánto guardar, nunca menos que el paso (diez pasos, no más de 5000 muestras)\n"
              "  --save LISTA         ast,com,xyz,ext,tj: elementos asteroidales, cometarios, x y z vx vy vz,\n"
              "                       q mínima y e máxima, T_J (ast,ext,tj)\n"
              "  --format csv|f64|f32 archivos de texto o binarios\n"
-             "  --planet-elements    guardar también los elementos de los planetas\n"
+             "  --no-planet-elements sin planets.csv (lo usan las vistas Órbitas, Rotante y Resonancias)\n"
              "  --no-energy          sin energy.csv\n"
              "  --threads N          hilos (todos)\n"
              "  --estimate           solo calcular el espacio en disco y armar run.json\n"
@@ -150,8 +153,10 @@ static void print_plan(const McRunConfig *c)
     int who;
     double rec = mc_run_recommended_step(c, &who);
     const char *of = who >= MC_NBODIES ? c->objects[who - MC_NBODIES].name : who >= 0 ? _(MC_BODIES[who].name) : "?";
-    printf(_("Paso: %.4g días (recomendado %.4g: 1/40 del período de %s; en IAS15 es el paso máximo)\n"), mc_run_step(c), rec, of);
-    if (c->step_days > rec) printf(_("  El paso pedido (%.4g días) es más largo que el recomendado: se usa el recomendado.\n"), c->step_days);
+    printf(c->problem == MC_PROBLEM_TWO ? _("Paso: %.4g días (máximo %.4g: 1/400 del período de %s; en IAS15 es el paso máximo)\n")
+                                        : _("Paso: %.4g días (máximo %.4g: 1/20 del período de %s; en IAS15 es el paso máximo)\n"),
+           mc_run_step(c), rec, of);
+    if (c->step_days > rec) printf(_("  El paso pedido (%.4g días) es más largo que el máximo: se usa el máximo.\n"), c->step_days);
     if (c->out.interval_days > 0 && c->out.interval_days < mc_run_step(c))
         printf(_("  La salida pedida (cada %.4g días) es más fina que el paso: se guarda en cada paso.\n"), c->out.interval_days);
     char sz[32];
@@ -235,12 +240,15 @@ static int new_run(int argc, char **argv, int at)
     mc_run_config_default(&c);
     GPtrArray *queries = g_ptr_array_new();
     const char *out = NULL;
-    int clones = 0, lov = 0, horizons = 0, no_ng = 0, estimate = 0;
+    int clones = 0, lov = 0, horizons = 0, no_ng = 0, estimate = 0, from_catalog = 0;
     for (int i = at + 1; i < argc; i++) {
         const char *a = argv[i];
         const char *v = i + 1 < argc ? argv[i + 1] : NULL;
 #define NEED() do { if (!v) { fprintf(stderr, _("mechanica: %s necesita un valor\n"), a); return 2; } i++; } while (0)
         if (!strcmp(a, "--years")) { NEED(); c.years = atof(v); }
+        else if (!strcmp(a, "--title")) { NEED(); snprintf(c.title, sizeof c.title, "%s", v); }
+        else if (!strcmp(a, "--catalog")) from_catalog = 1;
+        else if (!strcmp(a, "--no-planet-elements")) c.out.planets = 0;
         else if (!strcmp(a, "--step")) { NEED(); c.step_days = atof(v); }
         else if (!strcmp(a, "--start")) { NEED(); c.start = atof(v); }
         else if (!strcmp(a, "--clones")) { NEED(); clones = atoi(v); }
@@ -303,6 +311,26 @@ static int new_run(int argc, char **argv, int at)
     char err[2048], url[1024];
     for (guint k = 0; k < queries->len; k++) {
         const char *q = g_ptr_array_index(queries, k);
+        if (from_catalog) {
+            int n;
+            const CatEntry *cat = catalog_get(&n, NULL), *hit = NULL;
+            for (int j = 0; cat && j < n && !hit; j++) {
+                const char *sp = strchr(cat[j].name, ' ');
+                if (!g_ascii_strcasecmp(cat[j].name, q) || !g_ascii_strcasecmp(cat[j].query, q) ||
+                    (sp && !g_ascii_strcasecmp(sp + 1, q)))
+                    hit = &cat[j];
+            }
+            if (!hit) { fprintf(stderr, _("mechanica: «%s» no está en el catálogo del MPC\n"), q); return 1; }
+            McObjectSpec *s = &c.objects[c.nobjects++];
+            snprintf(s->name, sizeof s->name, "%s", hit->name);
+            snprintf(s->des, sizeof s->des, "%s", hit->query);
+            s->comet = catalog_is_comet(hit->cls);
+            s->orbit.epoch = hit->epoch; s->orbit.q = hit->q; s->orbit.e = hit->e; s->orbit.tp = hit->tp;
+            s->orbit.node = hit->node; s->orbit.peri = hit->peri; s->orbit.i = hit->i;
+            s->ng_years = NAN;
+            printf(_("%s (catálogo del MPC), época JD %.1f, q=%.6f e=%.6f i=%.4f°\n"), hit->name, hit->epoch, hit->q, hit->e, hit->i);
+            continue;
+        }
         mc_sbdb_url(q, url, sizeof url);
         printf(_("SBDB: %s… "), q);
         fflush(stdout);

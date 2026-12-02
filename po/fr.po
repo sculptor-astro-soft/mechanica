@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mechanica\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/mechanica/issues\n"
-"POT-Creation-Date: 2026-12-02 15:05-0300\n"
+"POT-Creation-Date: 2026-12-02 20:13-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Français\n"
@@ -13,6 +13,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: core/bodies.c:7
 msgid "Sol"
@@ -134,95 +135,73 @@ msgstr ""
 "Le premier visiteur interstellaire : orbite hyperbolique, quittant le "
 "Système solaire."
 
-#: src/app.c:38 src/app.c:679
+#: src/app.c:40 src/app.c:773
 msgid "Resumen"
 msgstr "Résumé"
 
-#: src/app.c:38 src/app.c:680
+#: src/app.c:40 src/app.c:774
 msgid "Gráficas"
 msgstr "Graphiques"
 
-#: src/app.c:38 src/app.c:680
+#: src/app.c:40 src/app.c:774
 msgid "Órbitas"
 msgstr "Orbites"
 
-#: src/app.c:38 src/app.c:681
+#: src/app.c:40 src/app.c:775
+msgid "Rotante"
+msgstr "Tournant"
+
+#: src/app.c:40 src/app.c:775
 msgid "Resonancias"
 msgstr "Résonances"
 
-#: src/app.c:39 src/app.c:681
+#: src/app.c:41 src/app.c:776
 msgid "Encuentros"
 msgstr "Rencontres"
 
-#: src/app.c:44
-msgid ""
-"Las gráficas apiladas de los elementos contra el tiempo, con los clones en "
-"línea fina y el objeto nominal grueso, son lo próximo de la 0.1. Mientras "
-"tanto, los datos de cada corrida están en su carpeta (CSV o binario)."
-msgstr ""
-"Les graphiques empilés des éléments en fonction du temps, avec les clones en"
-" trait fin et l'objet nominal en gras, sont la prochaine étape de la 0.1. En"
-" attendant, les données de chaque intégration sont dans son dossier (CSV ou "
-"binaire)."
-
-#: src/app.c:46
-msgid ""
-"El visor con deslizador de tiempo, animación y vector al perihelio llega en "
-"la 0.2."
-msgstr ""
-"La visionneuse avec curseur de temps, animation et vecteur vers le périhélie"
-" arrive dans la 0.2."
-
-#: src/app.c:47
-msgid ""
-"El ángulo crítico σ contra el tiempo y los planos a–e, a–i y a–q con las "
-"resonancias llegan en la 0.2."
-msgstr ""
-"L'angle critique σ en fonction du temps et les plans a–e, a–i et a–q avec "
-"les résonances arrivent dans la 0.2."
-
-#: src/app.c:48
-msgid ""
-"Cada encuentro con las dos órbitas en ese momento y el camino alrededor del "
-"planeta llega en la 0.2."
-msgstr ""
-"Chaque rencontre, avec les deux orbites à ce moment et le trajet autour de "
-"la planète, arrive dans la 0.2."
-
-#: src/app.c:156
-msgid ""
-"Escala de raíz cuadrada de la distancia; en línea punteada, los planetas que"
-" no se integran."
-msgstr ""
-"Échelle en racine carrée de la distance ; en pointillé, les planètes qui ne "
-"sont pas intégrées."
-
-#: src/app.c:199
+#: src/app.c:162
 msgid "2 cuerpos: el Sol y los objetos"
 msgstr "2 corps : le Soleil et les objets"
 
-#: src/app.c:201
+#: src/app.c:164
 #, c-format
 msgid "3 cuerpos: el Sol y %s (%s)"
 msgstr "3 corps : le Soleil et %s (%s)"
 
-#: src/app.c:202 src/runpanel.c:661
+#: src/app.c:165
 msgid "órbita circular"
 msgstr "orbite circulaire"
 
-#: src/app.c:202
+#: src/app.c:165
 msgid "órbita real"
 msgstr "orbite réelle"
 
-#: src/app.c:204
+#: src/app.c:167
 msgid "N cuerpos: el Sol"
 msgstr "N corps : le Soleil"
 
-#: src/app.c:207
+#: src/app.c:170
 msgid " (la Tierra y la Luna aparte)"
 msgstr " (la Terre et la Lune séparées)"
 
-#: src/app.c:210
+#: src/app.c:175
+#, c-format
+msgid ""
+"\n"
+"Un período orbital: %.6g años (%.6g días)"
+msgstr ""
+"\n"
+"Une période orbitale : %.6g ans (%.6g jours)"
+
+#: src/app.c:176
+msgid ""
+"\n"
+"Un período orbital"
+msgstr ""
+"\n"
+"Une période orbitale"
+
+#: src/app.c:177
 #, c-format
 msgid ""
 "\n"
@@ -231,37 +210,47 @@ msgstr ""
 "\n"
 "%.6g ans vers %s"
 
-#: src/app.c:210
+#: src/app.c:177
 msgid "atrás"
 msgstr "l'arrière"
 
-#: src/app.c:210
+#: src/app.c:177
 msgid "adelante"
 msgstr "l'avant"
 
-#: src/app.c:213
+#: src/app.c:180
 #, c-format
 msgid ", %d clones"
 msgstr ", %d clones"
 
-#: src/app.c:214
+#: src/app.c:181
 msgid " · IAS15"
 msgstr " · IAS15"
 
-#: src/app.c:217
+#: src/app.c:184
 #, c-format
 msgid ""
 "\n"
-"Del año %.2f al %.2f%s · planetas de %s · %.1f s de cálculo · error de energía %.1e"
+"Del año %.2f al %.2f%s · %.1f s de cálculo"
 msgstr ""
 "\n"
-"De l'année %.2f à %.2f%s · planètes de %s · %.1f s de calcul · erreur d'énergie %.1e"
+"De l'année %.2f à %.2f%s · %.1f s de calcul"
 
-#: src/app.c:219
+#: src/app.c:186
 msgid " (detenida)"
 msgstr " (arrêtée)"
 
-#: src/app.c:223
+#: src/app.c:189
+#, c-format
+msgid " · planetas de %s"
+msgstr " · planètes de %s"
+
+#: src/app.c:190
+#, c-format
+msgid " · error de energía %.1e"
+msgstr " · erreur d'énergie %.1e"
+
+#: src/app.c:192
 #, c-format
 msgid ""
 "\n"
@@ -270,7 +259,7 @@ msgstr ""
 "\n"
 "%.0f échantillons tous les %.4g jours, en %s · %.1f Mo sur le disque"
 
-#: src/app.c:226
+#: src/app.c:195
 msgid ""
 "\n"
 "Todavía sin resultados (en curso o interrumpida)."
@@ -278,27 +267,36 @@ msgstr ""
 "\n"
 "Pas encore de résultats (en cours ou interrompue)."
 
-#: src/app.c:252
+#: src/app.c:222
 #, c-format
-msgid "<b>%s</b>: %d partículas · %d activas"
-msgstr "<b>%s</b> : %d particules · %d actives"
+msgid "%d partícula"
+msgid_plural "%d partículas"
+msgstr[0] "%d particule"
+msgstr[1] "%d particules"
 
-#: src/app.c:254
+#: src/app.c:223
+#, c-format
+msgid " · %d activa"
+msgid_plural " · %d activas"
+msgstr[0] " · %d active"
+msgstr[1] " · %d actives"
+
+#: src/app.c:225
 #, c-format
 msgid " · %d chocaron con un planeta"
 msgstr " · %d ont percuté une planète"
 
-#: src/app.c:255
+#: src/app.c:226
 #, c-format
 msgid " · %d cayeron al Sol"
 msgstr " · %d sont tombées dans le Soleil"
 
-#: src/app.c:256
+#: src/app.c:227
 #, c-format
 msgid " · %d eyectadas"
 msgstr " · %d éjectées"
 
-#: src/app.c:262
+#: src/app.c:233
 #, c-format
 msgid ""
 "\n"
@@ -307,11 +305,11 @@ msgstr ""
 "\n"
 "    %s : %.0f rencontres dans %.0f particules ; la plus proche à %.5f au (%.0f km) en l'année %.2f"
 
-#: src/app.c:283
+#: src/app.c:254
 msgid "Ninguna corrida elegida"
 msgstr "Aucune intégration choisie"
 
-#: src/app.c:285
+#: src/app.c:256
 msgid ""
 "Elegí un objeto en la pestaña «Objetos» (a la izquierda) y armá la corrida en el panel de la derecha: clones, perturbadores, cuántos años y hacia dónde.\n"
 "\n"
@@ -321,7 +319,7 @@ msgstr ""
 "\n"
 "Les exemples sont là pour commencer : le passage d'Apophis en 2029, le quasi-satellite Kamoʻoalewa, le fer à cheval de Cruithne, la résonance 3:2 de Pluton avec Neptune."
 
-#: src/app.c:302
+#: src/app.c:273
 #, c-format
 msgid ""
 "<b>Corrida sugerida</b>\n"
@@ -330,16 +328,16 @@ msgstr ""
 "<b>Intégration suggérée</b>\n"
 "%.0f ans, %d clones"
 
-#: src/app.c:303
+#: src/app.c:274
 msgid ", la Luna como cuerpo aparte"
 msgstr ", la Lune comme corps à part"
 
-#: src/app.c:304
+#: src/app.c:275
 #, c-format
 msgid ", fuerzas no gravitacionales durante %.0f años"
 msgstr ", forces non gravitationnelles pendant %.0f ans"
 
-#: src/app.c:305
+#: src/app.c:276
 msgid ""
 "\n"
 "Perturbadores: "
@@ -347,7 +345,7 @@ msgstr ""
 "\n"
 "Perturbateurs : "
 
-#: src/app.c:312
+#: src/app.c:283
 #, c-format
 msgid ""
 "\n"
@@ -358,255 +356,234 @@ msgstr ""
 "\n"
 "L'orbite et sa covariance sont téléchargées depuis le SBDB du JPL (requête « %s ») au moment d'intégrer."
 
-#: src/app.c:376
+#: src/app.c:316
+msgid "MPC, sin covarianza"
+msgstr "MPC, sans covariance"
+
+#: src/app.c:331
+#, c-format
+msgid "%s agregado con los elementos del MPC (época JD %.1f, sin covarianza)"
+msgstr "%s ajouté avec les éléments du MPC (époque JD %.1f, sans covariance)"
+
+#: src/app.c:348
+#, c-format
+msgid ""
+"%s · q %.4f ua · e %.4f · i %.2f° · a %.4f ua · H %.1f — doble clic: agregar"
+" a la corrida nueva"
+msgstr ""
+"%s · q %.4f ua · e %.4f · i %.2f° · a %.4f ua · H %.1f — double-clic : "
+"ajouter à la nouvelle intégration"
+
+#: src/app.c:382
+msgid "Agregar con los elementos del MPC (sin covarianza)"
+msgstr "Ajouter avec les éléments du MPC (sans covariance)"
+
+#: src/app.c:383
+msgid "Bajar del JPL, con covarianza y fuerzas no gravitacionales"
+msgstr "Télécharger du JPL, avec covariance et forces non gravitationnelles"
+
+#: src/app.c:450
 msgid "Ejemplos"
 msgstr "Exemples"
 
-#: src/app.c:382 src/cli.c:73 src/runpanel.c:747
+#: src/app.c:456 src/cli.c:76 src/runpanel.c:1105
 msgid "años"
 msgstr "ans"
 
-#: src/app.c:388
-msgid "Cercanos a la Tierra (NEO)"
-msgstr "Géocroiseurs (NEO)"
-
-#: src/app.c:388
-msgid "Hungarias"
-msgstr "Hungaria"
-
-#: src/app.c:388
-msgid "Cinturón principal, brillantes"
-msgstr "Ceinture principale, brillants"
-
-#: src/app.c:389
-msgid "Hildas"
-msgstr "Hilda"
-
-#: src/app.c:389
-msgid "Troyanos de Júpiter"
-msgstr "Troyens de Jupiter"
-
-#: src/app.c:389
-msgid "Centauros"
-msgstr "Centaures"
-
-#: src/app.c:389
-msgid "Transneptunianos"
-msgstr "Transneptuniens"
-
-#: src/app.c:390
-msgid "Familia de Júpiter"
-msgstr "Famille de Jupiter"
-
-#: src/app.c:390
-msgid "Tipo Encke"
-msgstr "Type Encke"
-
-#: src/app.c:390
-msgid "Tipo Halley"
-msgstr "Type Halley"
-
-#: src/app.c:390
-msgid "Largo período"
-msgstr "Longue période"
-
-#: src/app.c:391
-msgid "Hiperbólicos"
-msgstr "Hyperboliques"
-
-#: src/app.c:392
+#: src/app.c:465
 msgid "Catálogo del MPC"
 msgstr "Catalogue du MPC"
 
-#: src/app.c:397 src/runpanel.c:554
-msgid "Asteroides"
-msgstr "Astéroïdes"
+#: src/app.c:470
+msgid "No está data/catalog/mpc.txt.gz"
+msgstr "data/catalog/mpc.txt.gz est absent"
 
-#: src/app.c:404 src/runpanel.c:554
-msgid "Cometas"
-msgstr "Comètes"
+#: src/app.c:491
+msgid "doble clic: agregar; clic derecho: bajar del JPL"
+msgstr "double-clic : ajouter ; clic droit : télécharger du JPL"
 
-#: src/app.c:410
-msgid "Órbitas propias"
-msgstr "Orbites personnelles"
-
-#: src/app.c:499
+#: src/app.c:592
 msgid "_Archivo"
 msgstr "_Fichier"
 
-#: src/app.c:500
+#: src/app.c:593
 msgid "_Corrida"
 msgstr "_Intégration"
 
-#: src/app.c:501
+#: src/app.c:594
 msgid "_Ver"
 msgstr "_Affichage"
 
-#: src/app.c:502
+#: src/app.c:595
 msgid "_Preferencias"
 msgstr "_Préférences"
 
-#: src/app.c:503
+#: src/app.c:596
 msgid "Ay_uda"
 msgstr "_Aide"
 
-#: src/app.c:504
+#: src/app.c:597
 msgid "_Corrida nueva…"
 msgstr "_Nouvelle intégration…"
 
-#: src/app.c:504
+#: src/app.c:597
 msgid "Elegir un objeto para integrar"
 msgstr "Choisir un objet à intégrer"
 
-#: src/app.c:505
+#: src/app.c:598
 msgid "_Salir"
 msgstr "_Quitter"
 
-#: src/app.c:506
+#: src/app.c:599
 msgid "_Integrar"
 msgstr "_Intégrer"
 
-#: src/app.c:506
+#: src/app.c:599
 msgid "Integrar la corrida nueva (Ctrl+R)"
 msgstr "Intégrer la nouvelle intégration (Ctrl+R)"
 
-#: src/app.c:507
+#: src/app.c:600
 msgid "_Pausa"
 msgstr "_Pause"
 
-#: src/app.c:507
+#: src/app.c:600
 msgid "Pausar o reanudar la corrida en curso"
 msgstr "Mettre en pause ou reprendre l'intégration en cours"
 
-#: src/app.c:508
+#: src/app.c:601
 msgid "_Detener"
 msgstr "_Arrêter"
 
-#: src/app.c:508
+#: src/app.c:601
 msgid "Detener la corrida en curso; lo integrado queda guardado"
 msgstr "Arrêter l'intégration en cours ; ce qui a été intégré est conservé"
 
-#: src/app.c:509
+#: src/app.c:602
 msgid "_Pantalla completa"
 msgstr "_Plein écran"
 
-#: src/app.c:509
+#: src/app.c:602
 msgid "P o F11; Esc para salir"
 msgstr "P ou F11 ; Échap pour sortir"
 
-#: src/app.c:510
+#: src/app.c:603
 msgid "_Preferencias…"
 msgstr "_Préférences…"
 
-#: src/app.c:510
+#: src/app.c:603
 msgid "Presentación, tema, idioma"
 msgstr "Écran de démarrage, thème, langue"
 
-#: src/app.c:511
+#: src/app.c:604
 msgid "_Teclas"
 msgstr "_Touches"
 
-#: src/app.c:512
+#: src/app.c:605
 msgid "_Acerca de Mechanica"
 msgstr "À _propos de Mechanica"
 
-#: src/app.c:516
-msgid "Visión _nocturna"
-msgstr "Vision de _nuit"
-
-#: src/app.c:516
-msgid "Rojo sobre negro (V o F12)"
-msgstr "Rouge sur noir (V ou F12)"
-
-#: src/app.c:520
+#: src/app.c:609
 msgid "_Resumen"
 msgstr "_Résumé"
 
-#: src/app.c:520
+#: src/app.c:609
 msgid "Resumen de la corrida (1)"
 msgstr "Résumé de l'intégration (1)"
 
-#: src/app.c:521
+#: src/app.c:610
 msgid "_Gráficas"
 msgstr "_Graphiques"
 
-#: src/app.c:521
+#: src/app.c:610
 msgid "Elementos contra el tiempo (2)"
 msgstr "Éléments en fonction du temps (2)"
 
-#: src/app.c:522
+#: src/app.c:611
 msgid "Ó_rbitas"
 msgstr "_Orbites"
 
-#: src/app.c:522
-msgid "Las órbitas en el espacio (3)"
-msgstr "Les orbites dans l'espace (3)"
+#: src/app.c:611
+msgid "Las órbitas en el espacio, animadas (3)"
+msgstr "Les orbites dans l'espace, animées (3)"
 
-#: src/app.c:523
+#: src/app.c:612
+msgid "Ro_tante"
+msgstr "_Tournant"
+
+#: src/app.c:612
+msgid ""
+"3 cuerpos: el sistema que gira con el planeta, puntos de Lagrange y curvas "
+"de velocidad cero (4)"
+msgstr ""
+"3 corps : le repère qui tourne avec la planète, points de Lagrange et "
+"courbes de vitesse nulle (4)"
+
+#: src/app.c:613
 msgid "R_esonancias"
 msgstr "R_ésonances"
 
-#: src/app.c:523
-msgid "Ángulos críticos y libración (4)"
-msgstr "Angles critiques et libration (4)"
+#: src/app.c:613
+msgid "N cuerpos: ángulos críticos y libración (5)"
+msgstr "N corps : angles critiques et libration (5)"
 
-#: src/app.c:524
+#: src/app.c:614
 msgid "E_ncuentros"
 msgstr "Re_ncontres"
 
-#: src/app.c:524
-msgid "Encuentros cercanos con los planetas (5)"
-msgstr "Rencontres proches avec les planètes (5)"
+#: src/app.c:614
+msgid "Encuentros cercanos con los planetas (6)"
+msgstr "Rencontres proches avec les planètes (6)"
 
-#: src/app.c:616
+#: src/app.c:701
 msgid "Agrupar:"
 msgstr "Grouper :"
 
-#: src/app.c:618
+#: src/app.c:703
 msgid "por objeto"
 msgstr "par objet"
 
-#: src/app.c:619
+#: src/app.c:704
 msgid "por familia"
 msgstr "par famille"
 
-#: src/app.c:620
+#: src/app.c:705
 msgid "por fecha"
 msgstr "par date"
 
-#: src/app.c:630
+#: src/app.c:715
+msgid "Clic derecho: abrir la carpeta o borrar la corrida (también Supr)"
+msgstr ""
+"Clic droit : ouvrir le dossier ou supprimer l'intégration (aussi Suppr)"
+
+#: src/app.c:717
 msgid "Corridas"
 msgstr "Intégrations"
 
-#: src/app.c:634
+#: src/app.c:721
 msgid "Buscar por nombre o número (/)"
 msgstr "Chercher par nom ou numéro (/)"
 
-#: src/app.c:642 src/runpanel.c:721
+#: src/app.c:732 src/runpanel.c:1045
 msgid "Objetos"
 msgstr "Objets"
 
-#: src/app.c:678
+#: src/app.c:772
 msgid "Nueva"
 msgstr "Nouvelle"
 
-#: src/app.c:678
+#: src/app.c:772
 msgid "Integrar"
 msgstr "Intégrer"
 
-#: src/app.c:678
+#: src/app.c:772
 msgid "Pausa"
 msgstr "Pause"
 
-#: src/app.c:679
+#: src/app.c:773
 msgid "Detener"
 msgstr "Arrêter"
 
-#: src/app.c:682
-msgid "Noche"
-msgstr "Nuit"
-
-#: src/app.c:732
+#: src/app.c:825
 msgid ""
 "Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, "
 "con clones, encuentros cercanos y resonancias."
@@ -614,20 +591,68 @@ msgstr ""
 "Intégration numérique de 2, 3 et N corps : astéroïdes, comètes et planètes, "
 "avec clones, rencontres proches et résonances."
 
-#: src/app.c:735
+#: src/app.c:828
 msgid "Leyendo las corridas…"
 msgstr "Lecture des intégrations…"
 
-#: src/app.c:736
+#: src/app.c:829
 msgid "Armando la ventana…"
 msgstr "Construction de la fenêtre…"
 
-#: src/app.c:744
+#: src/app.c:838
 #, c-format
 msgid "Mechanica %s — F1 muestra las teclas"
 msgstr "Mechanica %s — F1 affiche les touches"
 
-#: src/cli.c:36
+#: src/catalog.c:22
+msgid "Cercanos a la Tierra (NEO)"
+msgstr "Géocroiseurs (NEO)"
+
+#: src/catalog.c:22
+msgid "Hungarias"
+msgstr "Hungaria"
+
+#: src/catalog.c:22
+msgid "Cinturón principal"
+msgstr "Ceinture principale"
+
+#: src/catalog.c:22
+msgid "Hildas"
+msgstr "Hilda"
+
+#: src/catalog.c:23
+msgid "Troyanos de Júpiter"
+msgstr "Troyens de Jupiter"
+
+#: src/catalog.c:23
+msgid "Centauros"
+msgstr "Centaures"
+
+#: src/catalog.c:23
+msgid "Transneptunianos"
+msgstr "Transneptuniens"
+
+#: src/catalog.c:24
+msgid "Cometas de la familia de Júpiter"
+msgstr "Comètes de la famille de Jupiter"
+
+#: src/catalog.c:24
+msgid "Cometas tipo Encke"
+msgstr "Comètes de type Encke"
+
+#: src/catalog.c:24
+msgid "Cometas tipo Halley"
+msgstr "Comètes de type Halley"
+
+#: src/catalog.c:25
+msgid "Cometas de largo período"
+msgstr "Comètes à longue période"
+
+#: src/catalog.c:25
+msgid "Hiperbólicos"
+msgstr "Hyperboliques"
+
+#: src/cli.c:37
 #, c-format
 msgid ""
 "Mechanica %s — integración numérica de 2, 3 y N cuerpos\n"
@@ -640,7 +665,9 @@ msgid ""
 "  mechanica --version\n"
 "\n"
 "Opciones de --new:\n"
-"  --years N            años (negativo: hacia el pasado; 100)\n"
+"  --title NOMBRE       el nombre de la corrida («Integración N»)\n"
+"  --catalog            los objetos del catálogo del MPC que viene con el programa (sin red ni covarianza)\n"
+"  --years N            años (negativo: hacia el pasado; 100). En 2 cuerpos no cuenta: un período\n"
 "  --start JD           comienzo (la época de la primera órbita)\n"
 "  --clones N           clones por objeto, desde la covarianza (0; hasta 100)\n"
 "  --lov                clones a lo largo de la línea de variaciones\n"
@@ -652,12 +679,12 @@ msgid ""
 "  --horizons           los planetas del comienzo desde Horizons (si no, VSOP87A/ELP)\n"
 "  --no-nongrav         sin las fuerzas no gravitacionales\n"
 "  --step DÍAS          paso del integrador; más chico que el recomendado para más precisión\n"
-"                       (1/40 del período más corto; en IAS15, el paso máximo)\n"
-"  --every DÍAS         cada cuánto guardar, nunca menos que el paso (unas 8 muestras por órbita)\n"
+"                       (el máximo: 1/20 del período más corto, 1/400 en 2 cuerpos; en IAS15, el paso máximo)\n"
+"  --every DÍAS         cada cuánto guardar, nunca menos que el paso (diez pasos, no más de 5000 muestras)\n"
 "  --save LISTA         ast,com,xyz,ext,tj: elementos asteroidales, cometarios, x y z vx vy vz,\n"
 "                       q mínima y e máxima, T_J (ast,ext,tj)\n"
 "  --format csv|f64|f32 archivos de texto o binarios\n"
-"  --planet-elements    guardar también los elementos de los planetas\n"
+"  --no-planet-elements sin planets.csv (lo usan las vistas Órbitas, Rotante y Resonancias)\n"
 "  --no-energy          sin energy.csv\n"
 "  --threads N          hilos (todos)\n"
 "  --estimate           solo calcular el espacio en disco y armar run.json\n"
@@ -673,7 +700,9 @@ msgstr ""
 "  mechanica --version\n"
 "\n"
 "Options de --new :\n"
-"  --years N            années (négatif : vers le passé ; 100)\n"
+"  --title NOM          le nom de l'intégration (« Intégration N »)\n"
+"  --catalog            les objets du catalogue du MPC fourni avec le programme (sans réseau ni covariance)\n"
+"  --years N            années (négatif : vers le passé ; 100). À 2 corps cela ne compte pas : une période\n"
 "  --start JD           début (l'époque de la première orbite)\n"
 "  --clones N           clones par objet, à partir de la covariance (0 ; jusqu'à 100)\n"
 "  --lov                clones le long de la ligne de variations\n"
@@ -684,38 +713,38 @@ msgstr ""
 "  --moon               la Terre et la Lune séparées\n"
 "  --horizons           les planètes du début depuis Horizons (sinon VSOP87A/ELP)\n"
 "  --no-nongrav         sans les forces non gravitationnelles\n"
-"  --step JOURS         pas de l'intégrateur ; plus petit que le recommandé pour plus de précision\n"
-"                       (1/40 de la période la plus courte ; avec IAS15, le pas maximal)\n"
-"  --every JOURS        tous les combien enregistrer, jamais plus souvent que le pas (environ 8 par orbite)\n"
+"  --step JOURS         pas de l'intégrateur ; plus petit que le maximum pour plus de précision\n"
+"                       (le maximum : 1/20 de la période la plus courte, 1/400 à 2 corps ; avec IAS15, le pas maximal)\n"
+"  --every JOURS        fréquence d'enregistrement, jamais plus fréquente que le pas (dix pas, pas plus de 5000 échantillons)\n"
 "  --save LISTE         ast,com,xyz,ext,tj : éléments astéroïdaux, cométaires, x y z vx vy vz,\n"
 "                       q minimale et e maximale, T_J (ast,ext,tj)\n"
 "  --format csv|f64|f32 fichiers texte ou binaires\n"
-"  --planet-elements    enregistrer aussi les éléments des planètes\n"
+"  --no-planet-elements sans planets.csv (utilisé par les vues Orbites, Tournant et Résonances)\n"
 "  --no-energy          sans energy.csv\n"
 "  --threads N          fils (tous)\n"
 "  --estimate           seulement calculer l'espace disque et écrire run.json\n"
 "  --out DIR            dossier de l'intégration (%s/runs/…)\n"
 
-#: src/cli.c:73
+#: src/cli.c:76
 msgid "clones"
 msgstr "clones"
 
-#: src/cli.c:81
+#: src/cli.c:84
 #, c-format
 msgid "mechanica: --elements necesita a e i Ω ω M\n"
 msgstr "mechanica : --elements demande a e i Ω ω M\n"
 
-#: src/cli.c:86
+#: src/cli.c:89
 #, c-format
 msgid "mechanica: número no válido: %s\n"
 msgstr "mechanica : nombre non valide : %s\n"
 
-#: src/cli.c:94
+#: src/cli.c:97
 #, c-format
 msgid "período %.3f días (%.4f años)\n"
 msgstr "période %.3f jours (%.4f ans)\n"
 
-#: src/cli.c:142
+#: src/cli.c:145
 #, c-format
 msgid ""
 "%s%5.1f %%  año %.1f  activas %d/%d  encuentros %d  choques %d  eyecciones "
@@ -724,25 +753,33 @@ msgstr ""
 "%s%5.1f %%  année %.1f  actives %d/%d  rencontres %d  collisions %d  "
 "éjections %d  reste %s%s"
 
-#: src/cli.c:153
+#: src/cli.c:156
 #, c-format
 msgid ""
-"Paso: %.4g días (recomendado %.4g: 1/40 del período de %s; en IAS15 es el "
-"paso máximo)\n"
+"Paso: %.4g días (máximo %.4g: 1/400 del período de %s; en IAS15 es el paso "
+"máximo)\n"
 msgstr ""
-"Pas : %.4g jours (recommandé %.4g : 1/40 de la période de %s ; avec IAS15 "
+"Pas : %.4g jours (maximum %.4g : 1/400 de la période de %s ; avec IAS15 "
 "c'est le pas maximal)\n"
 
-#: src/cli.c:154
+#: src/cli.c:157
 #, c-format
 msgid ""
-"  El paso pedido (%.4g días) es más largo que el recomendado: se usa el "
-"recomendado.\n"
+"Paso: %.4g días (máximo %.4g: 1/20 del período de %s; en IAS15 es el paso "
+"máximo)\n"
 msgstr ""
-"  Le pas demandé (%.4g jours) est plus long que le recommandé : on utilise "
-"le recommandé.\n"
+"Pas : %.4g jours (maximum %.4g : 1/20 de la période de %s ; avec IAS15 c'est"
+" le pas maximal)\n"
 
-#: src/cli.c:156
+#: src/cli.c:159
+#, c-format
+msgid ""
+"  El paso pedido (%.4g días) es más largo que el máximo: se usa el máximo.\n"
+msgstr ""
+"  Le pas demandé (%.4g jours) est plus long que le maximum : on utilise le "
+"maximum.\n"
+
+#: src/cli.c:161
 #, c-format
 msgid ""
 "  La salida pedida (cada %.4g días) es más fina que el paso: se guarda en "
@@ -751,7 +788,7 @@ msgstr ""
 "  La sortie demandée (tous les %.4g jours) est plus fine que le pas : on "
 "enregistre à chaque pas.\n"
 
-#: src/cli.c:159
+#: src/cli.c:164
 #, c-format
 msgid ""
 "%d objetos, %d partículas, %d muestras cada %.4g días, %d columnas → unos %s"
@@ -760,59 +797,69 @@ msgstr ""
 "%d objets, %d particules, %d échantillons tous les %.4g jours, %d colonnes →"
 " environ %s sur le disque\n"
 
-#: src/cli.c:177
+#: src/cli.c:182
 #, c-format
 msgid "Horizons: %s… "
 msgstr "Horizons : %s… "
 
-#: src/cli.c:181
+#: src/cli.c:186
 #, c-format
 msgid "no (se usa VSOP87A/ELP)\n"
 msgstr "non (on utilise VSOP87A/ELP)\n"
 
-#: src/cli.c:201
+#: src/cli.c:206
 #, c-format
 msgid "Carpeta: %s\n"
 msgstr "Dossier : %s\n"
 
-#: src/cli.c:207
+#: src/cli.c:212
 #, c-format
 msgid "Corrida detenida; lo integrado quedó guardado.\n"
 msgstr "Intégration arrêtée ; ce qui a été intégré est conservé.\n"
 
-#: src/cli.c:207
+#: src/cli.c:212
 #, c-format
 msgid "Listo.\n"
 msgstr "Terminé.\n"
 
-#: src/cli.c:242
+#: src/cli.c:247
 #, c-format
 msgid "mechanica: %s necesita un valor\n"
 msgstr "mechanica : %s demande une valeur\n"
 
-#: src/cli.c:254 src/cli.c:266
+#: src/cli.c:262 src/cli.c:274
 #, c-format
 msgid "mechanica: planeta desconocido: %s\n"
 msgstr "mechanica : planète inconnue : %s\n"
 
-#: src/cli.c:294
+#: src/cli.c:302
 #, c-format
 msgid "mechanica: opción desconocida: %s\n"
 msgstr "mechanica : option inconnue : %s\n"
 
-#: src/cli.c:298
+#: src/cli.c:306
 #, c-format
 msgid "mechanica: --new necesita al menos un objeto (\"1P\", \"99942\", \"2024 YR4\")\n"
 msgstr ""
 "mechanica : --new demande au moins un objet (« 1P », « 99942 », « 2024 YR4 "
 "»)\n"
 
-#: src/cli.c:307
+#: src/cli.c:323
+#, c-format
+msgid "mechanica: «%s» no está en el catálogo del MPC\n"
+msgstr "mechanica : « %s » n'est pas dans le catalogue du MPC\n"
+
+#: src/cli.c:331
+#, c-format
+msgid "%s (catálogo del MPC), época JD %.1f, q=%.6f e=%.6f i=%.4f°\n"
+msgstr "%s (catalogue du MPC), époque JD %.1f, q=%.6f e=%.6f i=%.4f°\n"
+
+#: src/cli.c:335
 #, c-format
 msgid "SBDB: %s… "
 msgstr "SBDB : %s… "
 
-#: src/cli.c:316
+#: src/cli.c:344
 #, c-format
 msgid ""
 "mechanica: «%s» coincide con varios objetos; elegí uno:\n"
@@ -821,32 +868,40 @@ msgstr ""
 "mechanica : « %s » correspond à plusieurs objets ; choisissez-en un :\n"
 "%s\n"
 
-#: src/cli.c:329
+#: src/cli.c:357
 #, c-format
 msgid "%s, época JD %.1f, q=%.6f e=%.6f i=%.4f°%s%s\n"
 msgstr "%s, époque JD %.1f, q=%.6f e=%.6f i=%.4f°%s%s\n"
 
-#: src/cli.c:330 src/runpanel.c:246
+#: src/cli.c:358 src/runpanel.c:339
 msgid ", con covarianza"
 msgstr ", avec covariance"
 
-#: src/cli.c:330
+#: src/cli.c:358
 msgid ", sin covarianza (sin clones)"
 msgstr ", sans covariance (pas de clones)"
 
-#: src/cli.c:331
+#: src/cli.c:359
 msgid ", con fuerzas no gravitacionales"
 msgstr ", avec forces non gravitationnelles"
 
-#: src/cli.c:341
+#: src/cli.c:369
 #, c-format
 msgid "Sin integrar: %s\n"
 msgstr "Non intégrée : %s\n"
 
-#: src/cli.c:352
+#: src/cli.c:380
 #, c-format
 msgid "mechanica: --run necesita un archivo run.json\n"
 msgstr "mechanica : --run demande un fichier run.json\n"
+
+#: src/cpugraph.c:130
+msgid ""
+"Uso del procesador en el último minuto (todo el sistema) y, a la derecha, "
+"cada núcleo"
+msgstr ""
+"Utilisation du processeur pendant la dernière minute (tout le système) et, à"
+" droite, chaque cœur"
 
 #: src/dialogs.c:35
 msgid "Preferencias"
@@ -873,46 +928,49 @@ msgstr ""
 "Soft.</small>"
 
 #: src/dialogs.c:67
-msgid "Resumen, Gráficas, Órbitas, Resonancias, Encuentros"
-msgstr "Résumé, Graphiques, Orbites, Résonances, Rencontres"
+msgid ""
+"Resumen, Gráficas, Órbitas, Rotante, Resonancias, Encuentros (las que haya)"
+msgstr ""
+"Résumé, Graphiques, Orbites, Tournant, Résonances, Rencontres (celles qui "
+"existent)"
 
 #: src/dialogs.c:68
 msgid "buscar un objeto"
 msgstr "chercher un objet"
 
 #: src/dialogs.c:69
-msgid "V / F12"
-msgstr "V / F12"
+msgid "Supr"
+msgstr "Suppr"
 
 #: src/dialogs.c:69
-msgid "visión nocturna"
-msgstr "vision de nuit"
+msgid "en «Corridas»: borrar la corrida elegida"
+msgstr "dans « Intégrations » : supprimer l'intégration choisie"
 
-#: src/dialogs.c:69
+#: src/dialogs.c:70
 msgid "P / F11"
 msgstr "P / F11"
 
-#: src/dialogs.c:69
+#: src/dialogs.c:70
 msgid "pantalla completa"
 msgstr "plein écran"
 
-#: src/dialogs.c:70
+#: src/dialogs.c:71
 msgid "Esc"
 msgstr "Échap"
 
-#: src/dialogs.c:70
+#: src/dialogs.c:71
 msgid "salir de la pantalla completa o de la búsqueda"
 msgstr "quitter le plein écran ou la recherche"
 
-#: src/dialogs.c:71
+#: src/dialogs.c:72
 msgid "esta lista"
 msgstr "cette liste"
 
-#: src/dialogs.c:71
+#: src/dialogs.c:72
 msgid "salir"
 msgstr "quitter"
 
-#: src/dialogs.c:76
+#: src/dialogs.c:77
 msgid ""
 "\n"
 "Las teclas de una letra no actúan mientras se escribe en un campo."
@@ -920,11 +978,11 @@ msgstr ""
 "\n"
 "Les touches d'une lettre n'agissent pas pendant la saisie dans un champ."
 
-#: src/dialogs.c:78
+#: src/dialogs.c:79
 msgid "Teclas"
 msgstr "Touches"
 
-#: src/dialogs.c:88
+#: src/dialogs.c:89
 #, c-format
 msgid ""
 "Mechanica %s\n"
@@ -940,6 +998,83 @@ msgstr ""
 "Intégration numérique de 2, 3 et N corps : astéroïdes, comètes et planètes, avec clones, rencontres proches et résonances. La version de bureau d'Orbit Lab.\n"
 "\n"
 "Sculptor Astro Soft."
+
+#: src/encview.c:45
+msgid "Elegí un encuentro de la lista."
+msgstr "Choisissez une rencontre dans la liste."
+
+#: src/encview.c:45
+msgid "No hubo encuentros con los planetas."
+msgstr "Il n'y a pas eu de rencontres avec les planètes."
+
+#: src/encview.c:52
+msgid "Esta corrida no guardó el estado relativo del encuentro."
+msgstr "Cette intégration n'a pas enregistré l'état relatif de la rencontre."
+
+#: src/encview.c:119
+#, c-format
+msgid "v∞ %.2f km/s · desviación %.1f° · e = %.3f"
+msgstr "v∞ %.2f km/s · déviation %.1f° · e = %.3f"
+
+#: src/encview.c:120
+#, c-format
+msgid "ligado al planeta por un tiempo · e = %.3f"
+msgstr "lié à la planète pendant un temps · e = %.3f"
+
+#: src/encview.c:125
+msgid ""
+"Dos cuerpos relativa al planeta (sin el Sol), a escala · doble clic en la "
+"lista: las órbitas"
+msgstr ""
+"Trajectoire à deux corps relative à la planète (sans le Soleil), à l'échelle"
+" · double-clic dans la liste : les orbites"
+
+#: src/encview.c:171
+msgid "Objeto"
+msgstr "Objet"
+
+#: src/encview.c:172
+msgid "Planeta"
+msgstr "Planète"
+
+#: src/encview.c:173
+msgid "Fecha"
+msgstr "Date"
+
+#: src/encview.c:174
+msgid "Distancia mínima"
+msgstr "Distance minimale"
+
+#: src/encview.c:175
+msgid "v rel. (km/s)"
+msgstr "v rel. (km/s)"
+
+#: src/encview.c:216
+msgid "clon"
+msgstr "clone"
+
+#: src/encview.c:217
+msgid " · choque"
+msgstr " · collision"
+
+#: src/encview.c:228
+msgid "Ningún encuentro dentro de 3 radios de Hill."
+msgstr "Aucune rencontre à moins de 3 rayons de Hill."
+
+#: src/encview.c:229
+#, c-format
+msgid ""
+"%d encuentro dentro de 3 radios de Hill (doble clic: las órbitas en ese "
+"momento)."
+msgid_plural ""
+"%d encuentros dentro de 3 radios de Hill (doble clic: las órbitas en ese "
+"momento)."
+msgstr[0] ""
+"%d rencontre à moins de 3 rayons de Hill (double-clic : les orbites à ce "
+"moment)."
+msgstr[1] ""
+"%d rencontres à moins de 3 rayons de Hill (double-clic : les orbites à ce "
+"moment)."
 
 #: src/i18n.c:95
 msgid "Automático (el del sistema)"
@@ -973,88 +1108,325 @@ msgstr "Annuler"
 msgid "_Aceptar"
 msgstr "_Valider"
 
-#: src/runpanel.c:26
-msgid "Elementos asteroidales (a e i Ω ω M)"
-msgstr "Éléments astéroïdaux (a e i Ω ω M)"
+#: src/orbitview.c:102 src/plotview.c:191 src/rotview.c:220
+msgid "Esta corrida todavía no tiene muestras."
+msgstr "Cette intégration n'a pas encore d'échantillons."
 
-#: src/runpanel.c:26
-msgid "Elementos cometarios (q e i Ω ω T)"
-msgstr "Éléments cométaires (q e i Ω ω T)"
+#: src/orbitview.c:102 src/plotview.c:191
+msgid "Elegí una corrida en «Corridas»."
+msgstr "Choisissez une intégration dans « Intégrations »."
 
-#: src/runpanel.c:27
+#: src/orbitview.c:193
+msgid "día"
+msgstr "jour"
+
+#: src/orbitview.c:205
+msgid "Arrastrá para girar · rueda: zoom · doble clic: desde arriba"
+msgstr "Glisser pour tourner · molette : zoom · double-clic : vue de dessus"
+
+#: src/orbitview.c:330
+msgid "Reproducir o pausar"
+msgstr "Lecture ou pause"
+
+#: src/orbitview.c:337
+msgid "Desde arriba"
+msgstr "De dessus"
+
+#: src/orbitview.c:337
+msgid "La eclíptica de frente, x hacia el equinoccio"
+msgstr "L'écliptique de face, x vers l'équinoxe"
+
+#: src/orbitview.c:339
+msgid "De canto"
+msgstr "De profil"
+
+#: src/orbitview.c:339
+msgid "La eclíptica de canto"
+msgstr "L'écliptique de profil"
+
+#: src/orbitview.c:362 src/plotview.c:371
+msgid "Todos los objetos"
+msgstr "Tous les objets"
+
+#: src/plotview.c:235
+#, c-format
+msgid ""
+"Años %s – %s · arrastrá para moverte, rueda para el zoom, doble clic para "
+"verlo todo"
+msgstr ""
+"Années %s – %s · glisser pour se déplacer, molette pour le zoom, double-clic"
+" pour tout voir"
+
+#: src/plotview.c:335
+msgid "Elementos asteroidales"
+msgstr "Éléments astéroïdaux"
+
+#: src/plotview.c:336
+msgid "Elementos cometarios"
+msgstr "Éléments cométaires"
+
+#: src/resview.c:90
+msgid "Cinturón I"
+msgstr "Ceinture I"
+
+#: src/resview.c:92
+msgid "Troyanos"
+msgstr "Troyens"
+
+#: src/resview.c:271
+msgid "N–a: solo para el cinturón de asteroides y el de Kuiper"
+msgstr "N–a : seulement pour la ceinture d'astéroïdes et celle de Kuiper"
+
+#: src/resview.c:309
+msgid "a (ua, log)"
+msgstr "a (ua, log)"
+
+#: src/resview.c:383
+msgid "q = 1,3 ua (NEO)"
+msgstr "q = 1,3 ua (NEO)"
+
+#: src/resview.c:466
+msgid "a (ua)"
+msgstr "a (ua)"
+
+#: src/resview.c:508
+#, c-format
+msgid "Libra entre %s y %s en torno a %.0f° (± %.0f°)."
+msgstr "Libre de %s à %s autour de %.0f° (± %.0f°)."
+
+#: src/resview.c:546
+#, c-format
+msgid "P/P′ medio = %.4f; fracciones cercanas:"
+msgstr "P/P′ moyen = %.4f ; fractions proches :"
+
+#: src/resview.c:639
+msgid "Ángulo crítico"
+msgstr "Angle critique"
+
+#: src/resview.c:643
+msgid "con"
+msgstr "avec"
+
+#: src/resview.c:645
+msgid "resonancia"
+msgstr "résonance"
+
+#: src/resview.c:657
+msgid "Por dónde se mueve"
+msgstr "Où il se déplace"
+
+#: src/resview.c:669
+msgid ""
+"<small>Fondo azul: los asteroides conocidos (elementos osculadores, MPC). "
+"Anillo: comienzo; disco: final. A trazos: resonancias con Júpiter (con "
+"Neptuno en el cinturón de Kuiper).</small>"
+msgstr ""
+"<small>Fond bleu : les astéroïdes connus (éléments osculateurs, MPC). Anneau"
+" : début ; disque : fin. En tirets : résonances avec Jupiter (avec Neptune "
+"dans la ceinture de Kuiper).</small>"
+
+#: src/resview.c:672
+msgid ""
+"a–e: las curvas T_J = 3 y 2, Q = a_J, q = a_J y el límite NEO q = 1,3 ua, y "
+"los grupos (Hungaria, zonas del cinturón, Cybele, Hilda, Troyanos). De los "
+"elementos propios de AstDyS: las familias principales y los asteroides en "
+"las resonancias seculares ν6 (azul), ν5 (rosa) y ν16 (verde). Para objetos "
+"del Sistema Solar exterior el eje de a es logarítmico y los puntos son la "
+"selección del MPC (rojos: cometas)."
+msgstr ""
+"a–e : les courbes T_J = 3 et 2, Q = a_J, q = a_J et la limite NEO q = 1,3 "
+"ua, et les groupes (Hungaria, zones de la ceinture, Cybèle, Hilda, Troyens)."
+" D'après les éléments propres d'AstDyS : les familles principales et les "
+"astéroïdes dans les résonances séculaires ν6 (bleu), ν5 (rose) et ν16 "
+"(vert). Pour les objets du Système solaire externe, l'axe de a est "
+"logarithmique et les points sont la sélection du MPC (rouges : comètes)."
+
+#: src/resview.c:685
+msgid ""
+"<small>Si σ se queda en una parte del círculo (libración) el objeto está en "
+"la resonancia; si recorre todo 0–360° circula. ✓: detectada por la corrida. "
+"Solo la órbita nominal.</small>"
+msgstr ""
+"<small>Si σ reste dans une partie du cercle (libration), l'objet est dans la"
+" résonance ; s'il parcourt tout 0–360°, il circule. ✓ : détectée par "
+"l'intégration. Seulement l'orbite nominale.</small>"
+
+#: src/rotview.c:96
+msgid ""
+"C > C<sub>L1</sub>: las curvas de velocidad cero están cerradas; el objeto "
+"no puede pasar entre la región interior a la órbita del planeta, la región "
+"alrededor del planeta y el exterior."
+msgstr ""
+"C > C<sub>L1</sub> : les courbes de vitesse nulle sont fermées ; l'objet ne "
+"peut pas passer entre la région intérieure à l'orbite de la planète, la "
+"région autour de la planète et l'extérieur."
+
+#: src/rotview.c:97
+msgid ""
+"C<sub>L2</sub> &lt; C &lt; C<sub>L1</sub>: está abierto el cuello en L1 "
+"(entre la región interior y el planeta), el de L2 sigue cerrado."
+msgstr ""
+"C<sub>L2</sub> &lt; C &lt; C<sub>L1</sub> : le col en L1 est ouvert (entre "
+"la région intérieure et la planète), celui en L2 reste fermé."
+
+#: src/rotview.c:98
+msgid ""
+"C<sub>L3</sub> &lt; C &lt; C<sub>L2</sub>: abierto en L1 y L2: el objeto "
+"puede pasar de adentro hacia afuera pasando junto al planeta."
+msgstr ""
+"C<sub>L3</sub> &lt; C &lt; C<sub>L2</sub> : ouvert en L1 et L2 : l'objet "
+"peut passer de l'intérieur à l'extérieur en passant près de la planète."
+
+#: src/rotview.c:99
+msgid ""
+"C<sub>L4</sub> &lt; C &lt; C<sub>L3</sub>: las regiones prohibidas son solo "
+"bandas alrededor de L4 y L5 (formas de renacuajo y herradura)."
+msgstr ""
+"C<sub>L4</sub> &lt; C &lt; C<sub>L3</sub> : les régions interdites ne sont "
+"plus que des bandes autour de L4 et L5 (formes de têtard et de fer à "
+"cheval)."
+
+#: src/rotview.c:100
+msgid ""
+"C &lt; C<sub>L4</sub>: no hay región prohibida en el plano: el objeto puede "
+"llegar a cualquier punto."
+msgstr ""
+"C &lt; C<sub>L4</sub> : aucune région interdite dans le plan : l'objet peut "
+"atteindre n'importe quel point."
+
+#: src/rotview.c:192
+#, c-format
+msgid ""
+"<b>C<sub>J</sub> = %.6f</b> al comienzo, %.6f ahora · variación %.1e · T<sub>P</sub> = %.4f\n"
+"C<sub>L1</sub> = %.5f   C<sub>L2</sub> = %.5f   C<sub>L3</sub> = %.5f   C<sub>L4,5</sub> = %.5f   (μ = %.3e; unidades: el radio de la órbita de %s, %.4f ua, su movimiento medio y la masa total)\n"
+"%s"
+msgstr ""
+"<b>C<sub>J</sub> = %.6f</b> au début, %.6f maintenant · variation %.1e · T<sub>P</sub> = %.4f\n"
+"C<sub>L1</sub> = %.5f   C<sub>L2</sub> = %.5f   C<sub>L3</sub> = %.5f   C<sub>L4,5</sub> = %.5f   (μ = %.3e ; unités : le rayon de l'orbite de %s, %.4f ua, son moyen mouvement et la masse totale)\n"
+"%s"
+
+#: src/rotview.c:330
+msgid ""
+"x hacia el planeta, origen en el baricentro · rayado: donde no puede estar ·"
+" rueda: zoom"
+msgstr ""
+"x vers la planète, origine au barycentre · hachuré : là où il ne peut pas "
+"être · molette : zoom"
+
+#: src/rotview.c:444
+msgid "Todo"
+msgstr "Tout"
+
+#: src/runpanel.c:31
 msgid "Posición y velocidad (x y z, vx vy vz)"
 msgstr "Position et vitesse (x y z, vx vy vz)"
 
-#: src/runpanel.c:27
-msgid "q mínima y e máxima"
-msgstr "q minimale et e maximale"
+#: src/runpanel.c:31
+msgid "q mínima y e máxima entre muestras"
+msgstr "q minimale et e maximale entre échantillons"
 
-#: src/runpanel.c:28
+#: src/runpanel.c:32
 msgid "Parámetro de Tisserand T_J"
 msgstr "Paramètre de Tisserand T_J"
 
-#: src/runpanel.c:94
+#: src/runpanel.c:91
+#, c-format
+msgid "%.4g años"
+msgstr "%.4g ans"
+
+#: src/runpanel.c:92
+#, c-format
+msgid "%.4g días"
+msgstr "%.4g jours"
+
+#: src/runpanel.c:133
 msgid "el objeto"
 msgstr "l'objet"
 
-#: src/runpanel.c:104
+#: src/runpanel.c:136
 #, c-format
 msgid ""
-"<small>Paso: <b>%.4g días</b>%s. El recomendado es %.4g días: 1/40 del "
-"período de %s. Con IAS15 es el paso máximo; el integrador lo achica solo "
-"donde hace falta.</small>"
+"<small>Máximo: %.4g días, 1/400 del período de %s (una vuelta, que después "
+"se anima). Con IAS15 es el paso máximo; el integrador lo achica solo donde "
+"hace falta. Se puede bajar para más precisión.</small>"
 msgstr ""
-"<small>Pas : <b>%.4g jours</b>%s. Le recommandé est de %.4g jours : 1/40 de "
-"la période de %s. Avec IAS15 c'est le pas maximal ; l'intégrateur le "
-"raccourcit de lui-même là où il le faut.</small>"
+"<small>Maximum : %.4g jours, 1/400 de la période de %s (un tour, animé "
+"ensuite). Avec IAS15 c'est le pas maximal ; l'intégrateur le réduit "
+"seulement là où il le faut. On peut le baisser pour plus de "
+"précision.</small>"
 
-#: src/runpanel.c:106
-msgid " (elegido)"
-msgstr " (choisi)"
-
-#: src/runpanel.c:106
-msgid " (el recomendado)"
-msgstr " (le recommandé)"
-
-#: src/runpanel.c:113
+#: src/runpanel.c:138
 #, c-format
 msgid ""
-"<small>%d partículas × %d muestras (cada %.4g días) × %d columnas\n"
+"<small>Máximo: %.4g días, 1/20 del período más corto (%s). Con IAS15 es el "
+"paso máximo; el integrador lo achica solo donde hace falta. Se puede bajar "
+"para más precisión.</small>"
+msgstr ""
+"<small>Maximum : %.4g jours, 1/20 de la période la plus courte (%s). Avec "
+"IAS15 c'est le pas maximal ; l'intégrateur le réduit seulement là où il le "
+"faut. On peut le baisser pour plus de précision.</small>"
+
+#: src/runpanel.c:146
+msgid ""
+"<small>Un período orbital del objeto (el más largo si hay varios).</small>"
+msgstr ""
+"<small>Une période orbitale de l'objet (la plus longue s'il y en a "
+"plusieurs).</small>"
+
+#: src/runpanel.c:147
+#, c-format
+msgid ""
+"<small>Un período orbital: <b>%s</b> (el más largo de los objetos; en una "
+"hipérbola, de 30 ua a 30 ua). La animación lo repite.</small>"
+msgstr ""
+"<small>Une période orbitale : <b>%s</b> (la plus longue des objets ; sur une"
+" hyperbole, de 30 ua à 30 ua). L'animation la répète.</small>"
+
+#: src/runpanel.c:158
+#, c-format
+msgid ""
+"<small>%d partícula × %d muestras (cada %s) × %d columnas\n"
 "≈ <b>%s</b> en disco</small>"
-msgstr ""
-"<small>%d particules × %d échantillons (tous les %.4g jours) × %d colonnes\n"
+msgid_plural ""
+"<small>%d partículas × %d muestras (cada %s) × %d columnas\n"
+"≈ <b>%s</b> en disco</small>"
+msgstr[0] ""
+"<small>%d particule × %d échantillons (tous les %s) × %d colonnes\n"
+"≈ <b>%s</b> sur le disque</small>"
+msgstr[1] ""
+"<small>%d particules × %d échantillons (tous les %s) × %d colonnes\n"
 "≈ <b>%s</b> sur le disque</small>"
 
-#: src/runpanel.c:182
+#: src/runpanel.c:261
 msgid "con covarianza"
 msgstr "avec covariance"
 
-#: src/runpanel.c:182
+#: src/runpanel.c:261
 msgid "sin covarianza"
 msgstr "sans covariance"
 
-#: src/runpanel.c:183
+#: src/runpanel.c:262
 msgid "con fuerzas no grav."
 msgstr "avec forces non grav."
 
-#: src/runpanel.c:190
+#: src/runpanel.c:269
 msgid ""
 "<i>Ninguno todavía.\n"
-"Escribí uno abajo o elegí un ejemplo.</i>"
+"Escribí uno abajo o elegí uno en «Objetos».</i>"
 msgstr ""
 "<i>Aucun pour l'instant.\n"
-"Tapez-en un ci-dessous ou choisissez un exemple.</i>"
+"Écrivez-en un ci-dessous ou choisissez-en un dans « Objets ».</i>"
 
-#: src/runpanel.c:245
+#: src/runpanel.c:338
 #, c-format
 msgid "%s: órbita del JPL, época JD %.1f%s"
 msgstr "%s : orbite du JPL, époque JD %.1f%s"
 
-#: src/runpanel.c:246
+#: src/runpanel.c:339
 msgid ", sin covarianza: sin clones"
 msgstr ", sans covariance : pas de clones"
 
-#: src/runpanel.c:249
+#: src/runpanel.c:342
 #, c-format
 msgid ""
 "«%s» coincide con varios objetos. Escribí uno de estos:\n"
@@ -1065,12 +1437,12 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/runpanel.c:250
+#: src/runpanel.c:343
 #, c-format
 msgid "«%s»: varios objetos"
 msgstr "« %s » : plusieurs objets"
 
-#: src/runpanel.c:252
+#: src/runpanel.c:345
 #, c-format
 msgid ""
 "No se pudo bajar «%s» del JPL:\n"
@@ -1079,24 +1451,24 @@ msgstr ""
 "Impossible de télécharger « %s » depuis le JPL :\n"
 "%s"
 
-#: src/runpanel.c:253
+#: src/runpanel.c:346
 #, c-format
 msgid "«%s»: no se pudo bajar"
 msgstr "« %s » : téléchargement impossible"
 
-#: src/runpanel.c:283
+#: src/runpanel.c:375
 #, c-format
 msgid "Bajando «%s» del Small-Body Database del JPL…"
 msgstr "Téléchargement de « %s » depuis le Small-Body Database du JPL…"
 
-#: src/runpanel.c:373
+#: src/runpanel.c:467
 msgid ""
 "Preparando: bajando los planetas y llevando las órbitas a la época común…"
 msgstr ""
 "Préparation : téléchargement des planètes et report des orbites à l'époque "
 "commune…"
 
-#: src/runpanel.c:375
+#: src/runpanel.c:469
 #, c-format
 msgid ""
 "%sAño %.1f · activas %.0f de %.0f · encuentros %.0f · choques %.0f · "
@@ -1105,43 +1477,48 @@ msgstr ""
 "%sAnnée %.1f · actives %.0f sur %.0f · rencontres %.0f · collisions %.0f · "
 "éjections %.0f · reste %s"
 
-#: src/runpanel.c:376
+#: src/runpanel.c:470
 msgid "En pausa · "
 msgstr "En pause · "
 
-#: src/runpanel.c:395
+#: src/runpanel.c:489
 msgid "Corrida terminada"
 msgstr "Intégration terminée"
 
-#: src/runpanel.c:396
+#: src/runpanel.c:490
 #, c-format
 msgid "Corrida terminada: %s"
 msgstr "Intégration terminée : %s"
 
-#: src/runpanel.c:398
+#: src/runpanel.c:492
 msgid "Corrida detenida; lo integrado quedó guardado"
 msgstr "Intégration arrêtée ; ce qui a été intégré est conservé"
 
-#: src/runpanel.c:399
+#: src/runpanel.c:493
 #, c-format
 msgid "Corrida detenida: %s"
 msgstr "Intégration arrêtée : %s"
 
-#: src/runpanel.c:401
+#: src/runpanel.c:495
 msgid "La corrida terminó con un error (ver la terminal)"
 msgstr "L'intégration s'est terminée par une erreur (voir le terminal)"
 
-#: src/runpanel.c:402
+#: src/runpanel.c:496
 #, c-format
 msgid "La corrida terminó con el error %d"
 msgstr "L'intégration s'est terminée avec l'erreur %d"
 
-#: src/runpanel.c:433
+#: src/runpanel.c:540
+#, c-format
+msgid "Integración %d"
+msgstr "Intégration %d"
+
+#: src/runpanel.c:554
 #, c-format
 msgid "No se pudo escribir %s"
 msgstr "Impossible d'écrire %s"
 
-#: src/runpanel.c:447
+#: src/runpanel.c:568
 #, c-format
 msgid ""
 "No se pudo lanzar la integración:\n"
@@ -1150,181 +1527,287 @@ msgstr ""
 "Impossible de lancer l'intégration :\n"
 "%s"
 
-#: src/runpanel.c:456
+#: src/runpanel.c:577
 #, c-format
 msgid "Integrando en %s (proceso %d)"
 msgstr "Intégration dans %s (processus %d)"
 
-#: src/runpanel.c:470
+#: src/runpanel.c:592
 msgid "Corrida en pausa"
 msgstr "Intégration en pause"
 
-#: src/runpanel.c:470
+#: src/runpanel.c:592
 msgid "Corrida reanudada"
 msgstr "Intégration reprise"
 
-#: src/runpanel.c:479
+#: src/runpanel.c:601
 msgid "Deteniendo la corrida…"
 msgstr "Arrêt de l'intégration…"
 
-#: src/runpanel.c:508
+#: src/runpanel.c:660
 msgid "sin integrar"
 msgstr "non intégrée"
 
-#: src/runpanel.c:509
+#: src/runpanel.c:661
 #, c-format
 msgid "en curso, %.0f %%"
 msgstr "en cours, %.0f %%"
 
-#: src/runpanel.c:510
+#: src/runpanel.c:662
 #, c-format
 msgid "interrumpida en %.0f %%"
 msgstr "interrompue à %.0f %%"
 
-#: src/runpanel.c:523
+#: src/runpanel.c:673
 msgid "detenida"
 msgstr "arrêtée"
 
-#: src/runpanel.c:523
+#: src/runpanel.c:673
 msgid "terminada"
 msgstr "terminée"
 
-#: src/runpanel.c:524
+#: src/runpanel.c:674
 #, c-format
-msgid " · %d encuentros"
-msgstr " · %d rencontres"
+msgid " · %d choque"
+msgid_plural " · %d choques"
+msgstr[0] " · %d collision"
+msgstr[1] " · %d collisions"
 
-#: src/runpanel.c:525
+#: src/runpanel.c:675
 #, c-format
-msgid " · %d choques"
-msgstr " · %d collisions"
+msgid " · %d eyección"
+msgid_plural " · %d eyecciones"
+msgstr[0] " · %d éjection"
+msgstr[1] " · %d éjections"
 
-#: src/runpanel.c:526
-#, c-format
-msgid " · %d eyecciones"
-msgstr " · %d éjections"
+#: src/runpanel.c:684
+msgid "2 cuerpos"
+msgstr "2 corps"
 
-#: src/runpanel.c:548
+#: src/runpanel.c:684
+msgid "3 cuerpos"
+msgstr "3 corps"
+
+#: src/runpanel.c:684
+msgid "N cuerpos"
+msgstr "N corps"
+
+#: src/runpanel.c:729
 #, c-format
 msgid " y %d más"
 msgstr " et %d de plus"
 
-#: src/runpanel.c:595
+#: src/runpanel.c:734
+msgid "Cometas"
+msgstr "Comètes"
+
+#: src/runpanel.c:734
+msgid "Asteroides"
+msgstr "Astéroïdes"
+
+#: src/runpanel.c:775
 msgid "Todavía no hay corridas."
 msgstr "Pas encore d'intégrations."
 
-#: src/runpanel.c:596
+#: src/runpanel.c:776
 msgid "Cada integración tendrá acá su ficha."
 msgstr "Chaque intégration aura ici sa fiche."
 
-#: src/runpanel.c:647
-msgid "2 cuerpos: el Sol"
-msgstr "2 corps : le Soleil"
+#: src/runpanel.c:841
+msgid "Esta corrida está integrando. Detenela antes de borrarla."
+msgstr "Cette intégration est en cours. Arrêtez-la avant de la supprimer."
 
-#: src/runpanel.c:647
-msgid "3 cuerpos: el Sol y un planeta"
-msgstr "3 corps : le Soleil et une planète"
+#: src/runpanel.c:855
+#, c-format
+msgid "¿Borrar la corrida «%s»?"
+msgstr "Supprimer l'intégration « %s » ?"
 
-#: src/runpanel.c:648
+#: src/runpanel.c:857
+#, c-format
+msgid ""
+"Se elimina %d archivo (%s) de la carpeta\n"
+"%s\n"
+"y la carpeta. No se puede deshacer."
+msgid_plural ""
+"Se eliminan los %d archivos (%s) de la carpeta\n"
+"%s\n"
+"y la carpeta. No se puede deshacer."
+msgstr[0] ""
+"%d fichier (%s) est supprimé du dossier\n"
+"%s\n"
+"ainsi que le dossier. Impossible d'annuler."
+msgstr[1] ""
+"Les %d fichiers (%s) sont supprimés du dossier\n"
+"%s\n"
+"ainsi que le dossier. Impossible d'annuler."
+
+#: src/runpanel.c:861
+msgid "Borrar todo"
+msgstr "Tout supprimer"
+
+#: src/runpanel.c:869
+#, c-format
+msgid ""
+"No se pudo borrar todo:\n"
+"%s"
+msgstr ""
+"Tout n'a pas pu être supprimé :\n"
+"%s"
+
+#: src/runpanel.c:870
+#, c-format
+msgid "Corrida borrada: %s"
+msgstr "Intégration supprimée : %s"
+
+#: src/runpanel.c:901
+msgid "Abrir la carpeta"
+msgstr "Ouvrir le dossier"
+
+#: src/runpanel.c:902
+msgid "Borrar la corrida…"
+msgstr "Supprimer l'intégration…"
+
+#: src/runpanel.c:972
+msgid "Nombre:"
+msgstr "Nom :"
+
+#: src/runpanel.c:975
+msgid "El nombre de la corrida en «Corridas». Vacío: «Integración N»"
+msgstr ""
+"Le nom de l'intégration dans « Intégrations ». Vide : « Intégration N »"
+
+#: src/runpanel.c:977
+msgid "Corrida"
+msgstr "Intégration"
+
+#: src/runpanel.c:981
+msgid "2 cuerpos: el Sol y el objeto"
+msgstr "2 corps : le Soleil et l'objet"
+
+#: src/runpanel.c:981
+msgid "3 cuerpos: el Sol, un planeta y el objeto"
+msgstr "3 corps : le Soleil, une planète et l'objet"
+
+#: src/runpanel.c:982
 msgid "N cuerpos: el Sol y los perturbadores"
 msgstr "N corps : le Soleil et les perturbateurs"
 
-#: src/runpanel.c:662
-msgid ""
-"El problema restringido circular (con la constante de Jacobi); si no, el "
-"planeta en su órbita real"
-msgstr ""
-"Le problème restreint circulaire (avec la constante de Jacobi) ; sinon la "
-"planète sur son orbite réelle"
-
-#: src/runpanel.c:668
+#: src/runpanel.c:990
 msgid "Problema"
 msgstr "Problème"
 
-#: src/runpanel.c:688
+#: src/runpanel.c:1010
 msgid "Número, nombre o designación: 99942, Bennu, 1P, 2024 YR4, C/2023 A3"
 msgstr "Numéro, nom ou désignation : 99942, Bennu, 1P, 2024 YR4, C/2023 A3"
 
-#: src/runpanel.c:690
+#: src/runpanel.c:1012
 msgid "Agregar"
 msgstr "Ajouter"
 
-#: src/runpanel.c:691
+#: src/runpanel.c:1013
 msgid "Bajar la órbita y su covarianza del Small-Body Database del JPL"
 msgstr ""
 "Télécharger l'orbite et sa covariance depuis le Small-Body Database du JPL"
 
-#: src/runpanel.c:692
+#: src/runpanel.c:1014
 msgid "Quitar el elegido"
 msgstr "Retirer le sélectionné"
 
-#: src/runpanel.c:704
+#: src/runpanel.c:1026
 msgid "Clones de cada uno"
 msgstr "Clones de chacun"
 
-#: src/runpanel.c:705
-msgid "Órbitas sacadas de la covarianza del JPL, con semilla fija"
-msgstr "Orbites tirées de la covariance du JPL, avec une graine fixe"
-
-#: src/runpanel.c:712
-msgid "a lo largo de la línea de variaciones"
-msgstr "le long de la ligne de variations"
-
-#: src/runpanel.c:713
+#: src/runpanel.c:1027
 msgid ""
-"Repartidos de −3σ a +3σ en la dirección de mayor incertidumbre, como el "
-"monitoreo de impactos; si no, al azar de la normal"
+"Órbitas sacadas de la covarianza del JPL, con semilla fija (no en 2 cuerpos)"
 msgstr ""
-"Répartis de −3σ à +3σ dans la direction de plus grande incertitude, comme la"
-" surveillance des impacts ; sinon au hasard selon la loi normale"
+"Orbites tirées de la covariance du JPL, avec une graine fixe (pas à 2 corps)"
 
-#: src/runpanel.c:717
+#: src/runpanel.c:1034
+msgid "sobre el eje mayor de la elipse de incertidumbre"
+msgstr "sur le grand axe de l'ellipse d'incertitude"
+
+#: src/runpanel.c:1037
+msgid ""
+"Repartidos de −3σ a +3σ en la dirección de mayor incertidumbre (la línea de "
+"variaciones, como el monitoreo de impactos); si no, al azar dentro de la "
+"elipse"
+msgstr ""
+"Répartis de −3σ à +3σ dans la direction de plus grande incertitude (la ligne"
+" de variations, comme la surveillance des impacts) ; sinon au hasard dans "
+"l'ellipse"
+
+#: src/runpanel.c:1041
 msgid "Fuerzas no gravitacionales del JPL"
 msgstr "Forces non gravitationnelles du JPL"
 
-#: src/runpanel.c:718
+#: src/runpanel.c:1042
 msgid ""
 "A1, A2 y A3 de Marsden–Sekanina–Yeomans (Yarkovsky como A2 en los "
-"asteroides), cuando el JPL los publica"
+"asteroides), cuando el JPL los publica (no en 2 cuerpos)"
 msgstr ""
 "A1, A2 et A3 de Marsden–Sekanina–Yeomans (Yarkovsky comme A2 pour les "
-"astéroïdes), quand le JPL les publie"
+"astéroïdes), quand le JPL les publie (pas à 2 corps)"
 
-#: src/runpanel.c:731
+#: src/runpanel.c:1049
+msgid "<small>Solo el Sol: la órbita es una cónica fija.</small>"
+msgstr "<small>Seulement le Soleil : l'orbite est une conique fixe.</small>"
+
+#: src/runpanel.c:1054
+msgid "<small>El planeta del problema de 3 cuerpos:</small>"
+msgstr "<small>La planète du problème à trois corps :</small>"
+
+#: src/runpanel.c:1064
+msgid "en órbita circular (el restringido circular)"
+msgstr "sur une orbite circulaire (le problème restreint circulaire)"
+
+#: src/runpanel.c:1067
+msgid ""
+"Con la constante de Jacobi y las curvas de velocidad cero; si no, el planeta"
+" en su órbita real"
+msgstr ""
+"Avec la constante de Jacobi et les courbes de vitesse nulle ; sinon la "
+"planète sur son orbite réelle"
+
+#: src/runpanel.c:1080
 msgid "Tierra y Luna por separado"
 msgstr "Terre et Lune séparées"
 
-#: src/runpanel.c:732
+#: src/runpanel.c:1081
 msgid ""
 "Si no, el baricentro Tierra–Luna (más rápido; alcanza lejos de la Tierra)"
 msgstr ""
 "Sinon le barycentre Terre–Lune (plus rapide ; suffisant loin de la Terre)"
 
-#: src/runpanel.c:734
+#: src/runpanel.c:1083
 msgid "Planetas del comienzo desde Horizons"
 msgstr "Planètes du début depuis Horizons"
 
-#: src/runpanel.c:735
+#: src/runpanel.c:1084
 msgid "DE440 del JPL (con red); si no, VSOP87A y ELP/MPP02"
 msgstr "DE440 du JPL (en ligne) ; sinon VSOP87A et ELP/MPP02"
 
-#: src/runpanel.c:737
+#: src/runpanel.c:1094
 msgid "Perturbadores"
 msgstr "Perturbateurs"
 
-#: src/runpanel.c:750
+#: src/runpanel.c:1099
+msgid "Tiempo de integración"
+msgstr "Temps d'intégration"
+
+#: src/runpanel.c:1111
 msgid "hacia adelante"
 msgstr "vers l'avant"
 
-#: src/runpanel.c:751
+#: src/runpanel.c:1112
 msgid "hacia atrás"
 msgstr "vers l'arrière"
 
-#: src/runpanel.c:759
+#: src/runpanel.c:1120
 msgid "Comienzo (JD):"
 msgstr "Début (JD) :"
 
-#: src/runpanel.c:762
+#: src/runpanel.c:1123
 msgid ""
 "Vacío: la época de la órbita del primer objeto. Las órbitas que vienen en "
 "otra época se integran antes hasta el comienzo, con los planetas"
@@ -1332,11 +1815,11 @@ msgstr ""
 "Vide : l'époque de l'orbite du premier objet. Les orbites données à une "
 "autre époque sont d'abord intégrées jusqu'au début, avec les planètes"
 
-#: src/runpanel.c:768
+#: src/runpanel.c:1129
 msgid "IAS15 (adaptativo, orden 15)"
 msgstr "IAS15 (adaptatif, ordre 15)"
 
-#: src/runpanel.c:770
+#: src/runpanel.c:1131
 msgid ""
 "Los simplécticos (Wisdom–Holman, y los híbridos con encuentros al estilo de "
 "EVORB, Mercury y SWIFT) para 10⁵–10⁶ años llegan en la 0.2"
@@ -1344,76 +1827,123 @@ msgstr ""
 "Les symplectiques (Wisdom–Holman, et les hybrides avec rencontres à la "
 "manière d'EVORB, Mercury et SWIFT) pour 10⁵–10⁶ ans arrivent dans la 0.2"
 
-#: src/runpanel.c:775
-msgid "Paso:"
-msgstr "Pas :"
+#: src/runpanel.c:1136
+msgid "Paso"
+msgstr "Pas"
 
-#: src/runpanel.c:779
+#: src/runpanel.c:1139
 msgid ""
-"0: el recomendado. Se puede elegir uno más chico para más precisión, nunca "
-"uno más largo"
+"Viene con el máximo admitido; se puede bajar para más precisión, nunca subir"
 msgstr ""
-"0 : le recommandé. On peut en choisir un plus petit pour plus de précision, "
-"jamais un plus long"
+"Il vient avec le maximum admis ; on peut le baisser pour plus de précision, "
+"jamais le monter"
 
-#: src/runpanel.c:783
+#: src/runpanel.c:1142 src/runpanel.c:1161
 msgid "días"
 msgstr "jours"
 
-#: src/runpanel.c:787
-msgid "Intervalo e integrador"
-msgstr "Intervalle et intégrateur"
+#: src/runpanel.c:1143
+msgid "máx."
+msgstr "max."
 
-#: src/runpanel.c:792
+#: src/runpanel.c:1143
+msgid "Volver al paso máximo"
+msgstr "Revenir au pas maximal"
+
+#: src/runpanel.c:1149
+msgid "Parámetros de integración"
+msgstr "Paramètres d'intégration"
+
+#: src/runpanel.c:1154
 msgid "Cada"
 msgstr "Tous les"
 
-#: src/runpanel.c:796
+#: src/runpanel.c:1157
 msgid ""
 "Cada cuánto se guarda, independiente del paso del integrador pero nunca más "
-"seguido que él. 0: unas ocho muestras por órbita, entre 500 y 4000"
+"seguido que él. Viene con diez pasos (no más de 5000 muestras)"
 msgstr ""
-"Tous les combien enregistrer, indépendamment du pas de l'intégrateur mais "
-"jamais plus souvent. 0 : environ huit échantillons par orbite, entre 500 et "
-"4000"
+"Fréquence d'enregistrement, indépendante du pas de l'intégrateur mais jamais"
+" plus fréquente que lui. Elle vient avec dix pas (pas plus de 5000 "
+"échantillons)"
 
-#: src/runpanel.c:800
-msgid "días (0: automático)"
-msgstr "jours (0 : automatique)"
+#: src/runpanel.c:1162
+msgid "auto"
+msgstr "auto"
 
-#: src/runpanel.c:806
+#: src/runpanel.c:1162
+msgid "Volver al intervalo propuesto"
+msgstr "Revenir à l'intervalle proposé"
+
+#: src/runpanel.c:1167
+msgid "Elementos:"
+msgstr "Éléments :"
+
+#: src/runpanel.c:1169
+msgid "asteroidales (a e i ω Ω M)"
+msgstr "astéroïdaux (a e i ω Ω M)"
+
+#: src/runpanel.c:1170
+msgid "cometarios (q e i ω Ω T)"
+msgstr "cométaires (q e i ω Ω T)"
+
+#: src/runpanel.c:1171
+msgid "todos (a q e i ω Ω M T)"
+msgstr "tous (a q e i ω Ω M T)"
+
+#: src/runpanel.c:1172
+msgid "ninguno"
+msgstr "aucun"
+
+#: src/runpanel.c:1173
+msgid ""
+"Como element.out de Mercury: a (o q) e i ω Ω M (o T); con «todos», e, i, ω y"
+" Ω van una sola vez"
+msgstr ""
+"Comme element.out de Mercury : a (ou q) e i ω Ω M (ou T) ; avec « tous », e,"
+" i, ω et Ω n'apparaissent qu'une fois"
+
+#: src/runpanel.c:1183
 msgid "Energía del sistema y su error"
 msgstr "Énergie du système et son erreur"
 
-#: src/runpanel.c:807
+#: src/runpanel.c:1184
 msgid "Elementos de los planetas"
 msgstr "Éléments des planètes"
 
-#: src/runpanel.c:811
+#: src/runpanel.c:1185
+msgid ""
+"planets.csv: hacen falta para las vistas Órbitas, Rotante y Resonancias"
+msgstr "planets.csv : nécessaire aux vues Orbites, Tournant et Résonances"
+
+#: src/runpanel.c:1189
 msgid "Formato:"
 msgstr "Format :"
 
-#: src/runpanel.c:813
+#: src/runpanel.c:1191
 msgid "CSV (texto)"
 msgstr "CSV (texte)"
 
-#: src/runpanel.c:814
+#: src/runpanel.c:1192
 msgid "binario, 64 bits"
 msgstr "binaire, 64 bits"
 
-#: src/runpanel.c:815
+#: src/runpanel.c:1193
 msgid "binario, 32 bits (la mitad)"
 msgstr "binaire, 32 bits (moitié moins)"
 
-#: src/runpanel.c:822
+#: src/runpanel.c:1200
 msgid "Guardar"
 msgstr "Enregistrer"
 
-#: src/runpanel.c:826
-msgid "Hilos:"
-msgstr "Fils :"
+#: src/runpanel.c:1205
+#, c-format
+msgid "Hilos (de %d núcleo):"
+msgid_plural "Hilos (de %d núcleos):"
+msgstr[0] "Fils (sur %d cœur) :"
+msgstr[1] "Fils (sur %d cœurs) :"
 
-#: src/runpanel.c:828
+#: src/runpanel.c:1210
 msgid ""
 "El resultado no depende de cuántos hilos se usen. La corrida va con "
 "prioridad baja (nice)"
@@ -1421,11 +1951,11 @@ msgstr ""
 "Le résultat ne dépend pas du nombre de fils utilisés. L'intégration tourne "
 "en basse priorité (nice)"
 
-#: src/runpanel.c:832
-msgid "Máquina"
-msgstr "Machine"
+#: src/runpanel.c:1219
+msgid "Procesador"
+msgstr "Processeur"
 
-#: src/runpanel.c:847
+#: src/runpanel.c:1234
 msgid ""
 "Sin corrida en curso · año alcanzado, tiempo restante, encuentros, choques y"
 " eyecciones aparecen acá mientras integra"

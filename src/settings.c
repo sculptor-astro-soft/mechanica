@@ -64,7 +64,6 @@ void settings_load(Settings *s)
     if (g_key_file_load_from_file(k, p, G_KEY_FILE_NONE, NULL)) {
         s->splash = geti(k, "app", "splash", s->splash);
         s->classic_theme = geti(k, "app", "theme", s->classic_theme);
-        s->night = geti(k, "app", "night", s->night);
         s->group_by = geti(k, "app", "group_by", s->group_by);
         s->clones_on = geti(k, "run", "clones_on", s->clones_on);
         s->nclones = geti(k, "run", "clones", s->nclones);
@@ -104,7 +103,6 @@ void settings_save(const Settings *s)
     GKeyFile *k = g_key_file_new();
     g_key_file_set_integer(k, "app", "splash", s->splash);
     g_key_file_set_integer(k, "app", "theme", s->classic_theme);
-    g_key_file_set_integer(k, "app", "night", s->night);
     g_key_file_set_integer(k, "app", "group_by", s->group_by);
     g_key_file_set_integer(k, "run", "clones_on", s->clones_on);
     g_key_file_set_integer(k, "run", "clones", s->nclones);
@@ -137,7 +135,7 @@ static int has_data(const char *dir)
 {
     char p[1200];
     struct stat st;
-    snprintf(p, sizeof p, "%s/themes/night.gtkrc", dir);
+    snprintf(p, sizeof p, "%s/themes/classic.gtkrc", dir);
     return stat(p, &st) == 0;
 }
 

@@ -14,7 +14,9 @@ para investigar en dinámica de cometas.
 Está escrita en C con GTK2 y Cairo. Compila en Slackware 15.0 (también de 32 bits) y en cualquier Linux o BSD con
 GTK 2.24.
 
-![Mechanica 0.1 en desarrollo: el resumen de una corrida](docs/captura.png)
+![Mechanica 0.1 en desarrollo: las resonancias de 153 Hilda con Júpiter](docs/captura.png)
+
+![El sistema rotante del problema de 3 cuerpos: el troyano 22010 Kuzmina alrededor de L4](docs/captura-rotante.png)
 
 ## Estado (0.1 en desarrollo)
 
@@ -28,23 +30,23 @@ GTK 2.24.
     (A1, A2, A3; Yarkovsky como A2).
   - **Eventos:** encuentros a menos de 3 radios de Hill, con el mínimo refinado; choques con los planetas y el
     Sol; eyección.
-  - **Problemas:** **2 cuerpos** (el Sol), **3 cuerpos** (el Sol y un planeta, en órbita circular o real) y
-    **N cuerpos** (los perturbadores elegidos; la Tierra y la Luna juntas o por separado).
+  - **Problemas:** **2 cuerpos** (el Sol y el objeto: se integra un período, sin clones ni fuerzas no
+    gravitacionales), **3 cuerpos** (el Sol y un planeta, en órbita circular o real) y **N cuerpos** (los
+    perturbadores elegidos; la Tierra y la Luna juntas o por separado).
 - **Del JPL:** la órbita de cualquier asteroide o cometa del Small-Body Database, con su **covarianza** y sus
   parámetros no gravitacionales. Se baja con `curl` o `wget`.
-- **Clones:** hasta 100 por objeto, de la normal multivariada de la covarianza (con semilla fija) o repartidos a lo
-  largo de la línea de variaciones.
+- **Clones:** hasta 100 por objeto, al azar dentro de la elipse de incertidumbre (la normal multivariada de la
+  covarianza, con semilla fija) o repartidos sobre su eje mayor (la línea de variaciones).
 - **Época común:** las órbitas que vienen en otra época se llevan al comienzo de la corrida integrándolas con los
   planetas, antes de empezar.
 - **Varios objetos por corrida**, cada uno con sus clones.
-- **El paso:** Mechanica muestra el paso con el que la corrida sale bien, 1/40 del período orbital más corto
-  entre los planetas que se integran y los objetos (el criterio de EVORB y ORBE).
-  - Se puede elegir uno más chico, nunca uno más largo.
+- **El paso:** viene cargado con el máximo admitido, 1/20 del período orbital más corto entre los planetas que se
+  integran y los objetos (1/400 del período en 2 cuerpos, que es una sola vuelta).
+  - Se puede bajar para más precisión, nunca subir.
   - Con IAS15 es el paso máximo: el integrador lo achica solo donde hace falta.
-- **Qué se guarda y cada cuánto:** el intervalo de guardado es independiente del paso, pero nunca más fino que él.
-  Se elige qué columnas guardar:
-  - elementos asteroidales (a e i Ω ω M);
-  - elementos cometarios (q e i Ω ω T);
+- **Qué se guarda y cada cuánto:** el intervalo de guardado es independiente del paso, pero nunca más fino que él;
+  viene con diez pasos (sin pasar de 5000 muestras). Las columnas siguen el orden de `element.out` de Mercury:
+  - elementos asteroidales (a e i ω Ω M), cometarios (q e i ω Ω T) o todos (a q e i ω Ω M T, sin repetir);
   - posición y velocidad heliocéntricas;
   - la q más baja y la e más alta de cada intervalo;
   - T_J.
@@ -52,17 +54,29 @@ GTK 2.24.
   Además se puede guardar la energía del sistema con su error y los elementos de los planetas. El formato es CSV
   o binario de 64 o 32 bits. **Antes de correr se calcula el espacio en disco.**
 - **Ventana:**
-  - La corrida nueva se arma a la derecha. Para agregar objetos se escribe el número, el nombre o la designación
-    y se baja del JPL; un ejemplo lo carga solo.
+  - La corrida nueva se arma a la derecha, con un nombre (o «Integración N»). Para agregar objetos se escribe el
+    número, el nombre o la designación y se baja del JPL; o se elige uno del **catálogo del MPC** que viene con el
+    programa (unos 27 000 objetos por familia, en la pestaña Objetos), sin red ni covarianza.
+  - En 3 cuerpos el planeta se elige en «Perturbadores»; en N cuerpos, todos los planetas.
+  - «Procesador» muestra los hilos y la actividad del procesador en el último minuto.
   - Integrar abre un **proceso aparte** con prioridad baja (`nice`). La ventana muestra el avance, con pausa y
     detener, y se puede cerrar sin cortar la corrida.
-  - La pestaña **Corridas** tiene una ficha por integración, agrupada por objeto, familia o fecha, con su estado.
-  - **Resumen** muestra lo que pasó con cada objeto y sus clones, los encuentros y el más cercano, el error de
-    energía y el espacio usado.
-- Presentación, ícono, barra de herramientas, visión nocturna (V o F12), pantalla completa (P o F11), F1 con las
-  teclas y los cuatro idiomas de la familia (Preferencias → Idioma).
+  - La pestaña **Corridas** tiene una ficha por integración (nombre, problema, años, MB y estado), agrupada por
+    objeto, familia o fecha. Con el clic derecho se abre su carpeta o se **borra** (con confirmación).
+- **Resultados** (portados de Orbit Lab), con las pestañas que corresponden a cada problema:
+  - **Resumen:** lo que pasó con cada objeto y sus clones, los encuentros, el error de energía y el espacio usado.
+  - **Gráficas:** los elementos contra el tiempo, apilados; los clones finos, el nominal grueso. Se arrastran, la
+    rueda hace zoom. En 2 cuerpos, además la energía y el momento angular; en 3, C_J y T_P; en N, T_J.
+  - **Órbitas:** las órbitas animadas, que se **giran arrastrando** en tiempo real; en 2 cuerpos la vuelta se repite.
+  - **Rotante** (3 cuerpos): el camino en el sistema que gira con el planeta, los puntos de Lagrange y las **curvas
+    de velocidad cero** de la constante de Jacobi.
+  - **Resonancias** (N cuerpos): el ángulo crítico de cada fracción cercana a P/P′ y los episodios de libración, y
+    por dónde se mueve el objeto en a–e, a–i, e–i y N–a sobre el fondo de los asteroides conocidos.
+  - **Encuentros** (3 y N cuerpos): la lista, y la hipérbola alrededor del planeta a escala.
+- Presentación, ícono, barra de herramientas, pantalla completa (P o F11), F1 con las teclas y los cuatro idiomas
+  de la familia (Preferencias → Idioma). Sin visión nocturna: Mechanica no es observacional.
 
-Lo próximo de la 0.1 son las **gráficas apiladas** de los elementos contra el tiempo. En la 0.2 vienen los
+En la 0.2 vienen los
 **integradores simplécticos** para 10⁵–10⁶ años, escritos desde los artículos:
 - Wisdom–Holman;
 - un híbrido al estilo de EVORB (Fernández, Gallardo y Brunini 2002), con Bulirsch–Stoer en los encuentros;
@@ -79,6 +93,8 @@ mechanica --new 1P 2P --years -2000 --clones 20 --every 30 --save com,xyz,ext
                                               # baja las órbitas del JPL, arma la corrida y la integra
 mechanica --new 3753 --problem 3 --planet earth --years 3000
                                               # problema restringido circular: el Sol, la Tierra y Cruithne
+mechanica --new Kuzmina --catalog --problem 3 --years 600 --title "Un troyano"
+                                              # del catálogo del MPC que viene con el programa, sin red
 mechanica --new 99942 --clones 50 --moon --horizons --estimate
                                               # solo arma run.json y dice cuánto ocuparía
 mechanica --run carpeta/run.json              # integra (o vuelve a integrar) una corrida guardada
@@ -93,12 +109,12 @@ mechanica carpeta                             # abre la ventana con esa corrida
 
 ```
 ~/.config/mechanica/desktop.ini         preferencias y lo último de «corrida nueva»
-~/.local/share/mechanica/runs/FECHA-OBJETO/
+~/.local/share/mechanica/runs/FECHA-NOMBRE/
     run.json        la corrida completa (órbitas y covarianzas incluidas): se puede repetir con --run
     p0000.csv …     una por partícula (el objeto nominal y después sus clones), con las columnas elegidas
     encounters.csv  cada encuentro: cuerpo, fecha, distancia mínima, velocidad relativa, órbita antes y después
     energy.csv      energía del sistema y su error relativo en cada muestra
-    planets.csv     elementos y estado de los planetas (si se pidió)
+    planets.csv     elementos y estado de los planetas (salvo --no-planet-elements; lo usan las vistas)
     summary.json    el destino de cada partícula, sus encuentros, el error de energía y las columnas
     status          el avance mientras corre (lo lee la ventana)
 ```
@@ -122,7 +138,8 @@ Hay un SlackBuild en `slackware/`.
 
 GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
 los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig), `gettext`, que
-compila las traducciones, y `curl`, con el que se bajan las órbitas del JPL y el catálogo del MPC:
+compila las traducciones, y `curl`, con el que se bajan las órbitas del JPL (el catálogo del MPC viene con el programa, en
+`data/catalog/`):
 
 ```sh
 sudo apt install build-essential pkg-config libgtk2.0-dev gettext curl git
@@ -150,6 +167,9 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext curl
   Spiegel 2015, MNRAS 446, 1424), fuerzas no gravitacionales (Marsden, Sekanina y Yeomans 1973). Masas de DE440
   (Park et al. 2021, AJ 161, 105). VSOP87A (Bretagnon y Francou 1988) y ELP/MPP02 (Chapront y Francou 2003),
   truncadas para 1900–2100, en `data/ephem/`.
+- Catálogo de `data/catalog/` (el mismo de Orbit Lab, de sus `tools/catalog.py` y `tools/belt.py`): una selección
+  por familias de MPCORB.DAT y CometEls.txt del Minor Planet Center, y los mapas de densidad del cinturón hechos
+  con todo el catálogo del MPC y los elementos propios de AstDyS (familias según Nesvorný et al. 2015).
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
 - Módulos comunes de la familia (iguales en todas las apps): `src/splash.*` y `src/splash_img.h` (el medallón de
   `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`, `src/app_icon.*` y

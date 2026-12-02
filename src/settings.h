@@ -8,7 +8,6 @@
 typedef struct {
     int    splash;          /* mostrar la presentación al iniciar */
     int    classic_theme;   /* tema «Clásico Unix» */
-    int    night;
     int    group_by;        /* corridas: 0 objeto, 1 familia, 2 fecha */
     /* lo último que se usó en «Corrida nueva» */
     int    clones_on, nclones;
@@ -22,8 +21,8 @@ typedef struct {
     int    circular3;
     int    use_ng;          /* fuerzas no gravitacionales del JPL */
     int    horizons;        /* los planetas del comienzo desde Horizons */
-    double every_days;      /* cada cuánto guardar; 0 = automático */
-    double step_days;       /* paso del integrador; 0 = el recomendado */
+    double every_days;      /* cada cuánto guardar; 0 = el propuesto (diez pasos) */
+    double step_days;       /* paso del integrador; 0 = el máximo admitido */
     unsigned fields;        /* MC_OUT_* */
     int    format;          /* McFormat */
     int    energy, planet_elements;

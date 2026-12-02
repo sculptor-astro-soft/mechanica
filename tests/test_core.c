@@ -8,6 +8,7 @@
 #include "../core/orbit.h"
 #include "../core/particle.h"
 #include "../core/planets.h"
+#include "../core/resonance.h"
 #include "../core/run.h"
 
 #include <math.h>
@@ -293,8 +294,8 @@ static void two_body_run(void)
     mc_run_config_default(&c);
     c.problem = MC_PROBLEM_TWO;
     c.gr = 0;
-    c.years = 2.0 * sqrt(8.0);
-    c.out.interval_days = c.years * MC_YEAR_D / 40;   /* un paso recomendado: 1/40 de la órbita */
+    c.years = 1234;                     /* en 2 cuerpos no cuenta: se integra un período */
+    c.out.interval_days = NAN;          /* unas 400 muestras de la vuelta */
     c.out.fields = MC_OUT_ASTEROIDAL | MC_OUT_CARTESIAN;
     c.nobjects = 1;
     c.objects = calloc(1, sizeof(McObjectSpec));
@@ -307,14 +308,16 @@ static void two_body_run(void)
     int rc = mc_run(&c, d, NULL, NULL, NULL, err, sizeof err);
     char p[600];
     snprintf(p, sizeof p, "%s/p0000.csv", d);
-    double a[400] = { 0 }, e[400] = { 0 };
-    int na = read_col(p, 1, a, 400), ne = read_col(p, 2, e, 400);
+    double a[600] = { 0 }, e[600] = { 0 }, jd[600] = { 0 };
+    int na = read_col(p, 1, a, 600), ne = read_col(p, 2, e, 600);
+    read_col(p, 0, jd, 600);
     double da = 0, de = 0;
     for (int k = 0; k < na; k++) da = fmax(da, fabs(a[k] - 2.0));
     for (int k = 0; k < ne; k++) de = fmax(de, fabs(e[k] - 0.5));
     printf("DOS CUERPOS 2 vueltas: %d muestras, max|Δa|=%.1e max|Δe|=%.1e\n", na, da, de);
     near("corrida de 2 cuerpos", rc, 0, 0);
-    near("muestras de 2 cuerpos", na, 41, 0);
+    near("muestras de 2 cuerpos", na, 401, 0);
+    near("2 cuerpos: un período", jd[na - 1] - jd[0], mc_period(MC_GM_SUN, 2.0), 1e-6);
     near("2 cuerpos a", da, 0, 1e-9);
     near("2 cuerpos e", de, 0, 1e-9);
     mc_run_config_free(&c);
@@ -396,7 +399,7 @@ static void step_rules(void)
     c.objects[0].orbit = test_orbit();
     int who;
     double rec = mc_run_recommended_step(&c, &who);
-    near("paso recomendado con Mercurio", rec, 87.969 / 40, 1e-12);
+    near("paso recomendado con Mercurio", rec, 87.969 / 20, 1e-12);
     near("el período más corto es el de Mercurio", who, MC_MERCURY, 0);
     c.step_days = 10;
     near("un paso más largo no se acepta", mc_run_step(&c), rec, 0);
@@ -409,8 +412,51 @@ static void step_rules(void)
     c.step_days = NAN;
     rec = mc_run_recommended_step(&c, &who);
     near("3 cuerpos: el objeto manda", who, MC_NBODIES, 0);
-    printf("PASO: recomendado %.3f días con Mercurio\n", 87.969 / 40);
+    c.problem = MC_PROBLEM_N;
+    c.step_days = NAN;
+    c.out.interval_days = NAN;
+    c.years = 100;
+    near("salida propuesta: diez pasos", mc_run_interval(&c), 10 * 87.969 / 20, 1e-9);
+    c.years = 1e6;
+    near("salida propuesta: no más de 5000 muestras", mc_run_samples(&c), 5001, 1);
+    printf("PASO: recomendado %.3f días con Mercurio\n", 87.969 / 20);
     mc_run_config_free(&c);
+}
+
+/* Una libración 3:2 sintética: σ = 3λ − 2λ′ − ϖ = 180° + 20° sen(2π t / 3000 d). */
+static void resonance_synthetic(void)
+{
+    int n = 2000;
+    double *t = malloc(sizeof(double) * n);
+    float *a = malloc(sizeof(float) * n), *ap = malloc(sizeof(float) * n), *z = calloc(n, sizeof(float)),
+          *m = malloc(sizeof(float) * n), *lp = malloc(sizeof(float) * n), *e = calloc(n, sizeof(float)),
+          *sg = malloc(sizeof(float) * n);
+    double np = MC_TWO_PI / 4332.59;
+    for (int k = 0; k < n; k++) {
+        t[k] = MC_J2000 + k * 30.0;
+        double sigma = MC_PI + 20 * MC_DEG * sin(MC_TWO_PI * k * 30.0 / 3000);
+        double lam_p = np * k * 30.0;
+        lp[k] = (float)mc_norm(lam_p);
+        m[k] = (float)mc_norm((2 * lam_p + sigma) / 3);
+        a[k] = (float)(5.2026 * pow(1.5, 2.0 / 3.0));
+        ap[k] = 5.2026f;
+    }
+    McResonance r[8];
+    int nr = mc_resonances_find(n, t, a, z, z, m, ap, lp, 0, r, 8);
+    near("una resonancia", nr, 1, 0);
+    if (nr) {
+        near("3:2 u", r[0].u, 3, 0);
+        near("3:2 w", r[0].w, 2, 0);
+        near("3:2 centro", fabs(r[0].center), 180, 3);
+        near("3:2 amplitud", r[0].amp, 20, 3);
+    }
+    mc_critical_angle(n, z, z, m, e, lp, 3, 2, sg);
+    near("σ en la muestra 25 (1/4 de libración)", sg[25], 200, 0.5);
+    int u[5], w[5];
+    mc_near_fractions(1.502, 5, u, w);
+    near("fracción más cercana a 1.502: 3/2", u[0] * 10 + w[0], 32, 0);
+    printf("RESONANCIA 3:2: centro %.1f°, amplitud %.1f°\n", nr ? r[0].center : NAN, nr ? r[0].amp : NAN);
+    free(t); free(a); free(ap); free(z); free(m); free(lp); free(e); free(sg);
 }
 
 /* run.json escrito y leído. */
@@ -419,6 +465,7 @@ static void run_file(void)
     McRunConfig c, d;
     mc_run_config_default(&c);
     c.problem = MC_PROBLEM_THREE; c.planet3 = MC_SATURN; c.circular3 = 0;
+    snprintf(c.title, sizeof c.title, "Integración «7»");
     c.years = -1234.5; c.step_days = 3.25; c.out.fields = MC_OUT_COMETARY | MC_OUT_CARTESIAN; c.out.format = MC_FORMAT_BIN32;
     c.nobjects = 1;
     c.objects = calloc(1, sizeof(McObjectSpec));
@@ -436,6 +483,8 @@ static void run_file(void)
     near("run.json se lee", rc, 0, 0);
     near("run.json años", d.years, c.years, 0);
     near("run.json paso", d.step_days, 3.25, 0);
+    checks++;
+    if (strcmp(d.title, c.title)) { fails++; printf("FALLA run.json título: %s\n", d.title); }
     near("run.json problema", d.problem, MC_PROBLEM_THREE, 0);
     near("run.json planeta", d.planet3, MC_SATURN, 0);
     near("run.json campos", d.out.fields, c.out.fields, 0);
@@ -510,6 +559,7 @@ int main(void)
     common_epoch_and_size();
     run_file();
     step_rules();
+    resonance_synthetic();
     sbdb_parse();
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     char cmd[300];

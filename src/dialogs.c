@@ -64,9 +64,10 @@ void mc_prefs_dialog(App *a)
 void mc_keys_dialog(App *a)
 {
     static const char *K[][2] = {
-        { "1 … 5", N_("Resumen, Gráficas, Órbitas, Resonancias, Encuentros") },
+        { "1 … 6", N_("Resumen, Gráficas, Órbitas, Rotante, Resonancias, Encuentros (las que haya)") },
         { "/", N_("buscar un objeto") },
-        { N_("V / F12"), N_("visión nocturna") }, { N_("P / F11"), N_("pantalla completa") },
+        { N_("Supr"), N_("en «Corridas»: borrar la corrida elegida") },
+        { N_("P / F11"), N_("pantalla completa") },
         { N_("Esc"), N_("salir de la pantalla completa o de la búsqueda") },
         { "F1", N_("esta lista") }, { "Ctrl+Q", N_("salir") },
     };
