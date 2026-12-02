@@ -1,6 +1,7 @@
 /* Mechanica — preferencias y carpeta de los datos del programa.
  * Copyright (C) 2026 Sculptor Astro Soft. */
 #include "settings.h"
+#include "../core/run.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -25,6 +26,13 @@ void settings_default(Settings *s)
     s->nclones = 20;
     s->years = 100;
     s->perturbers = ALL_PLANETS;
+    s->problem = 2;
+    s->planet3 = MC_JUPITER;
+    s->circular3 = 1;
+    s->use_ng = 1;
+    s->fields = MC_OUT_DEFAULT;
+    s->format = MC_FORMAT_CSV;
+    s->energy = 1;
 }
 
 static char *ini_path(void)
@@ -65,7 +73,23 @@ void settings_load(Settings *s)
         s->perturbers = (unsigned)geti(k, "run", "perturbers", (int)s->perturbers);
         s->moon_apart = geti(k, "run", "moon_apart", s->moon_apart);
         s->threads = geti(k, "run", "threads", s->threads);
+        s->problem = geti(k, "run", "problem", s->problem);
+        s->planet3 = geti(k, "run", "planet3", s->planet3);
+        s->circular3 = geti(k, "run", "circular3", s->circular3);
+        s->use_ng = geti(k, "run", "nongrav", s->use_ng);
+        s->horizons = geti(k, "run", "horizons", s->horizons);
+        s->every_days = getd(k, "output", "every_days", s->every_days);
+        s->step_days = getd(k, "run", "step_days", s->step_days);
+        s->fields = (unsigned)geti(k, "output", "fields", (int)s->fields);
+        s->format = geti(k, "output", "format", s->format);
+        s->energy = geti(k, "output", "energy", s->energy);
+        s->planet_elements = geti(k, "output", "planets", s->planet_elements);
     }
+    if (s->problem < 0 || s->problem > 2) s->problem = 2;
+    if (s->planet3 <= MC_SUN || s->planet3 >= MC_NBODIES || s->planet3 == MC_MOON || s->planet3 == MC_EMB) s->planet3 = MC_JUPITER;
+    if (s->format < 0 || s->format > 2) s->format = 0;
+    if (!(s->every_days >= 0)) s->every_days = 0;
+    if (!(s->step_days >= 0)) s->step_days = 0;
     if (s->nclones < 0) s->nclones = 0;
     if (s->nclones > MC_CLONES_MAX) s->nclones = MC_CLONES_MAX;
     if (!(s->years > 0)) s->years = 100;
@@ -89,6 +113,17 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "run", "perturbers", (int)s->perturbers);
     g_key_file_set_integer(k, "run", "moon_apart", s->moon_apart);
     g_key_file_set_integer(k, "run", "threads", s->threads);
+    g_key_file_set_integer(k, "run", "problem", s->problem);
+    g_key_file_set_integer(k, "run", "planet3", s->planet3);
+    g_key_file_set_integer(k, "run", "circular3", s->circular3);
+    g_key_file_set_integer(k, "run", "nongrav", s->use_ng);
+    g_key_file_set_integer(k, "run", "horizons", s->horizons);
+    g_key_file_set_double(k, "output", "every_days", s->every_days);
+    g_key_file_set_double(k, "run", "step_days", s->step_days);
+    g_key_file_set_integer(k, "output", "fields", (int)s->fields);
+    g_key_file_set_integer(k, "output", "format", s->format);
+    g_key_file_set_integer(k, "output", "energy", s->energy);
+    g_key_file_set_integer(k, "output", "planets", s->planet_elements);
     gsize n;
     char *data = g_key_file_to_data(k, &n, NULL);
     if (data) g_file_set_contents(p, data, (gssize)n, NULL);
