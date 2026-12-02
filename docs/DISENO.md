@@ -23,18 +23,32 @@ Repo: `sculptor-astro-soft/mechanica` (público). Descripción:
 - **Integradores** (2-dic-2026): además de portar IAS15, la 0.2 trae los simplécticos para 10⁵–10⁶ años, escritos
   desde los artículos: Wisdom–Holman, un híbrido al estilo de **EVORB** (Fernández, Gallardo y Brunini 2002: segundo
   orden y Bulirsch–Stoer en los encuentros; se compara con ORBE), RMVS3 de SWIFT y el cambio de Chambers (Mercury).
-- **El paso**: el programa muestra el paso con el que la corrida sale bien, 1/40 del período más corto entre los
-  planetas integrados y los objetos; el usuario puede elegir uno más chico, nunca uno más largo. En IAS15 es el paso
-  máximo. La salida va cada tanto (configurable), nunca más fina que el paso.
-- **Salida configurable**: elementos asteroidales o cometarios, posición y velocidad heliocéntricas, q mínima y e
-  máxima por intervalo, T_J; energía del sistema; elementos de los planetas. CSV o binario (64 o 32 bits). El
-  espacio en disco se calcula antes de correr (partículas × muestras × columnas).
-- **Problemas**: 2 cuerpos (el Sol), 3 cuerpos (el Sol y un planeta a elección, en órbita **circular o real**, a
-  elección) y N cuerpos (los perturbadores elegidos).
+- **El paso** (corregido el 2-dic): viene **precargado con el máximo admitido**, 1/20 del período más corto entre
+  los planetas integrados y los objetos (puede variar con el integrador); el usuario lo baja para más precisión,
+  nunca lo sube. En IAS15 es el paso máximo. La salida viene con **diez pasos** (sin pasar de 5000 muestras), se
+  cambia, y nunca es más fina que el paso.
+- **Salida configurable**: elementos **asteroidales, cometarios o todos**, en el orden de `element.out` de
+  Mercury (a q e i ω Ω M T, sin repetir e, i, ω, Ω); posición y velocidad heliocéntricas, q mínima y e máxima por
+  intervalo, T_J; energía del sistema; elementos de los planetas (siempre, salvo que se pida lo contrario: los usan
+  las vistas). CSV o binario (64 o 32 bits). El espacio en disco se calcula antes de correr.
+- **Problemas**: 2 cuerpos (el Sol y el objeto: **un período**, no un tiempo dado, y la animación lo repite; sin
+  clones ni fuerzas no gravitacionales), 3 cuerpos (el Sol y un planeta a elección, en órbita **circular o real**;
+  el planeta se elige en «Perturbadores») y N cuerpos (los perturbadores elegidos).
+- **Sin visión nocturna** (2-dic): Mechanica no es observacional. Es la única excepción a la regla de la familia.
+- **Corridas con nombre** (2-dic): el que se escribe, o «Integración N». La ficha dice el problema, los años, los MB
+  y el estado; clic derecho para abrir la carpeta o borrarla (con confirmación de que se borran todos sus archivos).
+- **Panel de la corrida nueva** (2-dic): «Parámetros de integración» con «Tiempo de integración [ ] años»;
+  «Procesador» con los hilos y un gráfico de la actividad del procesador; los clones LOV se dicen «sobre el eje
+  mayor de la elipse de incertidumbre».
+- **Vistas** (2-dic): todas portadas de Orbit Lab, «tal cual»: Gráficas apiladas, Órbitas animadas que se giran
+  arrastrando (en todos los problemas), Rotante con los puntos de Lagrange y las curvas de velocidad cero (3
+  cuerpos), Resonancias con el ángulo crítico y los planos de elementos sobre el cinturón (N cuerpos) y Encuentros
+  (3 y N cuerpos). Se muestran solo las pestañas que corresponden al problema.
 - **Corridas**: varios objetos por corrida, cada uno con sus clones; las órbitas se bajan del SBDB con su
   covarianza y se llevan a la época común integrándolas antes de empezar. Familias enteras, más adelante.
-- **Tomado sin confirmar** (se puede cambiar): el modo didáctico es un tipo de corrida (con la vista «Sistema
-  rotante»), el catálogo del MPC va empaquetado y se puede bajar para actualizarlo, y el techo de clones es 100.
+- **Tomado sin confirmar** (se puede cambiar): el sistema rotante es una pestaña de las corridas de 3 cuerpos (no
+  un modo aparte), el catálogo del MPC va empaquetado (`data/catalog/`, el de Orbit Lab; también con `--catalog`)
+  y el techo de clones es 100.
 
 
 ## 1. Lo común a la familia de escritorio (decidido)
@@ -51,7 +65,7 @@ El detalle está en el doc del proyecto **`claude/familia-escritorio-diseno.md`*
   - El Makefile avisa antes de compilar si faltan GTK 2 o `msgfmt`.
 - **Ventana sobria, GTK2 clásico tipo Sylpheed:**
   - Izquierda: pestañas con **fichas con miniatura**. Centro: la vista. Derecha: controles. Abajo: información y barra de estado.
-  - Visión nocturna, F11 pantalla completa y F1 con la lista de teclas.
+  - Visión nocturna, F11 pantalla completa y F1 con la lista de teclas. **Mechanica no tiene visión nocturna** (no es observacional).
   - Tema opcional «Clásico Unix (Motif / NeXT)».
 - **Barra de herramientas** común:
   - Íconos propios en Cairo en una grilla de 24×24, con el tamaño `sculptor-toolbar` de 20×20.
@@ -156,7 +170,7 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
   - Se agrupan por objeto, familia o fecha.
   - Un ícono de estado: en curso, terminada, con choque o con encuentro.
 - **Otra pestaña, «Objetos»:** el catálogo por familias con búsqueda, los ejemplos y las órbitas propias.
-- **Centro:** las cinco vistas de resultados como pestañas: Resumen, Gráficas, Órbitas, Resonancias y Encuentros. En el modo didáctico, el **sistema rotante** del problema restringido.
+- **Centro:** las vistas de resultados como pestañas: Resumen, Gráficas, Órbitas, Rotante (3 cuerpos), Resonancias (N cuerpos) y Encuentros (3 y N cuerpos), teclas 1–6. Solo se ven las del problema de la corrida elegida.
 - **Derecha:** la **corrida nueva**. Lleva:
   - El objeto y sus clones.
   - Los perturbadores como casillas.
@@ -200,17 +214,18 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
     el paso recomendado. **Hecho.**
   - Las pruebas de Orbit Lab pasando en `make test`.
   - Línea de comandos `--run`.
-  - Ventana con fichas, objeto del SBDB o de los ejemplos, gráficas apiladas y resumen.
+  - Ventana con fichas (con nombre, borrar con clic derecho), objeto del SBDB, de los ejemplos o del catálogo del MPC
+    empaquetado, y las vistas de Orbit Lab: gráficas apiladas, órbitas animadas, sistema rotante con curvas de
+    velocidad cero, resonancias y encuentros. **Hecho** en la rama `vistas-0.1`.
   - Presentación, ícono, idiomas y barra de la familia desde el primer commit.
-- **0.2:** visor de órbitas con animación, resonancias, encuentros, catálogo del MPC por familias, órbitas a mano, los dos PDF.
+- **0.2:** órbitas a mano, los dos PDF, miniaturas en las fichas, exportar PNG y CSV de las vistas.
 - **0.2 (integradores):** Wisdom–Holman, híbrido tipo EVORB, RMVS3 y el cambio de Mercury, para 10⁵–10⁶ años
   (adelantado desde la 0.4).
-- **0.3:** problema restringido de 3 cuerpos en el sistema rotante (modo didáctico), y la estimación previa del tiempo.
+- **0.3:** la estimación previa del tiempo (el sistema rotante se adelantó a la 0.1).
 - **0.5:** DE440 en 1550–2650, plano b, importar órbitas de Astrographia.
 - **Después:** familias enteras en una corrida, criterios D, fragmentación y catálogo de elementos.
 
 ## 5. Pendiente de decidir
 - La **licencia**: GPL v3 como la familia, BSD, o BSD en `core/` y GPL en la interfaz.
-- Si el modo didáctico (2 y 3 cuerpos restringido) va como pestaña aparte o como tipo de corrida.
-- Si el catálogo del MPC se empaqueta o se baja a demanda.
+- Si el catálogo del MPC empaquetado (`data/catalog/`, el de Orbit Lab) se puede además bajar para actualizarlo.
 - El techo de clones en escritorio: ¿100?

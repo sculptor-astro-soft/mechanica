@@ -39,7 +39,9 @@ int mc_run_config_write(const McRunConfig *c, const char *path)
 {
     FILE *f = fopen(path, "w");
     if (!f) return -1;
-    fprintf(f, "{\n  \"program\": \"Mechanica\",\n  \"problem\": \"%s\",\n",
+    fprintf(f, "{\n  \"program\": \"Mechanica\",\n  \"title\": ");
+    jstr(f, c->title);
+    fprintf(f, ",\n  \"problem\": \"%s\",\n",
             c->problem == MC_PROBLEM_TWO ? "two" : c->problem == MC_PROBLEM_THREE ? "three" : "n");
     fprintf(f, "  \"planet\": \"%s\",\n  \"circular\": %s,\n", MC_BODIES[c->planet3].key, c->circular3 ? "true" : "false");
     fprintf(f, "  \"planets\": [");
@@ -134,6 +136,7 @@ int mc_run_config_read(McRunConfig *c, const char *path, char *err, int errlen)
         json_free(j);
         return -1;
     }
+    snprintf(c->title, sizeof c->title, "%s", json_str(json_get(j, "title"), ""));
     const char *pr = json_str(json_get(j, "problem"), "n");
     c->problem = !strcmp(pr, "two") ? MC_PROBLEM_TWO : !strcmp(pr, "three") ? MC_PROBLEM_THREE : MC_PROBLEM_N;
     McBodyId p3 = body_of(json_str(json_get(j, "planet"), "jupiter"));
@@ -170,7 +173,7 @@ int mc_run_config_read(McRunConfig *c, const char *path, char *err, int errlen)
         const char *fm = json_str(json_get(o, "format"), "csv");
         c->out.format = !strcmp(fm, "float64") ? MC_FORMAT_BIN64 : !strcmp(fm, "float32") ? MC_FORMAT_BIN32 : MC_FORMAT_CSV;
         c->out.energy = json_bool(json_get(o, "energy"), 1);
-        c->out.planets = json_bool(json_get(o, "planets"), 0);
+        c->out.planets = json_bool(json_get(o, "planets"), 1);
     }
     const JVal *ev = json_get(j, "events");
     if (ev) {

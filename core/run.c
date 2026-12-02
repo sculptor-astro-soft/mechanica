@@ -28,7 +28,7 @@ void mc_run_config_default(McRunConfig *c)
     c->out.fields = MC_OUT_DEFAULT;
     c->out.format = MC_FORMAT_CSV;
     c->out.energy = 1;
-    c->out.planets = 0;
+    c->out.planets = 1;
     c->rules = MC_RULES_DEFAULT;
     c->epsilon = 1e-9;
     c->seed = 1;
@@ -54,15 +54,46 @@ McPerturbers mc_run_perturbers(const McRunConfig *c)
 
 int mc_run_particles(const McRunConfig *c)
 {
+    if (c->problem == MC_PROBLEM_TWO) return c->nobjects;   /* en 2 cuerpos no hay clones */
     int n = 0;
     for (int k = 0; k < c->nobjects; k++) n += 1 + (c->objects[k].orbit.ncov >= 6 ? c->objects[k].clones : 0);
     return n;
 }
 
+/* El tiempo de 30 ua de ida a 30 ua de vuelta de una hipérbola (días), y su mitad desde el perihelio en *half. */
+static double hyperbola_span(const McOrbit *o, double *half)
+{
+    double a = o->q / (1 - o->e);                    /* negativo */
+    double coshh = (1 - 30.0 / a) / o->e;
+    double h = coshh > 1 ? log(coshh + sqrt(coshh * coshh - 1)) : 0;
+    double m = o->e * sinh(h) - h, n = sqrt(MC_GM_SUN / (-a * a * a));
+    *half = m / n;
+    return 2 * *half;
+}
+
 double mc_run_t0(const McRunConfig *c)
 {
     if (!isnan(c->start)) return c->start;
-    return c->nobjects ? c->objects[0].orbit.epoch : MC_J2000;
+    if (!c->nobjects) return MC_J2000;
+    const McOrbit *o = &c->objects[0].orbit;
+    if (c->problem == MC_PROBLEM_TWO && o->e >= 1) {
+        double half;
+        hyperbola_span(o, &half);
+        return o->tp - half;
+    }
+    return o->epoch;
+}
+
+double mc_run_span_days(const McRunConfig *c)
+{
+    if (c->problem != MC_PROBLEM_TWO) return c->years * MC_YEAR_D;
+    double span = 0;
+    for (int k = 0; k < c->nobjects; k++) {
+        const McOrbit *o = &c->objects[k].orbit;
+        double half, s = o->e < 1 ? mc_period(MC_GM_SUN, o->q / (1 - o->e)) : hyperbola_span(o, &half);
+        if (s > span) span = s;
+    }
+    return span > 0 ? span : MC_YEAR_D;
 }
 
 /* Períodos medios de los planetas (días), para el paso recomendado. */
@@ -99,7 +130,9 @@ double mc_run_recommended_step(const McRunConfig *c, int *which)
         if (per < pmin) { pmin = per; who = MC_NBODIES + k; }
     }
     if (which) *which = who;
-    return isfinite(pmin) ? pmin / 40 : 10;
+    /* 2 cuerpos: una sola vuelta, que además se anima; 400 pasos por vuelta no cuestan nada */
+    if (c->problem == MC_PROBLEM_TWO) return isfinite(pmin) ? pmin / 400 : 1;
+    return isfinite(pmin) ? pmin / 20 : 10;
 }
 
 double mc_run_step(const McRunConfig *c)
@@ -108,29 +141,29 @@ double mc_run_step(const McRunConfig *c)
     return c->step_days > 0 && c->step_days < rec ? c->step_days : rec;
 }
 
-/* El intervalo de guardado: el pedido, o unas ocho muestras por órbita del objeto más rápido, entre 500 y 4000; nunca
- * menos que el paso. */
+double mc_run_default_interval(const McRunConfig *c)
+{
+    double span = fabs(mc_run_span_days(c)), step = mc_run_step(c);
+    double v = fmax(10 * step, span / 5000);
+    return span > 0 ? fmin(v, span) : v;
+}
+
+/* El intervalo de guardado: el pedido o el propuesto; nunca menos que el paso. En 2 cuerpos, unas 400 muestras de la
+ * vuelta (para la animación). */
 double mc_run_interval(const McRunConfig *c)
 {
-    double span = fabs(c->years) * MC_YEAR_D, step = mc_run_step(c);
+    double span = fabs(mc_run_span_days(c)), step = mc_run_step(c);
+    if (c->problem == MC_PROBLEM_TWO && !(c->out.interval_days > 0)) return fmax(span / 400, fmin(step, span));
     if (c->out.interval_days > 0) {
         double v = fmax(c->out.interval_days, step);
         return span > 0 ? fmin(v, span) : v;
     }
-    double pmin = INFINITY;
-    for (int k = 0; k < c->nobjects; k++) {
-        const McOrbit *o = &c->objects[k].orbit;
-        if (o->e < 1) pmin = fmin(pmin, mc_period(MC_GM_SUN, o->q / (1 - o->e)));
-    }
-    double n = isfinite(pmin) ? span / pmin * 8 : 1000;
-    if (n < 500) n = 500;
-    if (n > 4000) n = 4000;
-    return span > 0 ? fmax(span / n, fmin(step, span)) : step;
+    return mc_run_default_interval(c);
 }
 
 int mc_run_samples(const McRunConfig *c)
 {
-    double span = fabs(c->years) * MC_YEAR_D;
+    double span = fabs(mc_run_span_days(c));
     return (int)floor(span / mc_run_interval(c) + 1e-9) + 1;
 }
 
@@ -145,10 +178,11 @@ static int columns(unsigned f, int *cols)
 {
     int n = 0;
     cols[n++] = COL_JD;
+    /* en el orden de element.out de Mercury: a (o q) e i ω Ω M (o T); los dos juntos sin repetir e i ω Ω */
     int ast = f & MC_OUT_ASTEROIDAL, com = f & MC_OUT_COMETARY;
     if (ast) cols[n++] = COL_A;
     if (com) cols[n++] = COL_Q;
-    if (ast || com) { cols[n++] = COL_E; cols[n++] = COL_I; cols[n++] = COL_NODE; cols[n++] = COL_PERI; }
+    if (ast || com) { cols[n++] = COL_E; cols[n++] = COL_I; cols[n++] = COL_PERI; cols[n++] = COL_NODE; }
     if (ast) cols[n++] = COL_M;
     if (com) cols[n++] = COL_TP;
     if (f & MC_OUT_CARTESIAN) for (int k = COL_X; k <= COL_VZ; k++) cols[n++] = k;
@@ -278,13 +312,14 @@ static int prepare(const McRunConfig *c, double jd0, Start **out, McRunControl *
     McOrbit *tmp = malloc(sizeof(McOrbit) * (MC_CLONES_MAX_RUN + 1));
     for (int oi = 0; oi < c->nobjects; oi++) {
         const McObjectSpec *o = &c->objects[oi];
-        int use_ng = o->use_ng && o->orbit.has_ng && mc_nongrav_active(&o->orbit.ng);
+        int two = c->problem == MC_PROBLEM_TWO;     /* 2 cuerpos: el Sol y el objeto, nada más */
+        int use_ng = !two && o->use_ng && o->orbit.has_ng && mc_nongrav_active(&o->orbit.ng);
         double until = isnan(o->ng_years) ? NAN : o->ng_years * MC_YEAR_D;
         st[k].object = oi; st[k].clone = 0; st[k].orbit = o->orbit;
         st[k].has_ng = use_ng;
         if (use_ng) { st[k].ng = o->orbit.ng; st[k].ng.until_days = until; }
         k++;
-        int nc = o->orbit.ncov >= 6 ? o->clones : 0;
+        int nc = !two && o->orbit.ncov >= 6 ? o->clones : 0;
         if (nc > MC_CLONES_MAX_RUN) nc = MC_CLONES_MAX_RUN;
         int made = mc_clones_make(&o->orbit, nc, o->clone_mode, c->seed + (unsigned long long)oi, 3.0, tmp);
         for (int q = 0; q < made; q++) {
@@ -407,7 +442,7 @@ int mc_run(const McRunConfig *c, const char *dir, McRunControl *ctl, McProgressF
     double wall0 = now_s();
     if (c->nobjects <= 0) { snprintf(err, (size_t)errlen, "la corrida no tiene objetos"); return -1; }
     double jd0 = mc_run_t0(c);
-    double span = c->years * MC_YEAR_D;
+    double span = mc_run_span_days(c);
     double dts = mc_run_interval(c) * (span >= 0 ? 1 : -1);
     double step = mc_run_step(c);
     int ns = mc_run_samples(c);
@@ -555,16 +590,19 @@ int mc_run(const McRunConfig *c, const char *dir, McRunControl *ctl, McProgressF
     FILE *fc = fopen(path, "w");
     if (fc) {
         fprintf(fc, "particle,object,clone,body,jd_tdb,dmin_au,vrel_km_s,a_before,e_before,q_before,i_before_deg,"
-                    "a_after,e_after,q_after,i_after_deg,collision\n");
+                    "a_after,e_after,q_after,i_after_deg,collision,x_rel_au,y_rel_au,z_rel_au,vx_rel_au_d,vy_rel_au_d,"
+                    "vz_rel_au_d\n");
         for (int k = 0; k < np; k++) {
             const McEncounter *el;
             int ne = mc_particle_encounters(ps[k], &el);
             for (int q = 0; q < ne; q++) {
                 const McEncounter *e = &el[q];
-                fprintf(fc, "%d,%d,%d,%s,%.9f,%.9g,%.6g,%.9g,%.9g,%.9g,%.7g,%.9g,%.9g,%.9g,%.7g,%d\n", k, st[k].object,
+                fprintf(fc, "%d,%d,%d,%s,%.9f,%.9g,%.6g,%.9g,%.9g,%.9g,%.7g,%.9g,%.9g,%.9g,%.7g,%d,%.12g,%.12g,%.12g,%.12g,"
+                            "%.12g,%.12g\n", k, st[k].object,
                         st[k].clone, MC_BODIES[e->body].key, e->jd, e->d_min, e->v_rel_kms, e->a0, e->e0, e->q0,
                         e->i0 / MC_DEG, e->a1, e->e1, e->q1, e->i1 / MC_DEG,
-                        e->d_min < MC_BODIES[e->body].radius_km / MC_AU_KM);
+                        e->d_min < MC_BODIES[e->body].radius_km / MC_AU_KM, e->rel[0], e->rel[1], e->rel[2], e->rel[3],
+                        e->rel[4], e->rel[5]);
             }
         }
         fclose(fc);
@@ -581,7 +619,9 @@ int mc_run(const McRunConfig *c, const char *dir, McRunControl *ctl, McProgressF
         fprintf(fs, "  \"cancelled\": %s,\n  \"wall_s\": %.3f,\n  \"force_calls\": %ld,\n", rc == 1 ? "true" : "false",
                 now_s() - wall0, calls);
         fprintf(fs, "  \"planets_from\": \"%s\",\n", c->have_planet_states ? "horizons" : "vsop87a+elpmpp02");
-        fprintf(fs, "  \"energy_rel_error\": %.3e,\n", (mc_planets_energy(sys) - e0) / e0);
+        double erel = (mc_planets_energy(sys) - e0) / e0;
+        if (isfinite(erel)) fprintf(fs, "  \"energy_rel_error\": %.3e,\n", erel);
+        else fprintf(fs, "  \"energy_rel_error\": null,\n");   /* 2 cuerpos: sin planetas, sin energía del sistema */
         fprintf(fs, "  \"integrator\": \"IAS15\",\n  \"max_step_days\": %.9g,\n  \"recommended_step_days\": %.9g,\n", step,
                 mc_run_recommended_step(c, NULL));
         fprintf(fs, "  \"bodies\": [");

@@ -2,7 +2,8 @@
  * Copyright (C) 2026 Sculptor Astro Soft.
  *
  * Izquierda: «Corridas» (una ficha por integración) y «Objetos» (ejemplos, catálogo del MPC, órbitas propias).
- * Centro: los resultados en cinco pestañas: Resumen, Gráficas, Órbitas, Resonancias y Encuentros.
+ * Centro: los resultados en seis pestañas: Resumen, Gráficas, Órbitas, Rotante (3 cuerpos), Resonancias (N cuerpos) y
+ * Encuentros (3 y N cuerpos); se muestran las que corresponden al problema de la corrida elegida.
  * Derecha: la corrida nueva (objeto, clones, perturbadores, intervalo, integrador, hilos).
  * Abajo: el avance de la corrida en curso y la barra de estado.
  */
@@ -15,6 +16,7 @@
 #include "i18n.h"
 #include "sculptor_icons.h"
 #include "mc_icons.h"
+#include "draw.h"
 #include "../core/consts.h"
 #include "../core/presets.h"
 
@@ -29,24 +31,16 @@
 
 const int MC_PLANET_IDS[MC_NPLANETS] = { MC_MERCURY, MC_VENUS, MC_EARTH, MC_MARS, MC_JUPITER, MC_SATURN, MC_URANUS,
                                          MC_NEPTUNE };
-/* Semiejes medios (au), solo para el esquema de la vista Órbitas mientras no hay corrida. */
-static const double MEAN_A[MC_NPLANETS] = { 0.387, 0.723, 1.000, 1.524, 5.203, 9.537, 19.19, 30.07 };
-
-enum { OBJ_TEXT, OBJ_PRESET, OBJ_N };       /* OBJ_PRESET: índice del ejemplo, −1 los grupos */
+enum { OBJ_TEXT, OBJ_PRESET, OBJ_N };       /* OBJ_PRESET: el ejemplo (≥ 0), una entrada del catálogo (CAT_BASE + k), un grupo (< 0) */
 enum { RUN_TEXT, RUN_DIR, RUN_N };
+#define CAT_BASE 100000
+#define CAT_GROUP(k) (-10 - (k))     /* el grupo de la clase k del catálogo (todavía sin llenar si su hijo es el «…») */
+#define CAT_PLACEHOLDER (-2)
 
-static const char *VIEW_NAMES[VIEW_N] = { N_("Resumen"), N_("Gráficas"), N_("Órbitas"), N_("Resonancias"),
+static const char *VIEW_NAMES[VIEW_N] = { N_("Resumen"), N_("Gráficas"), N_("Órbitas"), N_("Rotante"), N_("Resonancias"),
                                           N_("Encuentros") };
-
-/* Lo que todavía no está, y en qué versión llega (la hoja de ruta de docs/DISENO.md). */
-static const char *VIEW_LATER[VIEW_N] = {
-    NULL,
-    N_("Las gráficas apiladas de los elementos contra el tiempo, con los clones en línea fina y el objeto nominal "
-       "grueso, son lo próximo de la 0.1. Mientras tanto, los datos de cada corrida están en su carpeta (CSV o binario)."),
-    N_("El visor con deslizador de tiempo, animación y vector al perihelio llega en la 0.2."),
-    N_("El ángulo crítico σ contra el tiempo y los planos a–e, a–i y a–q con las resonancias llegan en la 0.2."),
-    N_("Cada encuentro con las dos órbitas en ese momento y el camino alrededor del planeta llega en la 0.2."),
-};
+static const char *VIEW_ACTION[VIEW_N] = { "ViewSummary", "ViewPlots", "ViewOrbits", "ViewRotating", "ViewResonances",
+                                           "ViewEncounters" };
 
 /* ---------- utilidades ---------- */
 
@@ -63,8 +57,7 @@ void app_status(App *a, const char *fmt, ...)
 
 void app_redraw(App *a)
 {
-    for (int i = 0; i < VIEW_N; i++)
-        if (a->areas[i]) gtk_widget_queue_draw(a->areas[i]);
+    if (a->summary_area) gtk_widget_queue_draw(a->summary_area);
 }
 
 /* ---------- tema ---------- */
@@ -75,12 +68,11 @@ void app_apply_theme(App *a)
     int k = 0;
     for (int i = 0; i < a->n_rc_default; i++) files[k++] = g_strdup(a->rc_default[i]);
     if (a->st.classic_theme) files[k++] = g_build_filename(app_datadir(), "themes", "classic.gtkrc", NULL);
-    if (a->st.night) files[k++] = g_build_filename(app_datadir(), "themes", "night.gtkrc", NULL);
     gtk_rc_set_default_files(files);
     gtk_rc_reparse_all_for_settings(gtk_settings_get_default(), TRUE);
     gtk_rc_reset_styles(gtk_settings_get_default());
     g_strfreev(files);
-    if (a->toolbar) sculptor_toolbar_apply(a->toolbar, a->st.night);
+    if (a->toolbar) sculptor_toolbar_apply(a->toolbar, 0);
     app_redraw(a);
 }
 
@@ -88,14 +80,15 @@ void app_apply_theme(App *a)
 
 typedef struct { double bg[3], ink[3], dim[3], gold[3]; } Palette;
 
+/* Mechanica no es observacional: sin visión nocturna, una sola paleta (la de draw.h). */
 static Palette palette(App *a)
 {
+    (void)a;
     Palette p;
-    if (a->st.night) {
-        p = (Palette){ { 0.03, 0, 0 }, { 0.75, 0.05, 0.05 }, { 0.38, 0.02, 0.02 }, { 0.85, 0.1, 0.08 } };
-    } else {
-        p = (Palette){ { 0.043, 0.071, 0.125 }, { 0.92, 0.92, 0.9 }, { 0.5, 0.53, 0.6 }, { 0.85, 0.69, 0.33 } };
-    }
+    memcpy(p.bg, DR_BG, sizeof p.bg);
+    memcpy(p.ink, DR_INK, sizeof p.ink);
+    memcpy(p.dim, DR_DIM, sizeof p.dim);
+    memcpy(p.gold, DR_GOLD, sizeof p.gold);
     return p;
 }
 
@@ -119,43 +112,6 @@ static double text(cairo_t *cr, const char *font, const char *markup, double x, 
     pango_font_description_free(fd);
     g_object_unref(ly);
     return lh;
-}
-
-/* El esquema de las órbitas de los planetas elegidos, en escala de raíz cuadrada para que entren de Mercurio a
- * Neptuno. Es lo que se ve hasta que haya una corrida. */
-static void draw_orbits(App *a, cairo_t *cr, double W, double H, const Palette *p)
-{
-    double cx = W / 2, cy = H / 2, R = fmin(W, H) / 2 - 30;
-    double k = R / sqrt(MEAN_A[MC_NPLANETS - 1]);
-    cairo_set_line_width(cr, 1);
-    for (int i = 0; i < MC_NPLANETS; i++) {
-        int on = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->pert[i]));
-        double r = k * sqrt(MEAN_A[i]);
-        rgb(cr, on ? p->gold : p->dim, on ? 0.9 : 0.5);
-        if (!on) { double d[2] = { 2, 3 }; cairo_set_dash(cr, d, 2, 0); }
-        cairo_new_path(cr);
-        cairo_arc(cr, cx, cy, r, 0, 2 * M_PI);
-        cairo_stroke(cr);
-        cairo_set_dash(cr, NULL, 0, 0);
-        double ang = -0.6 - 0.35 * i;
-        double px = cx + r * cos(ang), py = cy + r * sin(ang);
-        rgb(cr, on ? p->ink : p->dim, 1);
-        cairo_new_path(cr);
-        cairo_arc(cr, px, py, on ? 3 : 2, 0, 2 * M_PI);
-        cairo_fill(cr);
-        char *e = g_markup_escape_text(_(MC_BODIES[MC_PLANET_IDS[i]].name), -1);
-        text(cr, "Sans 8.5", e, px + 5, py - 6, 0, 0);
-        g_free(e);
-    }
-    rgb(cr, p->gold, 1);
-    cairo_new_path(cr);
-    cairo_arc(cr, cx, cy, 4, 0, 2 * M_PI);
-    cairo_fill(cr);
-    rgb(cr, p->dim, 1);
-    char s[256];
-    snprintf(s, sizeof s, "<small>%s</small>", _("Escala de raíz cuadrada de la distancia; en línea punteada, los "
-                                                  "planetas que no se integran."));
-    text(cr, "Sans 9", s, 12, H - 24, W - 24, 0);
 }
 
 static long dir_bytes(const char *dir)
@@ -187,11 +143,18 @@ static void draw_run_summary(App *a, cairo_t *cr, double W, const Palette *p)
     double x = 28, w = fmin(W - 56, 720), y = 20;
     const JVal *obs = json_get(r, "objects");
     GString *g = g_string_new("");
+    const char *title = json_str(json_get(r, "title"), "");
+    if (title[0]) {
+        char *e = g_markup_escape_text(title, -1);
+        g_string_append_printf(g, "%s\n<span size='small'>", e);
+        g_free(e);
+    }
     for (int k = 0; k < json_len(obs); k++) {
         char *e = g_markup_escape_text(json_str(json_get(json_at(obs, k), "name"), "?"), -1);
         g_string_append_printf(g, "%s%s", k ? ", " : "", e);
         g_free(e);
     }
+    if (title[0]) g_string_append(g, "</span>");
     rgb(cr, p->gold, 1);
     y += text(cr, "Serif 17", g->str, x, y, w, 0) + 8;
     g_string_truncate(g, 0);
@@ -207,18 +170,24 @@ static void draw_run_summary(App *a, cairo_t *cr, double W, const Palette *p)
         if (json_bool(json_get(r, "moon"), 0)) g_string_append(g, _(" (la Tierra y la Luna aparte)"));
     }
     double years = json_num(json_get(r, "years"), 0);
-    g_string_append_printf(g, _("\n%.6g años hacia %s"), fabs(years), years < 0 ? _("atrás") : _("adelante"));
+    if (!strcmp(pr, "two")) {
+        double d = s ? json_num(json_get(s, "jd_end"), 0) - json_num(json_get(s, "jd_start"), 0) : NAN;
+        if (isfinite(d)) g_string_append_printf(g, _("\nUn período orbital: %.6g años (%.6g días)"), d / MC_YEAR_D, d);
+        else g_string_append(g, _("\nUn período orbital"));
+    } else g_string_append_printf(g, _("\n%.6g años hacia %s"), fabs(years), years < 0 ? _("atrás") : _("adelante"));
     int clones = 0;
     for (int k = 0; k < json_len(obs); k++) clones += (int)json_num(json_get(json_at(obs, k), "clones"), 0);
     if (clones) g_string_append_printf(g, _(", %d clones"), clones);
     g_string_append(g, _(" · IAS15"));
     if (s) {
         double j0 = json_num(json_get(s, "jd_start"), 0), j1 = json_num(json_get(s, "jd_reached"), 0);
-        g_string_append_printf(g, _("\nDel año %.2f al %.2f%s · planetas de %s · %.1f s de cálculo · error de energía %.1e"),
+        g_string_append_printf(g, _("\nDel año %.2f al %.2f%s · %.1f s de cálculo"),
                                2000 + (j0 - MC_J2000) / MC_YEAR_D, 2000 + (j1 - MC_J2000) / MC_YEAR_D,
-                               json_bool(json_get(s, "cancelled"), 0) ? _(" (detenida)") : "",
-                               json_str(json_get(s, "planets_from"), "?"), json_num(json_get(s, "wall_s"), 0),
-                               json_num(json_get(s, "energy_rel_error"), 0));
+                               json_bool(json_get(s, "cancelled"), 0) ? _(" (detenida)") : "", json_num(json_get(s, "wall_s"), 0));
+        double ee = json_num(json_get(s, "energy_rel_error"), NAN);
+        if (strcmp(pr, "two"))
+            g_string_append_printf(g, _(" · planetas de %s"), json_str(json_get(s, "planets_from"), "?"));
+        if (isfinite(ee) && strcmp(pr, "two")) g_string_append_printf(g, _(" · error de energía %.1e"), ee);
         const JVal *sm = json_get(s, "samples");
         g_string_append_printf(g, _("\n%.0f muestras cada %.4g días, en %s · %.1f MB en disco"),
                                json_num(json_get(sm, "count"), 0), json_num(json_get(sm, "interval_days"), 0),
@@ -249,7 +218,9 @@ static void draw_run_summary(App *a, cairo_t *cr, double W, const Palette *p)
             }
         }
         char *e = g_markup_escape_text(json_str(json_get(json_at(obs, oi), "name"), "?"), -1);
-        g_string_printf(g, _("<b>%s</b>: %d partículas · %d activas"), e, n, act);
+        g_string_printf(g, "<b>%s</b>: ", e);
+        g_string_append_printf(g, ngettext("%d partícula", "%d partículas", (unsigned long)n), n);
+        g_string_append_printf(g, ngettext(" · %d activa", " · %d activas", (unsigned long)act), act);
         g_free(e);
         if (col) g_string_append_printf(g, _(" · %d chocaron con un planeta"), col);
         if (sun) g_string_append_printf(g, _(" · %d cayeron al Sol"), sun);
@@ -320,29 +291,45 @@ static void draw_summary(App *a, cairo_t *cr, double W, double H, const Palette 
 static gboolean on_expose(GtkWidget *w, GdkEventExpose *ev, App *a)
 {
     (void)ev;
-    int view = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), "view"));
     GtkAllocation al;
     gtk_widget_get_allocation(w, &al);
-    double W = al.width, H = al.height;
     cairo_t *cr = gdk_cairo_create(gtk_widget_get_window(w));
     Palette p = palette(a);
     rgb(cr, p.bg, 1);
     cairo_paint(cr);
-    if (view == VIEW_SUMMARY) draw_summary(a, cr, W, H, &p);
-    else if (view == VIEW_ORBITS) draw_orbits(a, cr, W, H, &p);
-    if (VIEW_LATER[view]) {
-        char *e = g_markup_escape_text(_(VIEW_LATER[view]), -1);
-        double tw = fmin(W - 80, 460);
-        rgb(cr, view == VIEW_ORBITS ? p.dim : p.ink, view == VIEW_ORBITS ? 1 : 0.8);
-        text(cr, view == VIEW_ORBITS ? "Sans 9" : "Sans 10.5", e, (W - tw) / 2, view == VIEW_ORBITS ? 12 : H / 2 - 30,
-             tw, 1);
-        g_free(e);
-    }
+    draw_summary(a, cr, al.width, al.height, &p);
     cairo_destroy(cr);
     return TRUE;
 }
 
 /* ---------- izquierda ---------- */
+
+static void set_view(App *a, int v);
+
+/* Una entrada del catálogo del MPC como objeto de la corrida nueva: los elementos osculadores del MPC, sin
+ * covarianza (sin clones) y sin fuerzas no gravitacionales; para eso, «Bajar del JPL». */
+static void catalog_object(const CatEntry *c, McSbdbObject *o)
+{
+    memset(o, 0, sizeof *o);
+    snprintf(o->name, sizeof o->name, "%s", c->name);
+    snprintf(o->des, sizeof o->des, "%s", c->query);
+    snprintf(o->orbit_class, sizeof o->orbit_class, "%s", _("MPC, sin covarianza"));
+    o->comet = catalog_is_comet(c->cls);
+    o->orbit.epoch = c->epoch; o->orbit.q = c->q; o->orbit.e = c->e; o->orbit.tp = c->tp;
+    o->orbit.node = c->node; o->orbit.peri = c->peri; o->orbit.i = c->i;
+}
+
+static void cat_add(App *a, int k, int from_jpl)
+{
+    int n;
+    const CatEntry *cat = catalog_get(&n, NULL);
+    if (!cat || k < 0 || k >= n) return;
+    if (from_jpl) { rp_fetch(a, cat[k].query); return; }
+    McSbdbObject o;
+    catalog_object(&cat[k], &o);
+    rp_add_object(a, &o);
+    app_status(a, _("%s agregado con los elementos del MPC (época JD %.1f, sin covarianza)"), cat[k].name, cat[k].epoch);
+}
 
 static void on_object_pick(GtkTreeSelection *sel, App *a)
 {
@@ -351,10 +338,57 @@ static void on_object_pick(GtkTreeSelection *sel, App *a)
     if (!gtk_tree_selection_get_selected(sel, &m, &it)) return;
     int k;
     gtk_tree_model_get(m, &it, OBJ_PRESET, &k, -1);
-    if (k >= 0) {
+    if (k >= 0 && k < CAT_BASE) {
         rp_use_preset(a, k);
-        gtk_notebook_set_current_page(GTK_NOTEBOOK(a->center_nb), VIEW_SUMMARY);
+        set_view(a, PAGE_SUMMARY);
+    } else if (k >= CAT_BASE) {
+        int n;
+        const CatEntry *c = catalog_get(&n, NULL) + (k - CAT_BASE);
+        double a_ = c->e < 1 ? c->q / (1 - c->e) : NAN;
+        app_status(a, _("%s · q %.4f ua · e %.4f · i %.2f° · a %.4f ua · H %.1f — doble clic: agregar a la corrida nueva"),
+                   c->name, c->q, c->e, c->i, a_, c->h);
     }
+}
+
+static void on_object_activate(GtkTreeView *tv, GtkTreePath *path, GtkTreeViewColumn *col, App *a)
+{
+    (void)col;
+    GtkTreeIter it;
+    int k;
+    GtkTreeModel *m = gtk_tree_view_get_model(tv);
+    if (!gtk_tree_model_get_iter(m, &it, path)) return;
+    gtk_tree_model_get(m, &it, OBJ_PRESET, &k, -1);
+    if (k >= CAT_BASE) cat_add(a, k - CAT_BASE, 0);
+}
+
+static int menu_cat;
+static void on_cat_add(GtkMenuItem *mi, App *a) { (void)mi; cat_add(a, menu_cat, 0); }
+static void on_cat_jpl(GtkMenuItem *mi, App *a) { (void)mi; cat_add(a, menu_cat, 1); }
+
+static gboolean on_objects_button(GtkWidget *w, GdkEventButton *e, App *a)
+{
+    if (e->type != GDK_BUTTON_PRESS || e->button != 3) return FALSE;
+    GtkTreePath *path;
+    if (!gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(w), (int)e->x, (int)e->y, &path, NULL, NULL, NULL)) return TRUE;
+    GtkTreeIter it;
+    int k = -1;
+    if (gtk_tree_model_get_iter(GTK_TREE_MODEL(a->objects), &it, path)) gtk_tree_model_get(GTK_TREE_MODEL(a->objects), &it, OBJ_PRESET, &k, -1);
+    gtk_tree_path_free(path);
+    if (k < CAT_BASE) return TRUE;
+    menu_cat = k - CAT_BASE;
+    static GtkWidget *menu;
+    if (!menu) {
+        menu = gtk_menu_new();
+        GtkWidget *add = gtk_menu_item_new_with_label(_("Agregar con los elementos del MPC (sin covarianza)"));
+        GtkWidget *jpl = gtk_menu_item_new_with_label(_("Bajar del JPL, con covarianza y fuerzas no gravitacionales"));
+        g_signal_connect(add, "activate", G_CALLBACK(on_cat_add), a);
+        g_signal_connect(jpl, "activate", G_CALLBACK(on_cat_jpl), a);
+        gtk_menu_shell_append(GTK_MENU_SHELL(menu), add);
+        gtk_menu_shell_append(GTK_MENU_SHELL(menu), jpl);
+        gtk_widget_show_all(menu);
+    }
+    gtk_menu_popup(GTK_MENU(menu), NULL, NULL, NULL, NULL, e->button, e->time);
+    return TRUE;
 }
 
 static int matches(const char *hay, const char *needle)
@@ -365,6 +399,46 @@ static int matches(const char *hay, const char *needle)
     g_free(h);
     g_free(n);
     return r;
+}
+
+/* Los objetos de una clase del catálogo, debajo de su grupo; con búsqueda, solo los que coinciden (hasta 300). */
+static int fill_class(App *a, GtkTreeIter *g, int cls, const char *q)
+{
+    int n;
+    const CatEntry *cat = catalog_get(&n, NULL);
+    GtkTreeIter it;
+    int shown = 0;
+    for (int k = 0; k < n && shown < (q[0] ? 300 : 1000000); k++) {
+        if (strcmp(cat[k].cls, CATALOG_CLASSES[cls]) || !matches(cat[k].name, q)) continue;
+        char *e = isnan(cat[k].h) ? g_markup_printf_escaped("%s", cat[k].name)
+                                  : g_markup_printf_escaped("%s <small><span foreground='#888'>H %.1f</span></small>", cat[k].name, cat[k].h);
+        gtk_tree_store_append(a->objects, &it, g);
+        gtk_tree_store_set(a->objects, &it, OBJ_TEXT, e, OBJ_PRESET, CAT_BASE + k, -1);
+        g_free(e);
+        shown++;
+    }
+    return shown;
+}
+
+/* Al abrir un grupo del catálogo todavía vacío: sus objetos. */
+static gboolean on_test_expand(GtkTreeView *tv, GtkTreeIter *it, GtkTreePath *path, App *a)
+{
+    (void)tv; (void)path;
+    int k;
+    gtk_tree_model_get(GTK_TREE_MODEL(a->objects), it, OBJ_PRESET, &k, -1);
+    GtkTreeIter child;
+    if (k > CAT_GROUP(0) || k <= CAT_GROUP(12) || !gtk_tree_model_iter_children(GTK_TREE_MODEL(a->objects), &child, it)) return FALSE;
+    int ck;
+    gtk_tree_model_get(GTK_TREE_MODEL(a->objects), &child, OBJ_PRESET, &ck, -1);
+    if (ck != CAT_PLACEHOLDER) return FALSE;
+    GdkWindow *w = gtk_widget_get_window(a->win);
+    GdkCursor *busy = gdk_cursor_new(GDK_WATCH);
+    if (w) { gdk_window_set_cursor(w, busy); gdk_flush(); }
+    fill_class(a, it, CAT_GROUP(0) - k, "");
+    gtk_tree_store_remove(a->objects, &child);
+    if (w) gdk_window_set_cursor(w, NULL);
+    gdk_cursor_unref(busy);
+    return FALSE;
 }
 
 static void fill_objects(App *a)
@@ -384,36 +458,47 @@ static void fill_objects(App *a)
         gtk_tree_store_set(a->objects, &it, OBJ_TEXT, e, OBJ_PRESET, i, -1);
         g_free(e);
     }
-    /* El catálogo del MPC por familias y las órbitas propias llegan en la 0.2. */
-    static const char *AST[] = { N_("Cercanos a la Tierra (NEO)"), N_("Hungarias"), N_("Cinturón principal, brillantes"),
-                                 N_("Hildas"), N_("Troyanos de Júpiter"), N_("Centauros"), N_("Transneptunianos") };
-    static const char *COM[] = { N_("Familia de Júpiter"), N_("Tipo Encke"), N_("Tipo Halley"), N_("Largo período"),
-                                 N_("Hiperbólicos") };
-    snprintf(s, sizeof s, "<b>%s</b> <small>(0.2)</small>", _("Catálogo del MPC"));
+    /* el catálogo del MPC por familias (data/catalog/mpc.txt.gz) */
+    int ncat;
+    const char *src;
+    const CatEntry *cat = catalog_get(&ncat, &src);
+    snprintf(s, sizeof s, "<b>%s</b>", _("Catálogo del MPC"));
     gtk_tree_store_append(a->objects, &g, NULL);
     gtk_tree_store_set(a->objects, &g, OBJ_TEXT, s, OBJ_PRESET, -1, -1);
-    GtkTreeIter ga, gc;
-    gtk_tree_store_append(a->objects, &ga, &g);
-    gtk_tree_store_set(a->objects, &ga, OBJ_TEXT, _("Asteroides"), OBJ_PRESET, -1, -1);
-    for (size_t i = 0; i < G_N_ELEMENTS(AST); i++) {
-        gtk_tree_store_append(a->objects, &sub, &ga);
-        snprintf(s, sizeof s, "<span foreground='#888'>%s</span>", _(AST[i]));
-        gtk_tree_store_set(a->objects, &sub, OBJ_TEXT, s, OBJ_PRESET, -1, -1);
+    if (!cat) {
+        gtk_tree_store_append(a->objects, &it, &g);
+        snprintf(s, sizeof s, "<i>%s</i>", _("No está data/catalog/mpc.txt.gz"));
+        gtk_tree_store_set(a->objects, &it, OBJ_TEXT, s, OBJ_PRESET, -1, -1);
     }
-    gtk_tree_store_append(a->objects, &gc, &g);
-    gtk_tree_store_set(a->objects, &gc, OBJ_TEXT, _("Cometas"), OBJ_PRESET, -1, -1);
-    for (size_t i = 0; i < G_N_ELEMENTS(COM); i++) {
-        gtk_tree_store_append(a->objects, &sub, &gc);
-        snprintf(s, sizeof s, "<span foreground='#888'>%s</span>", _(COM[i]));
-        gtk_tree_store_set(a->objects, &sub, OBJ_TEXT, s, OBJ_PRESET, -1, -1);
+    for (int c = 0; cat && c < 12; c++) {
+        int count = 0;
+        for (int k = 0; k < ncat; k++) count += !strcmp(cat[k].cls, CATALOG_CLASSES[c]);
+        if (!count) continue;
+        char *e = g_markup_printf_escaped("%s <small><span foreground='#888'>%d</span></small>", catalog_class_label(CATALOG_CLASSES[c]), count);
+        GtkTreeIter gc;
+        gtk_tree_store_append(a->objects, &gc, &g);
+        gtk_tree_store_set(a->objects, &gc, OBJ_TEXT, e, OBJ_PRESET, CAT_GROUP(c), -1);
+        g_free(e);
+        if (q[0]) {
+            if (!fill_class(a, &gc, c, q)) gtk_tree_store_remove(a->objects, &gc);
+        } else {
+            gtk_tree_store_append(a->objects, &sub, &gc);
+            gtk_tree_store_set(a->objects, &sub, OBJ_TEXT, "…", OBJ_PRESET, CAT_PLACEHOLDER, -1);
+        }
     }
-    snprintf(s, sizeof s, "<b>%s</b> <small>(0.2)</small>", _("Órbitas propias"));
-    gtk_tree_store_append(a->objects, &g, NULL);
-    gtk_tree_store_set(a->objects, &g, OBJ_TEXT, s, OBJ_PRESET, -1, -1);
-    gtk_tree_view_expand_all(GTK_TREE_VIEW(a->objects_view));
-    GtkTreePath *cat = gtk_tree_path_new_from_string("1");
-    gtk_tree_view_collapse_row(GTK_TREE_VIEW(a->objects_view), cat);
-    gtk_tree_path_free(cat);
+    if (cat && src && src[0]) {
+        char *e = g_markup_printf_escaped("<small><span foreground='#888'>%s · %s</span></small>", src,
+                                          _("doble clic: agregar; clic derecho: bajar del JPL"));
+        gtk_tree_store_append(a->objects, &it, &g);
+        gtk_tree_store_set(a->objects, &it, OBJ_TEXT, e, OBJ_PRESET, -1, -1);
+        g_free(e);
+    }
+    GtkTreePath *ex = gtk_tree_path_new_from_string("0");
+    gtk_tree_view_expand_row(GTK_TREE_VIEW(a->objects_view), ex, FALSE);
+    gtk_tree_path_free(ex);
+    ex = gtk_tree_path_new_from_string("1");
+    gtk_tree_view_expand_row(GTK_TREE_VIEW(a->objects_view), ex, q[0] != 0);
+    gtk_tree_path_free(ex);
 }
 
 static void on_search(GtkEditable *e, App *a) { (void)e; fill_objects(a); }
@@ -425,10 +510,7 @@ static void on_run_pick(GtkTreeSelection *sel, App *a)
     if (!gtk_tree_selection_get_selected(sel, &m, &it)) return;
     char *dir = NULL;
     gtk_tree_model_get(m, &it, RUN_DIR, &dir, -1);
-    if (dir) {
-        rp_select_run(a, dir);
-        gtk_notebook_set_current_page(GTK_NOTEBOOK(a->center_nb), VIEW_SUMMARY);
-    }
+    if (dir) rp_select_run(a, dir);
     g_free(dir);
 }
 
@@ -441,20 +523,38 @@ static void on_group_by(GtkComboBox *c, App *a)
 
 /* ---------- acciones ---------- */
 
+static int page_index(App *a, int v)
+{
+    GtkWidget *w = v == PAGE_SUMMARY ? a->summary_area : a->views.page[v];
+    return gtk_notebook_page_num(GTK_NOTEBOOK(a->center_nb), w);
+}
+
 static void set_view(App *a, int v)
 {
-    if (v < 0 || v >= VIEW_N) return;
+    if (v < 0 || v >= VIEW_N || !views_page_applies(&a->views, v)) return;
     a->view = v;
-    gtk_notebook_set_current_page(GTK_NOTEBOOK(a->center_nb), v);
-    static const char *NAMES[VIEW_N] = { "ViewSummary", "ViewPlots", "ViewOrbits", "ViewResonances", "ViewEncounters" };
-    GtkAction *ac = gtk_action_group_get_action(a->actions, NAMES[v]);
+    int n = page_index(a, v);
+    if (gtk_notebook_get_current_page(GTK_NOTEBOOK(a->center_nb)) != n) gtk_notebook_set_current_page(GTK_NOTEBOOK(a->center_nb), n);
+    GtkAction *ac = gtk_action_group_get_action(a->actions, VIEW_ACTION[v]);
     if (!gtk_toggle_action_get_active(GTK_TOGGLE_ACTION(ac))) gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(ac), TRUE);
+}
+
+void app_show_pages(App *a)
+{
+    for (int v = 1; v < VIEW_N; v++) {
+        int on = views_page_applies(&a->views, v);
+        if (on) gtk_widget_show(a->views.page[v]); else gtk_widget_hide(a->views.page[v]);
+        gtk_action_set_visible(gtk_action_group_get_action(a->actions, VIEW_ACTION[v]), on);
+    }
+    if (!views_page_applies(&a->views, a->view)) set_view(a, PAGE_SUMMARY);
 }
 
 static void on_page(GtkNotebook *nb, gpointer page, guint n, App *a)
 {
-    (void)nb; (void)page;
-    if ((int)n != a->view) set_view(a, (int)n);
+    (void)page;
+    GtkWidget *w = gtk_notebook_get_nth_page(nb, (gint)n);
+    for (int v = 0; v < VIEW_N; v++)
+        if (w == (v == PAGE_SUMMARY ? a->summary_area : a->views.page[v]) && v != a->view) set_view(a, v);
 }
 
 static void act_view(GtkRadioAction *x, GtkRadioAction *cur, App *a)
@@ -488,13 +588,6 @@ static void act_run(GtkAction *x, App *a) { (void)x; rp_start(a); }
 static void act_pause(GtkAction *x, App *a) { (void)x; rp_pause(a); }
 static void act_stop(GtkAction *x, App *a) { (void)x; rp_stop(a); }
 
-static void act_night(GtkToggleAction *t, App *a)
-{
-    a->st.night = gtk_toggle_action_get_active(t);
-    settings_save(&a->st);
-    app_apply_theme(a);
-}
-
 static const GtkActionEntry ACTIONS[] = {
     { "FileMenu", NULL, N_("_Archivo"), NULL, NULL, NULL },
     { "RunMenu", NULL, N_("_Corrida"), NULL, NULL, NULL },
@@ -512,16 +605,13 @@ static const GtkActionEntry ACTIONS[] = {
     { "About", NULL, N_("_Acerca de Mechanica"), NULL, NULL, G_CALLBACK(act_about) },
 };
 
-static const GtkToggleActionEntry TOGGLE_ACTIONS[] = {
-    { "Night", "mc-night", N_("Visión _nocturna"), "F12", N_("Rojo sobre negro (V o F12)"), G_CALLBACK(act_night), FALSE },
-};
-
 static const GtkRadioActionEntry VIEW_ACTIONS[] = {
-    { "ViewSummary", "mc-summary", N_("_Resumen"), NULL, N_("Resumen de la corrida (1)"), VIEW_SUMMARY },
-    { "ViewPlots", "mc-plots", N_("_Gráficas"), NULL, N_("Elementos contra el tiempo (2)"), VIEW_PLOTS },
-    { "ViewOrbits", "mc-orbits", N_("Ó_rbitas"), NULL, N_("Las órbitas en el espacio (3)"), VIEW_ORBITS },
-    { "ViewResonances", "mc-resonance", N_("R_esonancias"), NULL, N_("Ángulos críticos y libración (4)"), VIEW_RESONANCES },
-    { "ViewEncounters", "mc-encounter", N_("E_ncuentros"), NULL, N_("Encuentros cercanos con los planetas (5)"), VIEW_ENCOUNTERS },
+    { "ViewSummary", "mc-summary", N_("_Resumen"), NULL, N_("Resumen de la corrida (1)"), PAGE_SUMMARY },
+    { "ViewPlots", "mc-plots", N_("_Gráficas"), NULL, N_("Elementos contra el tiempo (2)"), PAGE_PLOTS },
+    { "ViewOrbits", "mc-orbits", N_("Ó_rbitas"), NULL, N_("Las órbitas en el espacio, animadas (3)"), PAGE_ORBITS },
+    { "ViewRotating", "mc-rotating", N_("Ro_tante"), NULL, N_("3 cuerpos: el sistema que gira con el planeta, puntos de Lagrange y curvas de velocidad cero (4)"), PAGE_ROTATING },
+    { "ViewResonances", "mc-resonance", N_("R_esonancias"), NULL, N_("N cuerpos: ángulos críticos y libración (5)"), PAGE_RESONANCES },
+    { "ViewEncounters", "mc-encounter", N_("E_ncuentros"), NULL, N_("Encuentros cercanos con los planetas (6)"), PAGE_ENCOUNTERS },
 };
 
 static const char *UI =
@@ -529,15 +619,15 @@ static const char *UI =
     "<menu action='FileMenu'><menuitem action='New'/><separator/><menuitem action='Quit'/></menu>"
     "<menu action='RunMenu'><menuitem action='Run'/><menuitem action='Pause'/><menuitem action='Stop'/></menu>"
     "<menu action='ViewMenu'><menuitem action='ViewSummary'/><menuitem action='ViewPlots'/><menuitem action='ViewOrbits'/>"
-    "<menuitem action='ViewResonances'/><menuitem action='ViewEncounters'/><separator/>"
-    "<menuitem action='Night'/><menuitem action='Full'/></menu>"
+    "<menuitem action='ViewRotating'/><menuitem action='ViewResonances'/><menuitem action='ViewEncounters'/><separator/>"
+    "<menuitem action='Full'/></menu>"
     "<menu action='EditMenu'><menuitem action='Prefs'/></menu>"
     "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
     "</menubar>"
     "<toolbar name='Tools'><toolitem action='New'/><separator/><toolitem action='Run'/><toolitem action='Pause'/>"
     "<toolitem action='Stop'/><separator/><toolitem action='ViewSummary'/><toolitem action='ViewPlots'/>"
-    "<toolitem action='ViewOrbits'/><toolitem action='ViewResonances'/><toolitem action='ViewEncounters'/>"
-    "<separator/><toolitem action='Night'/></toolbar></ui>";
+    "<toolitem action='ViewOrbits'/><toolitem action='ViewRotating'/><toolitem action='ViewResonances'/>"
+    "<toolitem action='ViewEncounters'/></toolbar></ui>";
 
 /* ---------- teclado ---------- */
 
@@ -551,18 +641,13 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
     }
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK)) return FALSE;
     switch (e->keyval) {
-    case GDK_1: case GDK_2: case GDK_3: case GDK_4: case GDK_5: set_view(a, (int)(e->keyval - GDK_1)); return TRUE;
+    case GDK_1: case GDK_2: case GDK_3: case GDK_4: case GDK_5: case GDK_6: set_view(a, (int)(e->keyval - GDK_1)); return TRUE;
     case GDK_slash:
         gtk_notebook_set_current_page(GTK_NOTEBOOK(a->left_nb), 1);
         gtk_widget_grab_focus(a->search_entry);
         return TRUE;
     case GDK_p: case GDK_P: set_full(a, !a->full); return TRUE;
     case GDK_Escape: if (a->full) set_full(a, 0); return TRUE;
-    case GDK_v: case GDK_V: {
-        GtkAction *ac = gtk_action_group_get_action(a->actions, "Night");
-        gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(ac), !gtk_toggle_action_get_active(GTK_TOGGLE_ACTION(ac)));
-        return TRUE;
-    }
     default: return FALSE;
     }
 }
@@ -626,6 +711,8 @@ static void build_left(App *a)
     a->runs = gtk_tree_store_new(RUN_N, G_TYPE_STRING, G_TYPE_STRING);
     a->runs_view = tree(a->runs, RUN_TEXT);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->runs_view)), "changed", G_CALLBACK(on_run_pick), a);
+    rp_runs_connect(a);
+    gtk_widget_set_tooltip_text(a->runs_view, _("Clic derecho: abrir la carpeta o borrar la corrida (también Supr)"));
     gtk_box_pack_start(GTK_BOX(rbox), scrolled(a->runs_view), TRUE, TRUE, 0);
     gtk_notebook_append_page(GTK_NOTEBOOK(a->left_nb), rbox, gtk_label_new(_("Corridas")));
 
@@ -638,6 +725,9 @@ static void build_left(App *a)
     a->objects_view = tree(a->objects, OBJ_TEXT);
     gtk_tree_view_set_level_indentation(GTK_TREE_VIEW(a->objects_view), 4);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->objects_view)), "changed", G_CALLBACK(on_object_pick), a);
+    g_signal_connect(a->objects_view, "row-activated", G_CALLBACK(on_object_activate), a);
+    g_signal_connect(a->objects_view, "test-expand-row", G_CALLBACK(on_test_expand), a);
+    g_signal_connect(a->objects_view, "button-press-event", G_CALLBACK(on_objects_button), a);
     gtk_box_pack_start(GTK_BOX(obox), scrolled(a->objects_view), TRUE, TRUE, 0);
     gtk_notebook_append_page(GTK_NOTEBOOK(a->left_nb), obox, gtk_label_new(_("Objetos")));
 }
@@ -646,12 +736,12 @@ static void build_center(App *a)
 {
     a->center_nb = gtk_notebook_new();
     gtk_widget_set_can_focus(a->center_nb, TRUE);
-    for (int i = 0; i < VIEW_N; i++) {
-        a->areas[i] = gtk_drawing_area_new();
-        g_object_set_data(G_OBJECT(a->areas[i]), "view", GINT_TO_POINTER(i));
-        g_signal_connect(a->areas[i], "expose-event", G_CALLBACK(on_expose), a);
-        gtk_notebook_append_page(GTK_NOTEBOOK(a->center_nb), a->areas[i], gtk_label_new(_(VIEW_NAMES[i])));
-    }
+    a->summary_area = gtk_drawing_area_new();
+    g_signal_connect(a->summary_area, "expose-event", G_CALLBACK(on_expose), a);
+    views_build(&a->views);
+    a->views.page[PAGE_SUMMARY] = a->summary_area;
+    for (int i = 0; i < VIEW_N; i++)
+        gtk_notebook_append_page(GTK_NOTEBOOK(a->center_nb), a->views.page[i], gtk_label_new(_(VIEW_NAMES[i])));
     g_signal_connect(a->center_nb, "switch-page", G_CALLBACK(on_page), a);
 }
 
@@ -659,7 +749,12 @@ static void build(App *a)
 {
     a->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(a->win), "Mechanica");
-    gtk_window_set_default_size(GTK_WINDOW(a->win), 1240, 800);
+    /* 1240 × 800, o más alta si la pantalla da */
+    GdkScreen *scr = gdk_screen_get_default();
+    int sw = gdk_screen_get_width(scr), sh = gdk_screen_get_height(scr);
+    int ww = sw > 1280 ? 1240 : sw - 40, wh = (int)(sh * 0.86);
+    if (wh < 800) wh = sh > 860 ? 800 : sh - 60;
+    gtk_window_set_default_size(GTK_WINDOW(a->win), ww, wh);
     g_signal_connect(a->win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     g_signal_connect(a->win, "key-press-event", G_CALLBACK(on_key), a);
 
@@ -667,28 +762,26 @@ static void build(App *a)
     a->actions = gtk_action_group_new("main");
     gtk_action_group_set_translation_domain(a->actions, GETTEXT_PACKAGE);
     gtk_action_group_add_actions(a->actions, ACTIONS, G_N_ELEMENTS(ACTIONS), a);
-    gtk_action_group_add_toggle_actions(a->actions, TOGGLE_ACTIONS, G_N_ELEMENTS(TOGGLE_ACTIONS), a);
-    gtk_action_group_add_radio_actions(a->actions, VIEW_ACTIONS, G_N_ELEMENTS(VIEW_ACTIONS), VIEW_SUMMARY,
+    gtk_action_group_add_radio_actions(a->actions, VIEW_ACTIONS, G_N_ELEMENTS(VIEW_ACTIONS), PAGE_SUMMARY,
                                        G_CALLBACK(act_view), a);
     a->ui = gtk_ui_manager_new();
     gtk_ui_manager_insert_action_group(a->ui, a->actions, 0);
     gtk_ui_manager_add_ui_from_string(a->ui, UI, -1, NULL);
     gtk_window_add_accel_group(GTK_WINDOW(a->win), gtk_ui_manager_get_accel_group(a->ui));
-    /* Etiquetas cortas para la barra (en visión nocturna muestra solo texto). */
+    /* Etiquetas cortas para la barra. */
     static const char *SHORT[][2] = { { "New", N_("Nueva") }, { "Run", N_("Integrar") }, { "Pause", N_("Pausa") },
                                       { "Stop", N_("Detener") }, { "ViewSummary", N_("Resumen") },
                                       { "ViewPlots", N_("Gráficas") }, { "ViewOrbits", N_("Órbitas") },
-                                      { "ViewResonances", N_("Resonancias") }, { "ViewEncounters", N_("Encuentros") },
-                                      { "Night", N_("Noche") } };
+                                      { "ViewRotating", N_("Rotante") }, { "ViewResonances", N_("Resonancias") },
+                                      { "ViewEncounters", N_("Encuentros") } };
     for (size_t i = 0; i < G_N_ELEMENTS(SHORT); i++)
         gtk_action_set_short_label(gtk_action_group_get_action(a->actions, SHORT[i][0]), _(SHORT[i][1]));
-    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(gtk_action_group_get_action(a->actions, "Night")), a->st.night);
 
     GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
     gtk_container_add(GTK_CONTAINER(a->win), vbox);
     a->menubar = gtk_ui_manager_get_widget(a->ui, "/Menu");
     a->toolbar = gtk_ui_manager_get_widget(a->ui, "/Tools");
-    sculptor_toolbar_apply(a->toolbar, a->st.night);   /* 20 px, solo íconos: criterio de la familia */
+    sculptor_toolbar_apply(a->toolbar, 0);   /* 20 px, solo íconos: criterio de la familia */
     gtk_box_pack_start(GTK_BOX(vbox), a->menubar, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(vbox), a->toolbar, FALSE, FALSE, 0);
 
@@ -740,6 +833,7 @@ int main(int argc, char **argv)
     rp_fill(a);
     splash_close();
     gtk_widget_show_all(a->win);
+    app_show_pages(a);
     gtk_widget_grab_focus(a->center_nb);
     app_status(a, _("Mechanica %s — F1 muestra las teclas"),
            MC_VERSION);
@@ -763,6 +857,7 @@ int main(int argc, char **argv)
                 }
         }
     gtk_main();
+    views_stop(&a->views);
     rp_store(a);
     settings_save(&a->st);
     rp_quit(a);

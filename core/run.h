@@ -23,6 +23,7 @@ enum {
     MC_OUT_EXTREMES   = 1 << 3,   /* q mínima y e máxima desde la muestra anterior */
     MC_OUT_TISSERAND  = 1 << 4,   /* T_J */
 };
+#define MC_OUT_ELEMENTS (MC_OUT_ASTEROIDAL | MC_OUT_COMETARY)   /* los dos: a q e i ω Ω M T, sin repetir */
 #define MC_OUT_DEFAULT (MC_OUT_ASTEROIDAL | MC_OUT_EXTREMES | MC_OUT_TISSERAND)
 
 typedef enum { MC_FORMAT_CSV, MC_FORMAT_BIN64, MC_FORMAT_BIN32 } McFormat;
@@ -46,6 +47,7 @@ typedef struct {
 } McObjectSpec;
 
 typedef struct {
+    char title[128];            /* el nombre de la corrida («Integración 3» si no se pone) */
     McObjectSpec *objects;
     int nobjects;
     McProblem problem;
@@ -53,7 +55,7 @@ typedef struct {
     McBodyId planet3;           /* 3 cuerpos: el planeta */
     int circular3;              /* 3 cuerpos: el planeta en órbita circular (el restringido circular) */
     int gr;                     /* 1PN del Sol (siempre en N cuerpos) */
-    double years;               /* negativo: hacia el pasado */
+    double years;               /* negativo: hacia el pasado (en 2 cuerpos no cuenta: un período) */
     double step_days;           /* paso del integrador (días); NaN = el recomendado. En IAS15 es el paso máximo */
     double start;               /* JD TDB; NaN = la época del primer objeto */
     McOutput out;
@@ -72,12 +74,17 @@ void mc_run_config_free(McRunConfig *c);
 McPerturbers mc_run_perturbers(const McRunConfig *c);
 int mc_run_particles(const McRunConfig *c);      /* objetos + clones */
 double mc_run_t0(const McRunConfig *c);          /* JD del comienzo */
-/* El paso más largo con el que la corrida sale bien: 1/40 del período orbital más corto entre los planetas que se
- * integran y los objetos (el criterio de EVORB y ORBE). Se puede elegir uno más chico para más precisión. En which
+/* Días que se integran, con signo. En 2 cuerpos no se integra un tiempo dado sino una vuelta: un período (el más
+ * largo de los objetos) o, en una hipérbola, de 30 ua de ida a 30 ua de vuelta. */
+double mc_run_span_days(const McRunConfig *c);
+/* El paso más largo con el que la corrida sale bien: 1/20 del período orbital más corto entre los planetas que se
+ * integran y los objetos (con IAS15; cada integrador tendrá su fracción). Se puede elegir uno más chico para más precisión. En which
  * (si no es NULL) queda de quién es ese período: un McBodyId, o MC_NBODIES + k para el objeto k. */
 double mc_run_recommended_step(const McRunConfig *c, int *which);
 double mc_run_step(const McRunConfig *c);        /* el paso que se usa: el pedido, nunca más largo que el recomendado */
 double mc_run_interval(const McRunConfig *c);    /* cada cuánto se guarda (días): nunca menos que el paso */
+/* El intervalo de guardado propuesto: diez pasos, pero no más de 5000 muestras por partícula. */
+double mc_run_default_interval(const McRunConfig *c);
 int mc_run_samples(const McRunConfig *c);        /* muestras por partícula */
 int mc_run_columns(unsigned fields);             /* columnas por muestra, el tiempo incluido */
 /* Espacio en disco que ocupará la corrida (bytes): las muestras de todas las partículas, energía y planetas. */

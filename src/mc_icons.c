@@ -160,15 +160,28 @@ static void icon_encounter(cairo_t *cr)
     cairo_stroke(cr);
 }
 
-/* Visión nocturna: la misma de toda la familia. */
-static void icon_night(cairo_t *cr)
+/* Rotante: el Sol y el planeta sobre el eje, y los puntos de Lagrange L4 y L5 como cruces. */
+static void icon_rotating(cairo_t *cr)
 {
-    cairo_set_source_rgb(cr, 0.75, 0.05, 0.05);
-    disk(cr, 12, 12, 8.5);
+    cairo_set_source_rgb(cr, INK);
+    cairo_set_line_width(cr, 1);
+    double dsh[2] = { 1.5, 1.5 };
+    cairo_set_dash(cr, dsh, 2, 0);
+    disk(cr, 10, 12, 9);
+    cairo_stroke(cr);
+    cairo_set_dash(cr, NULL, 0, 0);
+    sun(cr, 10, 12, 2.6);
+    cairo_set_source_rgb(cr, 0.75, 0.6, 0.4);
+    disk(cr, 19, 12, 2);
     cairo_fill(cr);
-    cairo_set_source_rgb(cr, 0.1, 0, 0);
-    disk(cr, 15.5, 9.5, 7);
-    cairo_fill(cr);
+    cairo_set_source_rgb(cr, BLUE);
+    cairo_set_line_width(cr, 1.4);
+    double L[2][2] = { { 14.5, 4.2 }, { 14.5, 19.8 } };
+    for (int k = 0; k < 2; k++) {
+        cairo_move_to(cr, L[k][0] - 2, L[k][1] - 2); cairo_line_to(cr, L[k][0] + 2, L[k][1] + 2);
+        cairo_move_to(cr, L[k][0] - 2, L[k][1] + 2); cairo_line_to(cr, L[k][0] + 2, L[k][1] - 2);
+    }
+    cairo_stroke(cr);
 }
 
 void mc_icons_init(void)
@@ -176,7 +189,7 @@ void mc_icons_init(void)
     static const SculptorIcon I[] = {
         { "mc-run", icon_run }, { "mc-pause", icon_pause }, { "mc-stop", icon_stop },
         { "mc-summary", icon_summary }, { "mc-plots", icon_plots }, { "mc-orbits", icon_orbits },
-        { "mc-resonance", icon_resonance }, { "mc-encounter", icon_encounter }, { "mc-night", icon_night },
+        { "mc-resonance", icon_resonance }, { "mc-encounter", icon_encounter }, { "mc-rotating", icon_rotating },
     };
     sculptor_icons_add(I, (int)G_N_ELEMENTS(I));
 }

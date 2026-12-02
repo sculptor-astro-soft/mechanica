@@ -39,8 +39,10 @@ I18N    = -DGETTEXT_PACKAGE='"mechanica"' -DLOCALEDIR='"$(LOCALEDIR)"'
 APP  = mechanica
 # core/: el motor, sin GTK (portado de Orbit Lab, engine/). Se prueba con make test.
 CORE = core/bodies.o core/kepler.o core/presets.o core/json.o core/ias15.o core/ephem.o core/forces.o \
-       core/planets.o core/particle.o core/orbit.o core/run.o core/runfile.o
-SRC  = src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o src/mc_icons.o src/i18n.o src/runpanel.o src/app.o
+       core/planets.o core/particle.o core/orbit.o core/run.o core/runfile.o core/resonance.o
+SRC  = src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o src/mc_icons.o src/i18n.o src/runpanel.o src/app.o \
+       src/rundata.o src/draw.o src/catalog.o src/plotview.o src/orbitview.o src/rotview.o src/resview.o src/encview.o \
+       src/views.o src/cpugraph.o
 
 all: $(APP) $(MO)
 
@@ -59,7 +61,7 @@ locale/%/LC_MESSAGES/mechanica.mo: po/%.po
 
 # po/mechanica.pot desde las fuentes, y las traducciones al día con él
 pot:
-	xgettext --from-code=UTF-8 -k_ -kN_ -kC_:1c,2 --add-comments=TRANSLATORS: --package-name=Mechanica \
+	xgettext --from-code=UTF-8 -k_ -kN_ -kC_:1c,2 -kngettext:1,2 --add-comments=TRANSLATORS: --package-name=Mechanica \
 	  --msgid-bugs-address=https://github.com/sculptor-astro-soft/mechanica/issues -o po/mechanica.pot core/*.c src/*.c
 update-po: pot
 	for l in $(LINGUAS); do msgmerge -q --backup=none -U po/$$l.po po/mechanica.pot; msgattrib --no-obsolete -o po/$$l.po po/$$l.po; done
@@ -78,12 +80,13 @@ asan:
 # Sin «install -D» (GNU): así también anda con el install de los BSD.
 SHARE = $(DESTDIR)$(PREFIX)/share
 install: $(APP) $(MO)
-	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/ephem \
+	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/ephem $(DESTDIR)$(DATADIR)/catalog \
 	  $(SHARE)/applications $(SHARE)/doc/mechanica
 	install -m 755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
-	install -m 644 data/themes/classic.gtkrc data/themes/night.gtkrc $(DESTDIR)$(DATADIR)/themes/
+	install -m 644 data/themes/classic.gtkrc $(DESTDIR)$(DATADIR)/themes/
 	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
 	install -m 644 data/ephem/* $(DESTDIR)$(DATADIR)/ephem/
+	install -m 644 data/catalog/* $(DESTDIR)$(DATADIR)/catalog/
 	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/mechanica.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
 	install -m 644 mechanica.desktop $(SHARE)/applications/
