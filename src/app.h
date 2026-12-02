@@ -32,7 +32,7 @@ typedef struct {
     GtkWidget *clones_check, *clones_spin, *lov_check, *ng_check;
     GtkWidget *pert2_label, *pert3_box, *p3_radio[MC_NPLANETS], *circ_check, *pertn_box, *pert[MC_NPLANETS], *moon_check,
               *horizons_check;
-    GtkWidget *years_spin, *years_label, *fwd_radio, *back_radio, *start_entry, *integ_combo, *threads_spin;
+    GtkWidget *years_spin, *years_label, *fwd_radio, *back_radio, *start_entry, *integ_radio[3], *threads_spin;
     GtkWidget *step_spin, *step_label, *step_max;
     GtkWidget *every_spin, *every_auto, *elem_combo, *f_check[3], *format_combo, *energy_check, *plel_check, *size_label;
     GtkWidget *run_button;
@@ -68,6 +68,7 @@ void mc_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((f
 void mc_prefs_dialog(App *a);
 void mc_keys_dialog(App *a);
 void mc_about_dialog(App *a);
+void mc_refs_dialog(App *a);              /* refs.c */
 
 /* app.c */
 void app_apply_theme(App *a);

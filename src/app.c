@@ -578,6 +578,7 @@ static void act_quit(GtkAction *x, App *a) { (void)x; (void)a; gtk_main_quit(); 
 static void act_prefs(GtkAction *x, App *a) { (void)x; mc_prefs_dialog(a); }
 static void act_keys(GtkAction *x, App *a) { (void)x; mc_keys_dialog(a); }
 static void act_about(GtkAction *x, App *a) { (void)x; mc_about_dialog(a); }
+static void act_refs(GtkAction *x, App *a) { (void)x; mc_refs_dialog(a); }
 static void act_new(GtkAction *x, App *a)
 {
     (void)x;
@@ -602,6 +603,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
     { "Prefs", NULL, N_("_Preferencias…"), NULL, N_("Presentación, tema, idioma"), G_CALLBACK(act_prefs) },
     { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
+    { "Refs", NULL, N_("_Referencias y algoritmos…"), NULL, N_("Los algoritmos, fórmulas y trabajos de cada cálculo"), G_CALLBACK(act_refs) },
     { "About", NULL, N_("_Acerca de Mechanica"), NULL, NULL, G_CALLBACK(act_about) },
 };
 
@@ -622,7 +624,7 @@ static const char *UI =
     "<menuitem action='ViewRotating'/><menuitem action='ViewResonances'/><menuitem action='ViewEncounters'/><separator/>"
     "<menuitem action='Full'/></menu>"
     "<menu action='EditMenu'><menuitem action='Prefs'/></menu>"
-    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
+    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='Refs'/><separator/><menuitem action='About'/></menu>"
     "</menubar>"
     "<toolbar name='Tools'><toolitem action='New'/><separator/><toolitem action='Run'/><toolitem action='Pause'/>"
     "<toolitem action='Stop'/><separator/><toolitem action='ViewSummary'/><toolitem action='ViewPlots'/>"
@@ -856,6 +858,9 @@ int main(int argc, char **argv)
                     rp_use_preset(a, k);
                 }
         }
+#ifdef MC_SHOT_REFS
+    mc_refs_dialog(a);
+#endif
     gtk_main();
     views_stop(&a->views);
     rp_store(a);

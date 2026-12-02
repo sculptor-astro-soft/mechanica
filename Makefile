@@ -42,7 +42,7 @@ CORE = core/bodies.o core/kepler.o core/presets.o core/json.o core/ias15.o core/
        core/planets.o core/particle.o core/orbit.o core/run.o core/runfile.o core/resonance.o
 SRC  = src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o src/mc_icons.o src/i18n.o src/runpanel.o src/app.o \
        src/rundata.o src/draw.o src/catalog.o src/plotview.o src/orbitview.o src/rotview.o src/resview.o src/encview.o \
-       src/views.o src/cpugraph.o
+       src/views.o src/cpugraph.o src/refs.o
 
 all: $(APP) $(MO)
 

@@ -1125,13 +1125,36 @@ void rp_build_right(App *a)
     g_signal_connect(a->start_entry, "changed", ch, a);
     gtk_box_pack_start(GTK_BOX(sh), a->start_entry, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(ib), sh, FALSE, FALSE, 0);
-    a->integ_combo = gtk_combo_box_new_text();
-    gtk_combo_box_append_text(GTK_COMBO_BOX(a->integ_combo), _("IAS15 (adaptativo, orden 15)"));
-    gtk_combo_box_set_active(GTK_COMBO_BOX(a->integ_combo), 0);
-    gtk_widget_set_tooltip_text(a->integ_combo, _("Los simplécticos (Wisdom–Holman, y los híbridos con encuentros al estilo de "
-                                                  "EVORB, Mercury y SWIFT) para 10⁵–10⁶ años llegan en la 0.2"));
-    gtk_widget_set_can_focus(a->integ_combo, FALSE);
-    gtk_box_pack_start(GTK_BOX(ib), a->integ_combo, FALSE, FALSE, 0);
+    /* el integrador: cada uno con para qué sirve; los simplécticos se ven pero llegan en la 0.2 */
+    static const char *INTEG[3][2] = {
+        { N_("IAS15 · adaptativo, orden 15"),
+          N_("Preciso hasta el redondeo de la máquina, también en encuentros muy cercanos e impactos. El más lento. "
+             "Para años a miles de años: NEO, cometas, clones.") },
+        { N_("Wisdom–Holman · simpléctico, paso fijo"),
+          N_("El más rápido (decenas de veces), para 10⁵–10⁶ años sin encuentros cercanos: cinturón principal, troyanos, "
+             "transneptunianos. Llega en la 0.2.") },
+        { N_("Híbrido (Mercury) · simpléctico + IAS15"),
+          N_("Wisdom–Holman lejos de los planetas e IAS15 dentro de unos radios de Hill: rápido y resuelve bien los "
+             "encuentros. Para cometas, NEO y centauros en 10⁴–10⁶ años. Llega en la 0.2.") },
+    };
+    gtk_box_pack_start(GTK_BOX(ib), label_left(_("Integrador:")), FALSE, FALSE, 0);
+    GtkWidget *first = NULL;
+    for (int k = 0; k < 3; k++) {
+        GtkWidget *rb = first ? gtk_radio_button_new_from_widget(GTK_RADIO_BUTTON(first)) : gtk_radio_button_new(NULL);
+        if (!first) first = rb;
+        char *m = g_markup_printf_escaped("<b>%s</b>\n<small>%s</small>", _(INTEG[k][0]), _(INTEG[k][1]));
+        GtkWidget *l = gtk_label_new(NULL);
+        gtk_label_set_markup(GTK_LABEL(l), m);
+        g_free(m);
+        gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
+        gtk_widget_set_size_request(l, 260, -1);
+        gtk_misc_set_alignment(GTK_MISC(l), 0, 0);
+        gtk_container_add(GTK_CONTAINER(rb), l);
+        gtk_widget_set_can_focus(rb, FALSE);
+        gtk_widget_set_sensitive(rb, k == 0);
+        gtk_box_pack_start(GTK_BOX(ib), rb, FALSE, FALSE, 1);
+        a->integ_radio[k] = rb;
+    }
     GtkWidget *ph = gtk_hbox_new(FALSE, 6);
     gtk_box_pack_start(GTK_BOX(ph), label_left(_("Paso")), FALSE, FALSE, 0);
     a->step_spin = gtk_spin_button_new_with_range(0.001, 1e6, 0.1);

@@ -73,6 +73,9 @@ GTK 2.24.
   - **Resonancias** (N cuerpos): el ángulo crítico de cada fracción cercana a P/P′ y los episodios de libración, y
     por dónde se mueve el objeto en a–e, a–i, e–i y N–a sobre el fondo de los asteroides conocidos.
   - **Encuentros** (3 y N cuerpos): la lista, y la hipérbola alrededor del planeta a escala.
+- **Ayuda → Referencias y algoritmos:** cada algoritmo, fórmula y trabajo en que se apoya un cálculo, con su cita
+  (se puede copiar todo). En «Parámetros de integración» cada integrador dice para qué sirve; Wisdom–Holman y el
+  híbrido de Mercury ya se ven, y llegan en la 0.2.
 - Presentación, ícono, barra de herramientas, pantalla completa (P o F11), F1 con las teclas y los cuatro idiomas
   de la familia (Preferencias → Idioma). Sin visión nocturna: Mechanica no es observacional.
 

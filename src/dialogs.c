@@ -85,10 +85,15 @@ void mc_keys_dialog(App *a)
 
 void mc_about_dialog(App *a)
 {
-    mc_message(a, GTK_MESSAGE_INFO,
+    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_NONE,
                _("Mechanica %s\nOrbits, integrated over the ages\n\n"
                  "Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, con clones, encuentros "
                  "cercanos y resonancias. La versión de escritorio de Orbit Lab.\n\n"
                  "Sculptor Astro Soft."),
                MC_VERSION);
+    gtk_dialog_add_button(GTK_DIALOG(d), _("Referencias…"), 1);
+    gtk_dialog_add_button(GTK_DIALOG(d), GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE);
+    int r = gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+    if (r == 1) mc_refs_dialog(a);
 }
