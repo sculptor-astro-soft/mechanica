@@ -1,0 +1,200 @@
+# Mechanica — diseño (2-dic-2026)
+
+App de escritorio de Sculptor Astro Soft de **integración numérica de 2, 3 y N cuerpos**: asteroides, cometas y planetas, con clones, encuentros cercanos y resonancias. Es la versión de escritorio de **Orbit Lab** (`sculptor-astro-soft/nbody-android`, v0.2), portada a C + GTK2 con el diseño de la familia de escritorio.
+
+Es una **herramienta teórica**: solo integra y analiza. Las efemérides de la noche, los eclipses y las ocultaciones van en **Ephemerides**, que es otra app.
+
+Repo: `sculptor-astro-soft/mechanica` (público). Descripción:
+> Numerical integration of 2, 3 and N bodies: asteroids, comets and planets, with clones, close encounters and resonances. C + GTK2
+
+---
+
+## 0. Decisiones (2-dic-2026)
+
+- **Medallón**: el problema restringido de tres cuerpos en el sistema rotante, con las curvas de velocidad cero,
+  los cinco puntos de Lagrange y una órbita de renacuajo integrada alrededor de L4 (μ = 0.012). Se dibuja con
+  `tools/splash_art_mechanica.py`, que usa el aro y las funciones de `uranographia/tools/splash_art.py`; quedan
+  también las variantes del ocho de Chenciner–Montgomery y del cometa con clones.
+- **Lema**: «Orbits, integrated over the ages».
+- **Licencia**: por decidir. Para no atarla, los integradores y algoritmos se escriben desde los artículos
+  (Rein & Spiegel 2015, Wisdom & Holman 1991, Levison & Duncan 1994, Chambers 1999, …), citándolos, sin traducir
+  código de REBOUND (GPL v3), SWIFT ni Mercury; esos programas sirven solo para comparar resultados en las
+  pruebas. Mientras tanto el repo va sin LICENSE.
+- **Tomado sin confirmar** (se puede cambiar): el modo didáctico es un tipo de corrida (con la vista «Sistema
+  rotante»), el catálogo del MPC va empaquetado y se puede bajar para actualizarlo, y el techo de clones es 100.
+
+
+## 1. Lo común a la familia de escritorio (decidido)
+
+El detalle está en el doc del proyecto **`claude/familia-escritorio-diseno.md`**. Lo esencial:
+
+- **C (gnu99) + GTK 2.24 + Cairo + Pango**, libm. Sin GTK3. Para la red se usan **curl o wget externos** (`g_spawn_async`).
+- Tiene que correr en **Slackware 15.0** (también 32 bits) con **4 GB de RAM**, y también en Debian/Ubuntu. A futuro, en NetBSD/FreeBSD.
+  - Compilar con `-D_FILE_OFFSET_BITS=64`.
+  - `make install` sin `install -D`.
+  - La carpeta de datos también se busca por `/proc/curproc/exe`.
+- **README** con la sección «Debian y Ubuntu»:
+  - `sudo apt install build-essential pkg-config libgtk2.0-dev gettext curl git`, más la línea de Fedora.
+  - El Makefile avisa antes de compilar si faltan GTK 2 o `msgfmt`.
+- **Ventana sobria, GTK2 clásico tipo Sylpheed:**
+  - Izquierda: pestañas con **fichas con miniatura**. Centro: la vista. Derecha: controles. Abajo: información y barra de estado.
+  - Visión nocturna, F11 pantalla completa y F1 con la lista de teclas.
+  - Tema opcional «Clásico Unix (Motif / NeXT)».
+- **Barra de herramientas** común:
+  - Íconos propios en Cairo en una grilla de 24×24, con el tamaño `sculptor-toolbar` de 20×20.
+  - Solo íconos, con el nombre y la tecla en el tooltip; en visión nocturna, solo texto.
+  - Los botones no toman el foco.
+  - Módulo `sculptor_icons.{c,h}`.
+- **Módulos comunes idénticos en todas las apps** (copiarlos de Selenographia, que es la más reciente). Si se cambia uno, se cambia en todas:
+  - `splash.{c,h}`: presentación de 600×256 con medallón, título en Marcellus SC, lema en inglés en EB Garamond itálica y versión. Las fuentes van en `data/fonts/`, y el medallón se compila con `tools/png2c.py`.
+  - `i18n.{c,h}` + `core/gettext.h`:
+    - Español en el código con `_()`, `N_()` y `C_()`, más `ngettext`; `po/en.po`, `fr.po` y `pt.po`.
+    - Idioma del sistema, o el elegido en Preferencias para todas las apps (`~/.config/sculptor-astro-soft/idioma`).
+    - Llamar `i18n_init(LOCALEDIR)` antes de `gtk_init`. `LC_NUMERIC` siempre "C".
+  - `app_icon.{c,h}`: el ícono de ventana, la constelación de Sculptor. `make install` lo instala en hicolor como `sculptor-astro-soft`.
+  - `sculptor_icons.{c,h}`: la barra.
+- **Lo que va a archivos no se traduce:** CSV, JSON, cabeceras y registros.
+- **Forma de trabajo:** cada cambio en una **rama con su PR**, y se fusiona a `main` **solo cuando el usuario lo dice**.
+- **Público:** aficionados y estudiantes de liceo y primeros años de facultad. Esta app además tiene que servirle al usuario para investigación en cometas: su tesis de maestría fue sobre el posible origen común de cometas con elementos parecidos, con Mercury, criterios D de Southworth–Hawkins, Drummond y Jopek, clones desde las covarianzas del JPL y la fragmentación de 169P/NEAT.
+
+**Licencia, por decidir:** para el motor de Orbit Lab el usuario pensaba en una licencia **tipo BSD**, y en tener la app cerrada al principio. El repo ya es público y la familia es GPL v3. Una opción compatible: `core/` (el motor) **BSD-3** y la interfaz **GPL v3**. Hay que preguntárselo antes de poner el LICENSE.
+
+---
+
+## 2. Qué trae Orbit Lab (lo que hay que portar)
+
+El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 líneas) y `app/` es la interfaz Compose.
+
+### Motor (`engine/`) → `core/` en C, sin GTK, con `make test`
+
+- **`Ias15.kt`:** IAS15 (Rein & Spiegel 2015).
+  - Gauss–Radau de orden 15, predictor–corrector, paso adaptativo.
+  - Tiempo como suma compensada de dos partes.
+- **`Planets.kt`:**
+  - Sol y Mercurio a Neptuno como baricentros. La Tierra como baricentro Tierra–Luna, o la Tierra y la Luna por separado.
+  - Masas DE440. Mercurio o Venus, si se dejan afuera, se suman al Sol.
+  - Estado inicial desde **Horizons** (con red) o desde **VSOP87A / ELP-MPP02** (sin red: `Vsop.kt`, `Elp.kt`).
+  - Cada paso planetario guarda su polinomio: es la *salida densa* que leen las partículas.
+- **`Particle.kt`:**
+  - Cada objeto y cada clon tiene su propio IAS15 que lee los planetas de esa salida densa, repartidos en hilos.
+  - **El resultado no depende de la cantidad de hilos.**
+- **`Forces.kt`:**
+  - 1PN del Sol (siempre).
+  - Fuerzas no gravitacionales de Marsden–Sekanina–Yeomans (A1, A2, A3; Yarkovsky como A2 con g = 1/r²), durante una cantidad de años que se elige.
+- **`Kepler.kt`:** elementos ↔ estado, para elipses e hipérbolas.
+- **`Clones.kt`:**
+  - Hasta 30 clones por objeto, de la normal multivariada de la covarianza, con semilla fija.
+  - El usuario pensaba llevarlo a 50–100 clones sin masa.
+- **`Run.kt`:**
+  - Encuentros a menos de k radios de Hill, con el mínimo refinado por sección áurea sobre el polinomio del paso.
+  - Choques con el radio físico o con el Sol, y eyección más allá de r_max.
+  - Muestras en una grilla fija, con la q más baja y la e más alta de cada intervalo.
+  - Unas ocho muestras por órbita, entre 500 y 4000.
+- **`Resonance.kt`:** ángulo crítico σ = u λ − w λ′ − (u − w) ϖ, y detección de libración con su centro y su amplitud.
+- **`Archive.kt`:** escribe y lee la corrida.
+- **Pruebas a portar** (`engine/src/test`):
+  - Elementos ↔ estado.
+  - IAS15 en una órbita de e = 0.9 durante 20 períodos (|Δa| < 1e-11), y la vuelta al inicio.
+  - Energía de los planetas en 100 años (< 1e-12).
+  - Marte como partícula sin masa contra VSOP87.
+  - Que los clones reproduzcan σ y la correlación de la covarianza.
+  - Una libración 3:2 sintética.
+  - Una corrida escrita y leída.
+
+### Lo que viene de `app/` (interfaz y datos)
+
+- **`Jpl.kt`:** cualquier asteroide o cometa del **SBDB** (órbita, covarianza, parámetros no gravitacionales, tamaño).
+- **`Catalog.kt` + `tools/catalog.py`:** catálogo del MPC por familias, rehecho cada mes por la CI de Android:
+  - Asteroides: NEO, Hungarias, cinturón principal brillante, Hildas, troyanos, centauros y TNO.
+  - Cometas: familia de Júpiter, tipo Encke, tipo Halley, largo período e hiperbólicos.
+  - En escritorio se puede bajar a demanda o empaquetar el mismo CSV.
+- **`Presets.kt`:** ejemplos para estudiantes. Apophis (2029), 2024 YR4 (2032), Bennu, 1P/Halley, 2P/Encke, 67P, Cruithne (herradura), Kamoʻoalewa (cuasisatélite), Phaethon, Hilda (3:2 con Júpiter), Plutón (3:2 con Neptuno) y ʻOumuamua (hiperbólico).
+- **`CustomOrbit.kt`:**
+  - Órbita escrita a mano: época, a o q, e, i, Ω, ω, M o T, y σ opcionales.
+  - Tisserand respecto de Júpiter en la ficha.
+- **`R3.kt` + `RotatingView.kt`:** el **problema restringido de 3 cuerpos** en el sistema rotante, para enseñar.
+- **Estimación antes de correr:**
+  - Tiempo y tamaño medidos en la propia máquina, con sugerencias: sumar Mercurio al Sol, usar el baricentro Tierra–Luna, menos clones o menos años.
+  - En el teléfono además frenaba si se calentaba. En escritorio alcanza con `nice` y elegir la cantidad de hilos.
+- **Resultados en cinco pestañas:**
+  - **Resumen.**
+  - **Gráficas** apiladas 4:1 contra el tiempo: a, e, i, ω, M y Ω para asteroides; q, e, i, ω, Ω y T para cometas; y T_J. Los clones en línea fina y el nominal grueso.
+  - **Órbitas:** visor con deslizador de tiempo, animación, rotación y vector al perihelio.
+  - **Resonancias:** σ contra el tiempo, y los planos a–e, a–i y a–q con las ubicaciones de las resonancias.
+  - **Encuentros:** cada uno con las dos órbitas en ese momento y el camino de dos cuerpos alrededor del planeta, a escala.
+- **Lo que el usuario pidió al probar la 0.1 de Android** (sigue valiendo):
+  - Sin opción de relatividad (va siempre).
+  - Clones con interruptor y deslizador.
+  - Perturbadores como interruptores.
+  - Los parámetros de encuentro y eyección, ocultos.
+  - Línea gruesa = el objeto nominal, no el promedio.
+- **Lo que seguía en Android:**
+  - Un integrador **simbléctico híbrido**: Wisdom–Holman con encuentros RMVS3 como SWIFT, más el cambio de Mercury. Es para corridas de 10⁵–10⁶ años: el usuario no quiere pasar del millón de años.
+  - Posiciones **DE440** dentro de 1550–2650.
+  - El **plano b**.
+
+---
+
+## 3. Propuesta para escritorio
+
+### Ventana
+- **Izquierda, pestaña «Corridas»:**
+  - Una **ficha por integración**, con miniatura: la órbita, o la gráfica de a y e en el tiempo.
+  - Se agrupan por objeto, familia o fecha.
+  - Un ícono de estado: en curso, terminada, con choque o con encuentro.
+- **Otra pestaña, «Objetos»:** el catálogo por familias con búsqueda, los ejemplos y las órbitas propias.
+- **Centro:** las cinco vistas de resultados como pestañas: Resumen, Gráficas, Órbitas, Resonancias y Encuentros. En el modo didáctico, el **sistema rotante** del problema restringido.
+- **Derecha:** la **corrida nueva**. Lleva:
+  - El objeto y sus clones.
+  - Los perturbadores como casillas.
+  - El intervalo hacia adelante o hacia atrás y el integrador.
+  - Las fuerzas no gravitacionales.
+  - Los hilos y la estimación de tiempo y tamaño.
+- **Abajo:** el avance (año alcanzado, tiempo restante, encuentros, choques y eyecciones hasta el momento), con pausa y detener.
+
+### Arquitectura
+- **`core/` sin GTK:** el motor portado, más JSON y CSV. Es el mismo estilo de `core/` que comparten Photometria, Astrographia y Heliographia.
+- **Las integraciones corren en un proceso aparte**, `mechanica --run corrida.json`:
+  - La ventana sigue respondiendo y se puede cerrar sin cortar una corrida larga.
+  - Lo mismo sirve como **línea de comandos** para lotes y para correr en un servidor sin pantalla.
+  - La ventana lee el avance de un archivo de estado.
+  - Los hilos van con `pthread`, y el resultado no depende de cuántos se usen.
+- **Datos** en `~/.local/share/mechanica/`: una carpeta por corrida con el JSON de entrada, las muestras en binario compacto o CSV, y el resumen.
+  - Hay que **guardar poco**: el usuario no quiere archivos de cientos de MB.
+- **Red:** SBDB y Horizons del JPL, y el catálogo del MPC, con curl externo.
+- **Exportar:** CSV de los elementos, PNG de las gráficas, y los **dos PDF** de la familia. Uno para imprimir (blanco, poca tinta) y una infografía (azul noche y dorado). Se hacen con la superficie PDF de Cairo.
+
+### Relación con las otras apps
+- **Desde Astrographia:** la órbita que Astrographia determina (Väisälä o Gauss) se abre en Mechanica para integrarla hacia adelante o hacia atrás. Hay que acordar un formato de órbita común, que puede ser el JSON del SBDB.
+- **Hacia Ephemerides:** Mechanica no hace efemérides de observación. Ephemerides puede pedirle una posición integrada, más adelante.
+
+### Ideas para la investigación del usuario (más adelante; preguntar)
+- **Criterios D** (Southworth–Hawkins, Drummond, Jopek) entre órbitas, y su evolución en el tiempo para objetos y clones: buscar el origen común de pares o familias de cometas.
+- **Fragmentación:** clones con un Δv de separación en una fecha, como en los escenarios de 169P/NEAT.
+- **Catálogo propio tipo AstDyS** de elementos propios o medios.
+
+### Presentación
+- **Medallón y lema:** decididos, ver la sección 0. La propuesta original (una órbita de cometa que se abre en un
+  abanico de clones) quedó como variante en `tools/splash_art_mechanica.py`.
+
+---
+
+## 4. Hoja de ruta tentativa
+
+- **0.1:**
+  - Motor IAS15 + planetas (VSOP87A/ELP sin red, Horizons con red) + clones + eventos.
+  - Las pruebas de Orbit Lab pasando en `make test`.
+  - Línea de comandos `--run`.
+  - Ventana con fichas, objeto del SBDB o de los ejemplos, gráficas apiladas y resumen.
+  - Presentación, ícono, idiomas y barra de la familia desde el primer commit.
+- **0.2:** visor de órbitas con animación, resonancias, encuentros, catálogo del MPC por familias, órbitas a mano, los dos PDF.
+- **0.3:** fuerzas no gravitacionales, problema restringido de 3 cuerpos en el sistema rotante (modo didáctico), y la estimación previa.
+- **0.4:** simbléctico híbrido (WH + RMVS3 / Mercury) para 10⁵–10⁶ años.
+- **0.5:** DE440 en 1550–2650, plano b, importar órbitas de Astrographia.
+- **Después:** criterios D, fragmentación y catálogo de elementos.
+
+## 5. Pendiente de decidir
+- La **licencia**: GPL v3 como la familia, BSD, o BSD en `core/` y GPL en la interfaz.
+- Si el modo didáctico (2 y 3 cuerpos restringido) va como pestaña aparte o como tipo de corrida.
+- Si el catálogo del MPC se empaqueta o se baja a demanda.
+- El techo de clones en escritorio: ¿100?

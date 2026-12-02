@@ -1,0 +1,815 @@
+# English translation of Mechanica.
+# The text in the sources is Spanish; this file translates it.
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Mechanica\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/mechanica/issues\n"
+"POT-Creation-Date: 2026-12-02 13:21-0300\n"
+"PO-Revision-Date: 2026-12-02\n"
+"Last-Translator: Sculptor Astro Soft\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: core/bodies.c:7
+msgid "Sol"
+msgstr "Sun"
+
+#: core/bodies.c:8
+msgid "Mercurio"
+msgstr "Mercury"
+
+#: core/bodies.c:9
+msgid "Venus"
+msgstr "Venus"
+
+#: core/bodies.c:10
+msgid "Tierra"
+msgstr "Earth"
+
+#: core/bodies.c:11
+msgid "Luna"
+msgstr "Moon"
+
+#: core/bodies.c:12
+msgid "Tierra–Luna"
+msgstr "Earth–Moon"
+
+#: core/bodies.c:13
+msgid "Marte"
+msgstr "Mars"
+
+#: core/bodies.c:14
+msgid "Júpiter"
+msgstr "Jupiter"
+
+#: core/bodies.c:15
+msgid "Saturno"
+msgstr "Saturn"
+
+#: core/bodies.c:16
+msgid "Urano"
+msgstr "Uranus"
+
+#: core/bodies.c:17
+msgid "Neptuno"
+msgstr "Neptune"
+
+#: core/presets.c:17
+msgid ""
+"El paso del 13 de abril de 2029, a un décimo de la distancia de la Luna: "
+"mirá cómo saltan a, e y el período; la Luna como cuerpo aparte."
+msgstr ""
+"The 13 April 2029 flyby, a tenth of the Moon's distance: watch a, e and the "
+"period jump; Moon as its own body."
+
+#: core/presets.c:20
+msgid ""
+"El «destructor de ciudades» de 2025: la Tierra quedó descartada en 2025 y la"
+" Luna en marzo de 2026 (JWST). Mirá el paso de 2032 con la órbita actual."
+msgstr ""
+"The 'city killer' of 2025: the Earth was ruled out in 2025 and the Moon in "
+"March 2026 (JWST). See the 2032 passage with the current orbit."
+
+#: core/presets.c:23
+msgid ""
+"El asteroide de OSIRIS-REx, con deriva Yarkovsky (A2) y acercamientos a la "
+"Tierra en los próximos siglos."
+msgstr ""
+"OSIRIS-REx's asteroid, with Yarkovsky drift (A2) and close Earth approaches "
+"in the next centuries."
+
+#: core/presets.c:26
+msgid ""
+"Varias vueltas del Halley con sus fuerzas no gravitacionales; los clones se "
+"dispersan pronto (caos)."
+msgstr ""
+"Several returns of Halley with its non-gravitational forces; the clones soon"
+" spread (chaos)."
+
+#: core/presets.c:29
+msgid "El cometa de período más corto (3,3 años), origen de las Táuridas."
+msgstr "The shortest-period comet (3.3 yr), source of the Taurids."
+
+#: core/presets.c:31
+msgid ""
+"El cometa de Rosetta, de la familia de Júpiter: mirá los encuentros con "
+"Júpiter."
+msgstr ""
+"Rosetta's comet, a Jupiter-family comet: watch the Jupiter encounters."
+
+#: core/presets.c:34
+msgid "En órbita de herradura con la Tierra (resonancia 1:1)."
+msgstr "On a horseshoe orbit with the Earth (1:1 resonance)."
+
+#: core/presets.c:36
+msgid "Un cuasisatélite de la Tierra, quizá un trozo de la Luna."
+msgstr "A quasi-satellite of the Earth, perhaps a piece of the Moon."
+
+#: core/presets.c:38
+msgid "Origen de las Gemínidas, perihelio a 0,14 ua."
+msgstr "Parent of the Geminids, perihelion at 0.14 au."
+
+#: core/presets.c:40
+msgid "La resonancia 3:2 con Júpiter."
+msgstr "The 3:2 resonance with Jupiter."
+
+#: core/presets.c:41
+msgid "Plutón"
+msgstr "Pluto"
+
+#: core/presets.c:42
+msgid "La resonancia 3:2 con Neptuno (libración de unos 20 000 años)."
+msgstr "The 3:2 resonance with Neptune (a libration of about 20 000 years)."
+
+#: core/presets.c:44
+msgid ""
+"El primer visitante interestelar: órbita hiperbólica, saliendo del Sistema "
+"Solar."
+msgstr ""
+"The first interstellar visitor: a hyperbolic orbit, leaving the Solar "
+"System."
+
+#: src/app.c:36 src/app.c:760
+msgid "Resumen"
+msgstr "Summary"
+
+#: src/app.c:36 src/app.c:761
+msgid "Gráficas"
+msgstr "Plots"
+
+#: src/app.c:36 src/app.c:761
+msgid "Órbitas"
+msgstr "Orbits"
+
+#: src/app.c:36 src/app.c:762
+msgid "Resonancias"
+msgstr "Resonances"
+
+#: src/app.c:37 src/app.c:762
+msgid "Encuentros"
+msgstr "Encounters"
+
+#: src/app.c:42
+msgid ""
+"Las gráficas apiladas de los elementos contra el tiempo, con los clones en "
+"línea fina y el objeto nominal grueso, llegan con el motor en la 0.1."
+msgstr ""
+"The stacked plots of the elements against time, with the clones as thin "
+"lines and the nominal object thick, come with the engine in 0.1."
+
+#: src/app.c:44
+msgid ""
+"El visor con deslizador de tiempo, animación y vector al perihelio llega en "
+"la 0.2."
+msgstr ""
+"The viewer with a time slider, animation and the vector to perihelion comes "
+"in 0.2."
+
+#: src/app.c:45
+msgid ""
+"El ángulo crítico σ contra el tiempo y los planos a–e, a–i y a–q con las "
+"resonancias llegan en la 0.2."
+msgstr ""
+"The critical angle σ against time and the a–e, a–i and a–q planes with the "
+"resonances come in 0.2."
+
+#: src/app.c:46
+msgid ""
+"Cada encuentro con las dos órbitas en ese momento y el camino alrededor del "
+"planeta llega en la 0.2."
+msgstr ""
+"Each encounter, with both orbits at that moment and the path around the "
+"planet, comes in 0.2."
+
+#: src/app.c:152
+msgid ""
+"Escala de raíz cuadrada de la distancia; en línea punteada, los planetas que"
+" no se integran."
+msgstr ""
+"Square-root scale of distance; dotted, the planets that are not integrated."
+
+#: src/app.c:162
+msgid "Ninguna corrida elegida"
+msgstr "No run chosen"
+
+#: src/app.c:164
+msgid ""
+"Elegí un objeto en la pestaña «Objetos» (a la izquierda) y armá la corrida en el panel de la derecha: clones, perturbadores, cuántos años y hacia dónde.\n"
+"\n"
+"Los ejemplos están pensados para empezar: el paso de Apophis en 2029, el cuasisatélite Kamoʻoalewa, la herradura de Cruithne, la resonancia 3:2 de Plutón con Neptuno."
+msgstr ""
+"Pick an object in the «Objects» tab (on the left) and set up the run in the panel on the right: clones, perturbers, how many years and which way.\n"
+"\n"
+"The examples are there to get started: Apophis's 2029 flyby, the quasi-satellite Kamoʻoalewa, Cruithne's horseshoe, Pluto's 3:2 resonance with Neptune."
+
+#: src/app.c:181
+#, c-format
+msgid ""
+"<b>Corrida sugerida</b>\n"
+"%.0f años, %d clones"
+msgstr ""
+"<b>Suggested run</b>\n"
+"%.0f years, %d clones"
+
+#: src/app.c:182
+msgid ", la Luna como cuerpo aparte"
+msgstr ", the Moon as its own body"
+
+#: src/app.c:183
+#, c-format
+msgid ", fuerzas no gravitacionales durante %.0f años"
+msgstr ", non-gravitational forces for %.0f years"
+
+#: src/app.c:184
+msgid ""
+"\n"
+"Perturbadores: "
+msgstr ""
+"\n"
+"Perturbers: "
+
+#: src/app.c:191
+#, c-format
+msgid ""
+"\n"
+"\n"
+"La órbita y su covarianza se bajan del SBDB del JPL (consulta «%s») al integrar."
+msgstr ""
+"\n"
+"\n"
+"The orbit and its covariance are fetched from JPL's SBDB (query «%s») when integrating."
+
+#: src/app.c:235
+msgid "<i>Ninguno: elegilo en «Objetos»</i>"
+msgstr "<i>None: pick it in «Objects»</i>"
+
+#: src/app.c:291
+#, c-format
+msgid "%s: %.0f años, %d clones — la corrida nueva está a la derecha"
+msgstr "%s: %.0f years, %d clones — the new run is on the right"
+
+#: src/app.c:328
+msgid "Ejemplos"
+msgstr "Examples"
+
+#: src/app.c:334 src/app.c:670 src/cli.c:42
+msgid "años"
+msgstr "years"
+
+#: src/app.c:340
+msgid "Cercanos a la Tierra (NEO)"
+msgstr "Near-Earth (NEO)"
+
+#: src/app.c:340
+msgid "Hungarias"
+msgstr "Hungarias"
+
+#: src/app.c:340
+msgid "Cinturón principal, brillantes"
+msgstr "Main belt, bright"
+
+#: src/app.c:341
+msgid "Hildas"
+msgstr "Hildas"
+
+#: src/app.c:341
+msgid "Troyanos de Júpiter"
+msgstr "Jupiter trojans"
+
+#: src/app.c:341
+msgid "Centauros"
+msgstr "Centaurs"
+
+#: src/app.c:341
+msgid "Transneptunianos"
+msgstr "Trans-Neptunian"
+
+#: src/app.c:342
+msgid "Familia de Júpiter"
+msgstr "Jupiter family"
+
+#: src/app.c:342
+msgid "Tipo Encke"
+msgstr "Encke type"
+
+#: src/app.c:342
+msgid "Tipo Halley"
+msgstr "Halley type"
+
+#: src/app.c:342
+msgid "Largo período"
+msgstr "Long period"
+
+#: src/app.c:343
+msgid "Hiperbólicos"
+msgstr "Hyperbolic"
+
+#: src/app.c:344
+msgid "Catálogo del MPC"
+msgstr "MPC catalogue"
+
+#: src/app.c:349
+msgid "Asteroides"
+msgstr "Asteroids"
+
+#: src/app.c:356
+msgid "Cometas"
+msgstr "Comets"
+
+#: src/app.c:362
+msgid "Órbitas propias"
+msgstr "Own orbits"
+
+#: src/app.c:398
+msgid "Todavía no hay corridas."
+msgstr "No runs yet."
+
+#: src/app.c:399
+msgid "Cada integración tendrá acá su ficha, con una miniatura de la órbita."
+msgstr ""
+"Each integration will have its card here, with a thumbnail of the orbit."
+
+#: src/app.c:468
+msgid "_Archivo"
+msgstr "_File"
+
+#: src/app.c:469
+msgid "_Corrida"
+msgstr "_Run"
+
+#: src/app.c:470
+msgid "_Ver"
+msgstr "_View"
+
+#: src/app.c:471
+msgid "_Preferencias"
+msgstr "_Preferences"
+
+#: src/app.c:472
+msgid "Ay_uda"
+msgstr "_Help"
+
+#: src/app.c:473
+msgid "_Corrida nueva…"
+msgstr "_New run…"
+
+#: src/app.c:473
+msgid "Elegir un objeto para integrar"
+msgstr "Pick an object to integrate"
+
+#: src/app.c:474
+msgid "_Salir"
+msgstr "_Quit"
+
+#: src/app.c:475
+msgid "_Integrar"
+msgstr "_Integrate"
+
+#: src/app.c:475
+msgid "Integrar la corrida nueva (llega con el motor)"
+msgstr "Integrate the new run (comes with the engine)"
+
+#: src/app.c:476
+msgid "_Pausa"
+msgstr "_Pause"
+
+#: src/app.c:476
+msgid "Pausar la corrida en curso"
+msgstr "Pause the running integration"
+
+#: src/app.c:477
+msgid "_Detener"
+msgstr "_Stop"
+
+#: src/app.c:477
+msgid "Detener la corrida en curso"
+msgstr "Stop the running integration"
+
+#: src/app.c:478
+msgid "_Pantalla completa"
+msgstr "_Full screen"
+
+#: src/app.c:478
+msgid "P o F11; Esc para salir"
+msgstr "P or F11; Esc to leave"
+
+#: src/app.c:479
+msgid "_Preferencias…"
+msgstr "_Preferences…"
+
+#: src/app.c:479
+msgid "Presentación, tema, idioma"
+msgstr "Start-up window, theme, language"
+
+#: src/app.c:480
+msgid "_Teclas"
+msgstr "_Keys"
+
+#: src/app.c:481
+msgid "_Acerca de Mechanica"
+msgstr "_About Mechanica"
+
+#: src/app.c:485
+msgid "Visión _nocturna"
+msgstr "_Night vision"
+
+#: src/app.c:485
+msgid "Rojo sobre negro (V o F12)"
+msgstr "Red on black (V or F12)"
+
+#: src/app.c:489
+msgid "_Resumen"
+msgstr "_Summary"
+
+#: src/app.c:489
+msgid "Resumen de la corrida (1)"
+msgstr "Summary of the run (1)"
+
+#: src/app.c:490
+msgid "_Gráficas"
+msgstr "_Plots"
+
+#: src/app.c:490
+msgid "Elementos contra el tiempo (2)"
+msgstr "Elements against time (2)"
+
+#: src/app.c:491
+msgid "Ó_rbitas"
+msgstr "_Orbits"
+
+#: src/app.c:491
+msgid "Las órbitas en el espacio (3)"
+msgstr "The orbits in space (3)"
+
+#: src/app.c:492
+msgid "R_esonancias"
+msgstr "R_esonances"
+
+#: src/app.c:492
+msgid "Ángulos críticos y libración (4)"
+msgstr "Critical angles and libration (4)"
+
+#: src/app.c:493
+msgid "E_ncuentros"
+msgstr "E_ncounters"
+
+#: src/app.c:493
+msgid "Encuentros cercanos con los planetas (5)"
+msgstr "Close encounters with the planets (5)"
+
+#: src/app.c:585
+msgid "Agrupar:"
+msgstr "Group:"
+
+#: src/app.c:587
+msgid "por objeto"
+msgstr "by object"
+
+#: src/app.c:588
+msgid "por familia"
+msgstr "by family"
+
+#: src/app.c:589
+msgid "por fecha"
+msgstr "by date"
+
+#: src/app.c:598
+msgid "Corridas"
+msgstr "Runs"
+
+#: src/app.c:602
+msgid "Buscar por nombre o número (/)"
+msgstr "Search by name or number (/)"
+
+#: src/app.c:610
+msgid "Objetos"
+msgstr "Objects"
+
+#: src/app.c:637
+msgid "Objeto"
+msgstr "Object"
+
+#: src/app.c:640 src/app.c:648
+msgid "Clones"
+msgstr "Clones"
+
+#: src/app.c:641
+msgid "Órbitas sacadas de la covarianza del JPL, con semilla fija"
+msgstr "Orbits drawn from JPL's covariance, with a fixed seed"
+
+#: src/app.c:657
+msgid "Tierra y Luna por separado"
+msgstr "Earth and Moon apart"
+
+#: src/app.c:658
+msgid ""
+"Si no, el baricentro Tierra–Luna (más rápido; alcanza lejos de la Tierra)"
+msgstr ""
+"Otherwise the Earth–Moon barycentre (faster; good enough far from the Earth)"
+
+#: src/app.c:662
+msgid "Perturbadores"
+msgstr "Perturbers"
+
+#: src/app.c:673
+msgid "hacia adelante"
+msgstr "forward"
+
+#: src/app.c:674
+msgid "hacia atrás"
+msgstr "backward"
+
+#: src/app.c:682
+msgid "IAS15 (adaptativo, orden 15)"
+msgstr "IAS15 (adaptive, 15th order)"
+
+#: src/app.c:684
+msgid ""
+"El simbléctico híbrido (Wisdom–Holman con encuentros) para 10⁵–10⁶ años "
+"llega en la 0.4"
+msgstr ""
+"The hybrid symplectic integrator (Wisdom–Holman with encounters) for 10⁵–10⁶"
+" years comes in 0.4"
+
+#: src/app.c:688
+msgid "Intervalo e integrador"
+msgstr "Span and integrator"
+
+#: src/app.c:690
+msgid "No gravitacionales (A1, A2, A3)"
+msgstr "Non-gravitational (A1, A2, A3)"
+
+#: src/app.c:691
+msgid "Marsden–Sekanina–Yeomans, con los parámetros del JPL: llega en la 0.3"
+msgstr "Marsden–Sekanina–Yeomans, with JPL's parameters: comes in 0.3"
+
+#: src/app.c:693
+msgid "Fuerzas"
+msgstr "Forces"
+
+#: src/app.c:697
+msgid "Hilos:"
+msgstr "Threads:"
+
+#: src/app.c:699
+msgid "El resultado no depende de cuántos hilos se usen"
+msgstr "The result does not depend on how many threads are used"
+
+#: src/app.c:703
+msgid ""
+"<small>La estimación de tiempo y tamaño, medida en esta máquina, llega en la"
+" 0.3.</small>"
+msgstr ""
+"<small>The estimate of time and size, measured on this machine, comes in "
+"0.3.</small>"
+
+#: src/app.c:705
+msgid "Máquina"
+msgstr "Machine"
+
+#: src/app.c:722
+msgid ""
+"Sin corrida en curso · año alcanzado, tiempo restante, encuentros, choques y"
+" eyecciones aparecen acá mientras integra"
+msgstr ""
+"No run in progress · year reached, time left, encounters, collisions and "
+"ejections show here while integrating"
+
+#: src/app.c:759
+msgid "Nueva"
+msgstr "New"
+
+#: src/app.c:759
+msgid "Integrar"
+msgstr "Integrate"
+
+#: src/app.c:759
+msgid "Pausa"
+msgstr "Pause"
+
+#: src/app.c:760
+msgid "Detener"
+msgstr "Stop"
+
+#: src/app.c:763
+msgid "Noche"
+msgstr "Night"
+
+#: src/app.c:816
+msgid ""
+"Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, "
+"con clones, encuentros cercanos y resonancias."
+msgstr ""
+"Numerical integration of 2, 3 and N bodies: asteroids, comets and planets, "
+"with clones, close encounters and resonances."
+
+#: src/app.c:819
+msgid "Leyendo las corridas…"
+msgstr "Reading the runs…"
+
+#: src/app.c:820
+msgid "Armando la ventana…"
+msgstr "Building the window…"
+
+#: src/app.c:828
+#, c-format
+msgid ""
+"Mechanica %s — F1 muestra las teclas · el motor (IAS15, planetas, clones) se"
+" está portando de Orbit Lab"
+msgstr ""
+"Mechanica %s — F1 shows the keys · the engine (IAS15, planets, clones) is "
+"being ported from Orbit Lab"
+
+#: src/cli.c:28
+#, c-format
+msgid ""
+"Mechanica %s — integración numérica de 2, 3 y N cuerpos\n"
+"\n"
+"Sin opciones abre la ventana. Sin ventana:\n"
+"  mechanica --examples                     los ejemplos para estudiantes\n"
+"  mechanica --elements a e i Ω ω M         estado heliocéntrico (au, au/d) desde elementos (°)\n"
+"  mechanica --run corrida.json             integra una corrida (todavía no: viene con el motor)\n"
+"  mechanica --version\n"
+"\n"
+"  --data DIR                               otra carpeta para las corridas (%s)\n"
+msgstr ""
+"Mechanica %s — numerical integration of 2, 3 and N bodies\n"
+"\n"
+"Without options it opens the window. Without a window:\n"
+"  mechanica --examples                     the examples for students\n"
+"  mechanica --elements a e i Ω ω M         heliocentric state (au, au/d) from elements (°)\n"
+"  mechanica --run run.json                 integrates a run (not yet: comes with the engine)\n"
+"  mechanica --version\n"
+"\n"
+"  --data DIR                               another folder for the runs (%s)\n"
+
+#: src/cli.c:42
+msgid "clones"
+msgstr "clones"
+
+#: src/cli.c:50
+#, c-format
+msgid "mechanica: --elements necesita a e i Ω ω M\n"
+msgstr "mechanica: --elements needs a e i Ω ω M\n"
+
+#: src/cli.c:55
+#, c-format
+msgid "mechanica: número no válido: %s\n"
+msgstr "mechanica: not a valid number: %s\n"
+
+#: src/cli.c:63
+#, c-format
+msgid "período %.3f días (%.4f años)\n"
+msgstr "period %.3f days (%.4f years)\n"
+
+#: src/cli.c:76
+#, c-format
+msgid ""
+"mechanica: el integrador todavía no está en esta versión (se porta de Orbit "
+"Lab).\n"
+msgstr ""
+"mechanica: the integrator is not in this version yet (it is being ported "
+"from Orbit Lab).\n"
+
+#: src/dialogs.c:35
+msgid "Preferencias"
+msgstr "Preferences"
+
+#: src/dialogs.c:42
+msgid "Mostrar la _presentación al iniciar"
+msgstr "Show the _splash screen at start-up"
+
+#: src/dialogs.c:44
+msgid "Tema «Clásico _Unix» (Motif / NeXT)"
+msgstr "“Classic _Unix” theme (Motif / NeXT)"
+
+#: src/dialogs.c:46 src/i18n.c:128
+msgid "Idioma:"
+msgstr "Language:"
+
+#: src/dialogs.c:48
+msgid ""
+"<small>El idioma es el mismo para todas las apps de Sculptor Astro "
+"Soft.</small>"
+msgstr ""
+"<small>The language is the same for all the Sculptor Astro Soft "
+"apps.</small>"
+
+#: src/dialogs.c:67
+msgid "Resumen, Gráficas, Órbitas, Resonancias, Encuentros"
+msgstr "Summary, Plots, Orbits, Resonances, Encounters"
+
+#: src/dialogs.c:68
+msgid "buscar un objeto"
+msgstr "search for an object"
+
+#: src/dialogs.c:69
+msgid "V / F12"
+msgstr "V / F12"
+
+#: src/dialogs.c:69
+msgid "visión nocturna"
+msgstr "night vision"
+
+#: src/dialogs.c:69
+msgid "P / F11"
+msgstr "P / F11"
+
+#: src/dialogs.c:69
+msgid "pantalla completa"
+msgstr "full screen"
+
+#: src/dialogs.c:70
+msgid "Esc"
+msgstr "Esc"
+
+#: src/dialogs.c:70
+msgid "salir de la pantalla completa o de la búsqueda"
+msgstr "leave full screen or the search"
+
+#: src/dialogs.c:71
+msgid "esta lista"
+msgstr "this list"
+
+#: src/dialogs.c:71
+msgid "salir"
+msgstr "quit"
+
+#: src/dialogs.c:76
+msgid ""
+"\n"
+"Las teclas de una letra no actúan mientras se escribe en un campo."
+msgstr ""
+"\n"
+"One-letter keys do nothing while you type in a field."
+
+#: src/dialogs.c:78
+msgid "Teclas"
+msgstr "Keys"
+
+#: src/dialogs.c:88
+#, c-format
+msgid ""
+"Mechanica %s\n"
+"Orbits, integrated over the ages\n"
+"\n"
+"Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, con clones, encuentros cercanos y resonancias. La versión de escritorio de Orbit Lab.\n"
+"\n"
+"Sculptor Astro Soft."
+msgstr ""
+"Mechanica %s\n"
+"Orbits, integrated over the ages\n"
+"\n"
+"Numerical integration of 2, 3 and N bodies: asteroids, comets and planets, with clones, close encounters and resonances. The desktop version of Orbit Lab.\n"
+"\n"
+"Sculptor Astro Soft."
+
+#: src/i18n.c:95
+msgid "Automático (el del sistema)"
+msgstr "Automatic (the system's)"
+
+#: src/i18n.c:98
+msgid ""
+"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
+"volver a abrirlas."
+msgstr ""
+"The language of all the Sculptor Astro Soft applications. It takes effect "
+"when they are opened again."
+
+#: src/i18n.c:105
+msgid ""
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
+" Soft."
+msgstr ""
+"The new language will show when the Sculptor Astro Soft applications are "
+"opened again."
+
+#: src/i18n.c:123
+msgid "Idioma"
+msgstr "Language"
+
+#: src/i18n.c:124
+msgid "Cancelar"
+msgstr "Cancel"
+
+#: src/i18n.c:124
+msgid "_Aceptar"
+msgstr "_OK"
+
+#: src/splash.c:138
+#, c-format
+msgid "versión %s · software libre, GPL v3"
+msgstr "version %s · free software, GPL v3"
+
+#: src/splash.c:178
+#, c-format
+msgid "Iniciando…"
+msgstr "Starting…"
+
+#: src/splash.c:195
+msgid "Listo."
+msgstr "Ready."
