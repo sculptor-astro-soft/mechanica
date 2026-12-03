@@ -2,7 +2,7 @@
  *
  * Unidades de todo el motor: unidad astronómica, día (TDB) y GM en au³/d². Las masas son las de DE440
  * (Park et al. 2021), dadas en km³/s² y convertidas acá. Portado de Orbit Lab (engine/Constants.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_CONSTS_H
 #define MC_CONSTS_H
 

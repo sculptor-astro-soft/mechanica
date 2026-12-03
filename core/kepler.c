@@ -1,6 +1,6 @@
 /* Mechanica — elementos orbitales ↔ estado cartesiano. Ver kepler.h.
  * Portado de Orbit Lab (engine/Kepler.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "kepler.h"
 #include "consts.h"
 

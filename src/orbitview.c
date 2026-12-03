@@ -2,7 +2,7 @@
  * con la flecha al perihelio). Se arrastra para girar la vista en tiempo real, la rueda acerca, el deslizador y
  * «▶» recorren la corrida; en 2 cuerpos la animación da la vuelta al período una y otra vez. Portado de Orbit Lab
  * (OrbitView.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "plot.h"
 #include "draw.h"
 #include "i18n.h"
@@ -87,6 +87,39 @@ static double nice_len(double x)
 
 static int loops(const Views *v) { return v->run && v->run->problem == MC_PROBLEM_TWO; }
 
+/* La muestra que vale en el tiempo t (la última antes de t en el sentido de la integración) y cuánto pasó desde ella. */
+static int sample_at(const RunData *r, double t, double *dt)
+{
+    int n = r->ns;
+    if (n < 2) { *dt = t - r->jd[0]; return 0; }
+    double f = (t - r->jd[0]) / (r->jd[n - 1] - r->jd[0]) * (n - 1);
+    int k = (int)floor(f + 1e-9);
+    if (k < 0) k = 0;
+    if (k > n - 1) k = n - 1;
+    *dt = t - r->jd[k];
+    return k;
+}
+
+/* El último tiempo con datos de alguna partícula (una integración detenida termina antes). */
+static double data_end(const RunData *r)
+{
+    int m = 1;
+    for (int q = 0; q < r->np; q++) if (r->p[q].n > m) m = r->p[q].n;
+    if (m > r->ns) m = r->ns;
+    return r->jd[m - 1];
+}
+
+/* La anomalía media llevada de la muestra al tiempo t por el movimiento kepleriano (entre muestras). */
+static double mean_at(double a, double m, double dt) { return m + sqrt(MC_GM_SUN / fabs(a * a * a)) * dt; }
+
+static const char *fate_text(const char *f)
+{
+    if (!strcmp(f, "planet")) return _("chocó con un planeta");
+    if (!strcmp(f, "sun")) return _("cayó al Sol");
+    if (!strcmp(f, "ejected")) return _("eyectado");
+    return _("fin de los datos");
+}
+
 static gboolean on_orbit_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
 {
     (void)ev;
@@ -99,18 +132,19 @@ static gboolean on_orbit_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     const RunData *r = v->run;
     if (!r || !r->np || isnan(r->jd[0])) {
         dr_rgb(cr, DR_INK, 0.8);
-        dr_text(cr, "Sans 10.5", r ? _("Esta corrida todavía no tiene muestras.") : _("Elegí una corrida en «Corridas»."), W / 2, 60, 1);
+        dr_text(cr, "Sans 10.5", r ? _("Esta integración todavía no tiene muestras.") : _("Elegí una integración en «Integraciones»."), W / 2, 60, 1);
         cairo_destroy(cr);
         return TRUE;
     }
-    int k = v->orb_k;
-    if (k >= r->ns) k = r->ns - 1;
+    double dt, t = v->orb_t;
+    int k = sample_at(r, t, &dt);
     /* la extensión: los afelios de las órbitas nominales (y el planeta resaltado) */
     double ext = 1.2;
     for (int q = 0; q < r->np; q++) {
         const RdParticle *p = &r->p[q];
-        if (p->clone || (v->orb_only >= 0 && p->object != v->orb_only) || k >= p->n || isnan(p->a[k])) continue;
-        double a = p->a[k], e = p->e[k];
+        int kk = k < p->n ? k : p->n - 1;
+        if (p->clone || (v->orb_only >= 0 && p->object != v->orb_only) || kk < 0 || isnan(p->a[kk])) continue;
+        double a = p->a[kk], e = p->e[kk];
         ext = fmax(ext, e < 1 ? a * (1 + e) : 3 * a * (1 - e));
     }
     int hp = v->orb_highlight < MC_NBODIES ? rd_planet(r, v->orb_highlight) : -1;
@@ -130,8 +164,8 @@ static gboolean on_orbit_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     cairo_stroke(cr);
     cairo_set_dash(cr, NULL, 0, 0);
     dr_rgb(cr, DR_DIM, 0.9);
-    dr_text(cr, "Sans 8", "♈\uFE0E", vx(&vw, xe) + 4, vy(&vw, xe) + 4, 0);
-    /* los planetas */
+    dr_text(cr, "Sans 8", "♈︎", vx(&vw, xe) + 4, vy(&vw, xe) + 4, 0);
+    /* los planetas de la integración */
     for (int q = 0; q < r->npl; q++) {
         const RdPlanet *pl = &r->pl[q];
         if (pl->body == MC_MOON) continue;
@@ -140,11 +174,11 @@ static gboolean on_orbit_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
         double e = isnan(pl->e[k]) ? 0 : pl->e[k], i = isnan(pl->i[k]) ? 0 : pl->i[k];
         double node = isnan(pl->node[k]) ? 0 : pl->node[k], peri = isnan(pl->peri[k]) ? 0 : pl->peri[k];
         int hl = pl->body == v->orb_highlight || (v->orb_highlight == MC_EARTH && pl->body == MC_EMB);
-        dr_rgb(cr, hl ? DR_GOLD : DR_GRID, hl ? 1 : 0.95);
+        dr_rgb(cr, hl ? DR_GOLD : DR_BLUE, hl ? 1 : 0.55);
         cairo_set_line_width(cr, hl ? 2 : 1);
         poly(cr, &vw, pts, orbit_points(a, e, i, node, peri, ext * 2, 200, pts));
         double pos[3];
-        orbit_position(a, e, i, node, peri, pl->lambda[k] - node - peri, pos);
+        orbit_position(a, e, i, node, peri, mean_at(a, pl->lambda[k] - node - peri, dt), pos);
         dr_rgb(cr, hl ? DR_GOLD : DR_INK, 1);
         cairo_arc(cr, vx(&vw, pos), vy(&vw, pos), 3.5, 0, 2 * MC_PI);
         cairo_fill(cr);
@@ -156,8 +190,32 @@ static gboolean on_orbit_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
             const RdParticle *p = &r->p[q];
             if ((p->clone == 0) != pass) continue;
             if (v->orb_only >= 0 && p->object != v->orb_only) continue;
-            if (k >= p->n || isnan(p->a[k])) continue;
-            double a = p->a[k], e = p->e[k], i = p->i[k], node = p->node[k], peri = p->peri[k], m = p->m[k];
+            if (p->n < 1) continue;
+            if (k >= p->n) {
+                /* terminó antes: una cruz donde quedó, y por qué */
+                int kl = p->n - 1;
+                if (isnan(p->a[kl])) continue;
+                double pos[3];
+                orbit_position(p->a[kl], p->e[kl], p->i[kl], p->node[kl], p->peri[kl], p->m[kl], pos);
+                double X = vx(&vw, pos), Y = vy(&vw, pos);
+                dr_object(cr, p->object, pass ? 0.9 : 0.4);
+                cairo_set_line_width(cr, pass ? 2 : 1);
+                cairo_move_to(cr, X - 5, Y - 5); cairo_line_to(cr, X + 5, Y + 5);
+                cairo_move_to(cr, X - 5, Y + 5); cairo_line_to(cr, X + 5, Y - 5);
+                cairo_stroke(cr);
+                if (pass) {
+                    char d[32], *m;
+                    rd_date(r->jd[kl], d, sizeof d);
+                    m = g_strdup_printf("%s · %s %s", r->names[p->object], fate_text(p->fate), d);
+                    char *e = g_markup_escape_text(m, -1);
+                    dr_text(cr, "Sans 9", e, X + 8, Y - 6, 0);
+                    g_free(e); g_free(m);
+                }
+                continue;
+            }
+            if (isnan(p->a[k])) continue;
+            double a = p->a[k], e = p->e[k], i = p->i[k], node = p->node[k], peri = p->peri[k];
+            double m = mean_at(a, p->m[k], dt);
             dr_object(cr, p->object, pass ? 1 : 0.31);
             cairo_set_line_width(cr, pass ? 2.2 : 0.8);
             poly(cr, &vw, pts, orbit_points(a, e, i, node, peri, ext * 2, pass ? 360 : 90, pts));
@@ -188,9 +246,9 @@ static gboolean on_orbit_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     cairo_arc(cr, vx(&vw, o), vy(&vw, o), 5, 0, 2 * MC_PI);
     cairo_fill(cr);
     /* la fecha, el día dentro del período (2 cuerpos), la escala */
-    char buf[96], date[32];
-    rd_date(r->jd[k], date, sizeof date);
-    if (loops(v)) snprintf(buf, sizeof buf, "%s   (%s %.0f / %.0f)", date, _("día"), r->jd[k] - r->jd[0], r->jd[r->ns - 1] - r->jd[0]);
+    char buf[128], date[32];
+    rd_date(t, date, sizeof date);
+    if (loops(v)) snprintf(buf, sizeof buf, "%s   (%s %.0f / %.0f)", date, _("día"), t - r->jd[0], r->jd[r->ns - 1] - r->jd[0]);
     else snprintf(buf, sizeof buf, "%s", date);
     dr_rgb(cr, DR_INK, 1);
     dr_text(cr, "Sans 10", buf, 10, 20, 0);
@@ -207,13 +265,28 @@ static gboolean on_orbit_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     return TRUE;
 }
 
-static void set_k(Views *v, int k)
+#define SCALE_N 2000.0
+
+static void update_speed_label(Views *v)
+{
+    double dps = v->orb_speed * 25;   /* 25 cuadros por segundo */
+    char *t;
+    if (fabs(dps) >= 2 * MC_YEAR_D) t = g_strdup_printf(_("%.3g años/s"), fabs(dps) / MC_YEAR_D);
+    else t = g_strdup_printf(_("%.3g días/s"), fabs(dps));
+    gtk_label_set_text(GTK_LABEL(v->orb_speed_label), t);
+    g_free(t);
+}
+
+static void set_t(Views *v, double t)
 {
     if (!v->run) return;
-    if (k < 0) k = 0;
-    if (k >= v->run->ns) k = v->run->ns - 1;
-    v->orb_k = k;
-    gtk_range_set_value(GTK_RANGE(v->orb_scale), k);
+    double lo = fmin(v->orb_t0, v->orb_t1), hi = fmax(v->orb_t0, v->orb_t1);
+    if (t < lo) t = lo;
+    if (t > hi) t = hi;
+    v->orb_t = t;
+    v->orb_setting = 1;
+    gtk_range_set_value(GTK_RANGE(v->orb_scale), v->orb_t1 != v->orb_t0 ? (t - v->orb_t0) / (v->orb_t1 - v->orb_t0) * SCALE_N : 0);
+    v->orb_setting = 0;
     gtk_widget_queue_draw(v->orb_area);
 }
 
@@ -221,18 +294,16 @@ static gboolean on_tick(gpointer data)
 {
     Views *v = data;
     if (!v->run || !v->orb_playing) { v->orb_timer = 0; return FALSE; }
-    int n = v->run->ns, k = v->orb_k + (n / 400 > 1 ? n / 400 : 1);
-    if (k >= n) {
-        if (loops(v)) k = 0;
+    double sgn = v->orb_t1 >= v->orb_t0 ? 1 : -1, t = v->orb_t + sgn * v->orb_speed;
+    if ((t - v->orb_t1) * sgn > 0) {
+        if (loops(v)) t = v->orb_t0 + (t - v->orb_t1);
         else {
-            set_k(v, n - 1);
-            v->orb_playing = 0;
-            gtk_button_set_label(GTK_BUTTON(v->orb_play), "▶");
-            v->orb_timer = 0;
+            set_t(v, v->orb_t1);
+            orbitview_stop(v);
             return FALSE;
         }
     }
-    set_k(v, k);
+    set_t(v, t);
     return TRUE;
 }
 
@@ -241,7 +312,7 @@ static void play(Views *v, int on)
     v->orb_playing = on;
     gtk_button_set_label(GTK_BUTTON(v->orb_play), on ? "❚❚" : "▶");
     if (on && !v->orb_timer) {
-        if (v->run && v->orb_k >= v->run->ns - 1) set_k(v, 0);
+        if (v->run && fabs(v->orb_t - v->orb_t1) < 1e-9) set_t(v, v->orb_t0);
         v->orb_timer = g_timeout_add(40, on_tick, v);
     }
 }
@@ -257,11 +328,15 @@ static void on_play(GtkButton *b, Views *v) { (void)b; play(v, !v->orb_playing);
 
 static void on_scale(GtkRange *rg, Views *v)
 {
-    int k = (int)gtk_range_get_value(rg);
-    if (k != v->orb_k) { v->orb_k = k; gtk_widget_queue_draw(v->orb_area); }
+    if (v->orb_setting || !v->run) return;
+    v->orb_t = v->orb_t0 + gtk_range_get_value(rg) / SCALE_N * (v->orb_t1 - v->orb_t0);
+    gtk_widget_queue_draw(v->orb_area);
 }
 
 static gboolean on_scale_press(GtkWidget *w, GdkEventButton *e, Views *v) { (void)w; (void)e; orbitview_stop(v); return FALSE; }
+
+static void on_slower(GtkButton *b, Views *v) { (void)b; v->orb_speed /= 2; update_speed_label(v); }
+static void on_faster(GtkButton *b, Views *v) { (void)b; v->orb_speed *= 2; update_speed_label(v); }
 
 static void reset_view(Views *v) { v->yaw = 0; v->pitch = 0; v->zoom = 1; gtk_widget_queue_draw(v->orb_area); }
 
@@ -329,7 +404,13 @@ GtkWidget *orbitview_build(Views *v)
     gtk_container_set_border_width(GTK_CONTAINER(bar), 3);
     v->orb_play = small_button("▶", _("Reproducir o pausar"));
     g_signal_connect(v->orb_play, "clicked", G_CALLBACK(on_play), v);
-    v->orb_scale = gtk_hscale_new_with_range(0, 1, 1);
+    GtkWidget *slower = small_button("«", _("Más lento"));
+    GtkWidget *faster = small_button("»", _("Más rápido"));
+    g_signal_connect(slower, "clicked", G_CALLBACK(on_slower), v);
+    g_signal_connect(faster, "clicked", G_CALLBACK(on_faster), v);
+    v->orb_speed_label = gtk_label_new("");
+    gtk_label_set_width_chars(GTK_LABEL(v->orb_speed_label), 11);
+    v->orb_scale = gtk_hscale_new_with_range(0, SCALE_N, 1);
     gtk_scale_set_draw_value(GTK_SCALE(v->orb_scale), FALSE);
     gtk_widget_set_can_focus(v->orb_scale, FALSE);
     g_signal_connect(v->orb_scale, "value-changed", G_CALLBACK(on_scale), v);
@@ -342,6 +423,9 @@ GtkWidget *orbitview_build(Views *v)
     gtk_widget_set_can_focus(v->orb_obj, FALSE);
     g_signal_connect(v->orb_obj, "changed", G_CALLBACK(on_obj), v);
     gtk_box_pack_start(GTK_BOX(bar), v->orb_play, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(bar), slower, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(bar), v->orb_speed_label, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(bar), faster, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(bar), v->orb_scale, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(bar), v->orb_obj, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(bar), top, FALSE, FALSE, 0);
@@ -351,6 +435,21 @@ GtkWidget *orbitview_build(Views *v)
     v->orb_only = -1;
     v->orb_highlight = MC_NBODIES;
     return box;
+}
+
+/* La velocidad de partida: una vuelta del objeto de período más corto en unos 4 s (en 2 cuerpos, la vuelta en 8 s). */
+static double default_speed(const RunData *r)
+{
+    double span = fabs(r->jd[r->ns - 1] - r->jd[0]);
+    if (r->problem == MC_PROBLEM_TWO) return span / 200;
+    double pmin = INFINITY;
+    for (int q = 0; q < r->np; q++) {
+        const RdParticle *p = &r->p[q];
+        if (p->clone || !p->n || isnan(p->a[0]) || p->e[0] >= 1) continue;
+        pmin = fmin(pmin, mc_period(MC_GM_SUN, p->a[0]));
+    }
+    double sp = isfinite(pmin) ? pmin / 100 : span / 500;
+    return fmax(sp, span / 20000);   /* que la integración entera no lleve más de unos 13 minutos */
 }
 
 void orbitview_set_run(Views *v)
@@ -365,11 +464,14 @@ void orbitview_set_run(Views *v)
     gtk_widget_set_visible(v->orb_obj, r && r->nobj > 1);
     v->orb_only = -1;
     v->orb_highlight = MC_NBODIES;
-    int n = r && r->ns > 1 ? r->ns : 2;
-    gtk_range_set_range(GTK_RANGE(v->orb_scale), 0, n - 1);
-    v->orb_k = 0;
-    gtk_range_set_value(GTK_RANGE(v->orb_scale), 0);
     v->yaw = 0; v->pitch = 0; v->zoom = 1;
+    if (r && r->np && !isnan(r->jd[0])) {
+        v->orb_t0 = r->jd[0];
+        v->orb_t1 = data_end(r);
+        v->orb_speed = default_speed(r);
+    } else { v->orb_t0 = v->orb_t1 = 0; v->orb_speed = 1; }
+    update_speed_label(v);
+    set_t(v, v->orb_t0);
     gtk_widget_queue_draw(v->orb_area);
     /* dos cuerpos: siempre la misma órbita, así que da vueltas desde el comienzo */
     if (loops(v) && r->np) play(v, 1);
@@ -377,12 +479,12 @@ void orbitview_set_run(Views *v)
 
 void views_orbits_at(Views *v, double jd, McBodyId highlight, int object)
 {
-    const RunData *r = v->run;
-    if (!r) return;
-    int best = 0;
-    for (int k = 1; k < r->ns; k++) if (fabs(r->jd[k] - jd) < fabs(r->jd[best] - jd)) best = k;
+    if (!v->run) return;
     orbitview_stop(v);
     v->orb_highlight = highlight;
     gtk_combo_box_set_active(GTK_COMBO_BOX(v->orb_obj), object + 1);
-    set_k(v, best);
+    /* cerca del encuentro: más lento, para verlo pasar */
+    v->orb_speed = fmin(v->orb_speed, 0.5);
+    update_speed_label(v);
+    set_t(v, jd);
 }

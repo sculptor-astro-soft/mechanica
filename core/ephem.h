@@ -1,7 +1,7 @@
 /* Mechanica — los planetas y la Luna sin red: VSOP87A (Bretagnon & Francou 1988) y ELP/MPP02 (Chapront & Francou
  * 2003), truncadas para 1900–2100 (data/ephem/). Heliocéntricas, eclíptica y equinoccio J2000, au.
  * Portado de Orbit Lab (engine/Vsop.kt, Elp.kt, Planets.kt: Ephem).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_EPHEM_H
 #define MC_EPHEM_H
 

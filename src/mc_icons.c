@@ -1,6 +1,6 @@
 /* Mechanica — íconos de la barra, dibujados con Cairo en 24×24 según el criterio común de la familia
  * (sculptor_icons.h): tinta casi negra, verde para correr, naranja para encuentros, azul para catálogo.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "mc_icons.h"
 #include "sculptor_icons.h"
 

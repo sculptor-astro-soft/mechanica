@@ -1,5 +1,5 @@
 /* Mechanica — una gráfica contra el tiempo (Plot.kt de Orbit Lab) y las páginas de las vistas.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_PLOT_H
 #define MC_PLOT_H
 
@@ -12,6 +12,9 @@ typedef struct {
     double rgb[3], alpha, width;
     int dots;   /* ángulos que dan la vuelta: puntos, no líneas */
 } PlotSeries;
+
+#define PLOT_LEFT 74    /* el nombre vertical y los números del eje y */
+#define PLOT_RIGHT 10
 
 /* Dibuja las series en el rectángulo (ox, oy, w, h) para los años x0…x1 (years: el año de cada muestra). */
 void plot_draw(cairo_t *cr, double ox, double oy, double w, double h, const double *years, int n, const PlotSeries *s,

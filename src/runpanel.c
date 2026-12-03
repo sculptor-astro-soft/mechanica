@@ -3,7 +3,7 @@
  *
  * La integración corre en otro proceso, «mechanica --run carpeta/run.json», con prioridad baja: la ventana sigue
  * respondiendo y se puede cerrar sin cortar una corrida larga. El avance se lee del archivo «status» de la carpeta.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "app.h"
 #include "draw.h"
 #include "i18n.h"
@@ -28,8 +28,7 @@ enum { OBJ_COL_TEXT, OBJ_COL_N };
 enum { RUN_TEXT, RUN_DIR, RUN_N };
 
 /* Además de los elementos: posición y velocidad, extremos, T_J (bits MC_OUT_CARTESIAN, _EXTREMES, _TISSERAND). */
-static const char *FIELD_LABELS[3] = { N_("Posición y velocidad (x y z, vx vy vz)"), N_("q mínima y e máxima entre muestras"),
-                                       N_("Parámetro de Tisserand T_J") };
+static const char *FIELD_LABELS[3] = { N_("x y z, vx vy vz"), N_("q mín. y e máx."), N_("Tisserand T_J") };
 static const unsigned FIELD_BITS[3] = { MC_OUT_CARTESIAN, MC_OUT_EXTREMES, MC_OUT_TISSERAND };
 
 /* ------------------------------------------------------------------ la configuración desde el panel */
@@ -55,7 +54,9 @@ static void config_from_panel(App *a, McRunConfig *c)
     c->out.fields = s->fields;
     c->out.format = (McFormat)s->format;
     c->out.energy = s->energy;
-    c->out.planets = s->planet_elements;
+    c->out.planets = 1;                  /* planets.csv: lo usan Órbitas, Rotante y Resonancias */
+    c->rules.hill_factor = s->hill_factor;
+    c->rules.r_max = s->r_max;
     c->threads = s->threads;
     const char *title = a->title_entry ? gtk_entry_get_text(GTK_ENTRY(a->title_entry)) : "";
     snprintf(c->title, sizeof c->title, "%s", title);
@@ -71,7 +72,7 @@ static void config_from_panel(App *a, McRunConfig *c)
         sp->orbit = o->orbit;
         /* 2 cuerpos: solo el Sol y la órbita; ni clones ni fuerzas no gravitacionales */
         sp->clones = !two && s->clones_on && o->orbit.ncov >= 6 ? s->nclones : 0;
-        sp->clone_mode = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->lov_check)) ? MC_CLONES_LOV : MC_CLONES_RANDOM;
+        sp->clone_mode = MC_CLONES_RANDOM;   /* la normal multivariada de la covarianza: la elipse de incertidumbre */
         sp->use_ng = !two && s->use_ng;
         sp->ng_years = a->preset >= 0 && !strcmp(MC_PRESETS[a->preset].query, o->des) ? MC_PRESETS[a->preset].ng_years : NAN;
     }
@@ -130,15 +131,6 @@ static void update_estimate(App *a)
     gtk_widget_set_sensitive(a->step_max, a->st.step_days > 0);
     gtk_widget_set_sensitive(a->every_auto, a->st.every_days > 0);
     a->filling = 0;
-    const char *of = who >= MC_NBODIES ? (none ? _("el objeto") : c.objects[who - MC_NBODIES].name)
-                   : who >= 0 ? _(MC_BODIES[who].name) : "?";
-    char *sm = g_markup_printf_escaped(c.problem == MC_PROBLEM_TWO
-        ? _("<small>Máximo: %.4g días, 1/400 del período de %s (una vuelta, que después se anima). Con IAS15 es el paso "
-            "máximo; el integrador lo achica solo donde hace falta. Se puede bajar para más precisión.</small>")
-        : _("<small>Máximo: %.4g días, 1/20 del período más corto (%s). Con IAS15 es el paso máximo; el integrador lo achica "
-            "solo donde hace falta. Se puede bajar para más precisión.</small>"), rec, of);
-    gtk_label_set_markup(GTK_LABEL(a->step_label), sm);
-    g_free(sm);
     /* 2 cuerpos: un período, no un tiempo dado */
     if (c.problem == MC_PROBLEM_TWO) {
         char p[48];
@@ -170,7 +162,6 @@ static void update_sensitivity(App *a)
     int two = s->problem == 0, three = s->problem == 1, nb = s->problem == 2;
     gtk_widget_set_sensitive(a->clones_check, !two);
     gtk_widget_set_sensitive(a->clones_spin, !two && s->clones_on);
-    gtk_widget_set_sensitive(a->lov_check, !two && s->clones_on);
     gtk_widget_set_sensitive(a->ng_check, !two);
     gtk_widget_set_visible(a->pert2_label, two);
     gtk_widget_set_visible(a->pert3_box, three);
@@ -211,7 +202,8 @@ void rp_store(App *a)
     for (int k = 0; k < 3; k++) if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->f_check[k]))) s->fields |= FIELD_BITS[k];
     s->format = gtk_combo_box_get_active(GTK_COMBO_BOX(a->format_combo));
     s->energy = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->energy_check));
-    s->planet_elements = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->plel_check));
+    s->hill_factor = gtk_spin_button_get_value(GTK_SPIN_BUTTON(a->hill_spin));
+    s->r_max = gtk_spin_button_get_value(GTK_SPIN_BUTTON(a->rmax_spin));
 }
 
 static void refresh(App *a)
@@ -258,7 +250,7 @@ static void fill_objects_list(App *a)
     for (guint k = 0; k < a->sbdb->len; k++) {
         const McSbdbObject *o = &g_array_index(a->sbdb, McSbdbObject, k);
         char *m = g_markup_printf_escaped("<b>%s</b>\n<small>%s · %s</small>", o->name,
-                                          o->orbit.ncov >= 6 ? _("con covarianza") : _("sin covarianza"),
+                                          o->orbit.ncov >= 6 ? _("con elipse de incertidumbre") : _("sin elipse de incertidumbre"),
                                           o->orbit.has_ng ? _("con fuerzas no grav.") : o->orbit_class);
         gtk_list_store_append(a->objs, &it);
         gtk_list_store_set(a->objs, &it, OBJ_COL_TEXT, m, -1);
@@ -294,7 +286,8 @@ void rp_fill(App *a)
     for (int k = 0; k < 3; k++) gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->f_check[k]), (s->fields & FIELD_BITS[k]) != 0);
     gtk_combo_box_set_active(GTK_COMBO_BOX(a->format_combo), s->format);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->energy_check), s->energy);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->plel_check), s->planet_elements);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(a->hill_spin), s->hill_factor);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(a->rmax_spin), s->r_max);
     a->filling = 0;
     fill_objects_list(a);
     update_sensitivity(a);
@@ -336,7 +329,7 @@ static gboolean fetch_done(gpointer data)
     if (f->rc == 0) {
         rp_add_object(a, &f->obj);
         app_status(a, _("%s: órbita del JPL, época JD %.1f%s"), f->obj.name, f->obj.orbit.epoch,
-                   f->obj.orbit.ncov >= 6 ? _(", con covarianza") : _(", sin covarianza: sin clones"));
+                   f->obj.orbit.ncov >= 6 ? _(", con elipse de incertidumbre") : _(", sin elipse de incertidumbre: sin clones"));
         gtk_entry_set_text(GTK_ENTRY(a->obj_entry), "");
     } else if (f->rc == -2) {
         mc_message(a, GTK_MESSAGE_INFO, _("«%s» coincide con varios objetos. Escribí uno de estos:\n\n%s"), f->query, f->err);
@@ -486,14 +479,14 @@ static void on_child_exit(GPid pid, gint status, gpointer data)
     int code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
     if (code == 0) {
         gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(a->progress), 1);
-        gtk_label_set_text(GTK_LABEL(a->progress_label), _("Corrida terminada"));
-        app_status(a, _("Corrida terminada: %s"), a->run_dir);
+        gtk_label_set_text(GTK_LABEL(a->progress_label), _("Integración terminada"));
+        app_status(a, _("Integración terminada: %s"), a->run_dir);
     } else if (code == 3) {
-        gtk_label_set_text(GTK_LABEL(a->progress_label), _("Corrida detenida; lo integrado quedó guardado"));
-        app_status(a, _("Corrida detenida: %s"), a->run_dir);
+        gtk_label_set_text(GTK_LABEL(a->progress_label), _("Integración detenida; lo integrado quedó guardado"));
+        app_status(a, _("Integración detenida: %s"), a->run_dir);
     } else {
-        gtk_label_set_text(GTK_LABEL(a->progress_label), _("La corrida terminó con un error (ver la terminal)"));
-        app_status(a, _("La corrida terminó con el error %d"), code);
+        gtk_label_set_text(GTK_LABEL(a->progress_label), _("La integración terminó con un error (ver la terminal)"));
+        app_status(a, _("La integración terminó con el error %d"), code);
     }
     update_sensitivity(a);
     rp_fill_runs(a);
@@ -589,7 +582,7 @@ void rp_pause(App *a)
     if (!a->child) return;
     a->child_paused = !a->child_paused;
     kill(a->child, a->child_paused ? SIGSTOP : SIGCONT);
-    app_status(a, a->child_paused ? _("Corrida en pausa") : _("Corrida reanudada"));
+    app_status(a, a->child_paused ? _("Integración en pausa") : _("Integración reanudada"));
     on_tick(a);
 }
 
@@ -598,7 +591,7 @@ void rp_stop(App *a)
     if (!a->child) return;
     if (a->child_paused) { kill(a->child, SIGCONT); a->child_paused = 0; }
     kill(a->child, SIGTERM);
-    app_status(a, _("Deteniendo la corrida…"));
+    app_status(a, _("Deteniendo la integración…"));
 }
 
 void rp_quit(App *a)
@@ -772,7 +765,7 @@ void rp_fill_runs(App *a)
     }
     if (!items->len) {
         char s[512];
-        snprintf(s, sizeof s, "<i>%s</i>\n<small>%s</small>", _("Todavía no hay corridas."),
+        snprintf(s, sizeof s, "<i>%s</i>\n<small>%s</small>", _("Todavía no hay integraciones."),
                  _("Cada integración tendrá acá su ficha."));
         gtk_tree_store_append(a->runs, &it, NULL);
         gtk_tree_store_set(a->runs, &it, RUN_TEXT, s, RUN_DIR, NULL, -1);
@@ -838,7 +831,7 @@ void rp_delete_run(App *a, const char *dir)
 {
     if (!dir || !dir[0]) return;
     if (running_pid(a, dir)) {
-        mc_message(a, GTK_MESSAGE_INFO, "%s", _("Esta corrida está integrando. Detenela antes de borrarla."));
+        mc_message(a, GTK_MESSAGE_INFO, "%s", _("Esta integración está integrando. Detenela antes de borrarla."));
         return;
     }
     char *rj = g_build_filename(dir, "run.json", NULL);
@@ -852,7 +845,7 @@ void rp_delete_run(App *a, const char *dir)
     char size[32];
     human_size(dir_bytes(dir), size, sizeof size);
     GtkWidget *dlg = gtk_message_dialog_new(GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_NONE,
-                                            _("¿Borrar la corrida «%s»?"), title[0] ? title : dir);
+                                            _("¿Borrar la integración «%s»?"), title[0] ? title : dir);
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dlg),
         ngettext("Se elimina %d archivo (%s) de la carpeta\n%s\ny la carpeta. No se puede deshacer.",
                  "Se eliminan los %d archivos (%s) de la carpeta\n%s\ny la carpeta. No se puede deshacer.", (unsigned long)nfiles),
@@ -867,7 +860,7 @@ void rp_delete_run(App *a, const char *dir)
         int was_sel = !strcmp(a->sel_dir, dir);
         if (was_sel) rp_select_run(a, NULL);
         if (remove_run_dir(dir, err, sizeof err) < 0) mc_message(a, GTK_MESSAGE_WARNING, _("No se pudo borrar todo:\n%s"), err);
-        else app_status(a, _("Corrida borrada: %s"), title[0] ? title : dir);
+        else app_status(a, _("Integración borrada: %s"), title[0] ? title : dir);
         rp_fill_runs(a);
     }
     g_free(title);
@@ -899,7 +892,7 @@ static gboolean on_runs_button(GtkWidget *w, GdkEventButton *e, App *a)
     if (!a->runs_menu) {
         a->runs_menu = gtk_menu_new();
         GtkWidget *open = gtk_menu_item_new_with_label(_("Abrir la carpeta"));
-        GtkWidget *del = gtk_menu_item_new_with_label(_("Borrar la corrida…"));
+        GtkWidget *del = gtk_menu_item_new_with_label(_("Borrar la integración…"));
         g_signal_connect(open, "activate", G_CALLBACK(on_menu_open_folder), a);
         g_signal_connect(del, "activate", G_CALLBACK(on_menu_delete), a);
         gtk_menu_shell_append(GTK_MENU_SHELL(a->runs_menu), open);
@@ -972,9 +965,9 @@ void rp_build_right(App *a)
     gtk_box_pack_start(GTK_BOX(nh), gtk_label_new(_("Nombre:")), FALSE, FALSE, 0);
     a->title_entry = gtk_entry_new();
     gtk_entry_set_max_length(GTK_ENTRY(a->title_entry), 120);
-    gtk_widget_set_tooltip_text(a->title_entry, _("El nombre de la corrida en «Corridas». Vacío: «Integración N»"));
+    gtk_widget_set_tooltip_text(a->title_entry, _("El nombre de la integración en «Integraciones». Vacío: «Integración N»"));
     gtk_box_pack_start(GTK_BOX(nh), a->title_entry, TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(rv), app_frame(_("Corrida"), nh), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(rv), app_frame(_("Integración"), nh), FALSE, FALSE, 0);
 
     /* el problema */
     GtkWidget *pb = gtk_vbox_new(FALSE, 2);
@@ -1031,13 +1024,6 @@ void rp_build_right(App *a)
     gtk_box_pack_start(GTK_BOX(cb), a->clones_check, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(cb), a->clones_spin, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(ob), cb, FALSE, FALSE, 0);
-    a->lov_check = gtk_check_button_new_with_label(_("sobre el eje mayor de la elipse de incertidumbre"));
-    gtk_label_set_line_wrap(GTK_LABEL(gtk_bin_get_child(GTK_BIN(a->lov_check))), TRUE);
-    gtk_widget_set_size_request(gtk_bin_get_child(GTK_BIN(a->lov_check)), 250, -1);
-    gtk_widget_set_tooltip_text(a->lov_check, _("Repartidos de −3σ a +3σ en la dirección de mayor incertidumbre (la línea de "
-                                                "variaciones, como el monitoreo de impactos); si no, al azar dentro de la elipse"));
-    gtk_widget_set_can_focus(a->lov_check, FALSE);
-    gtk_box_pack_start(GTK_BOX(ob), a->lov_check, FALSE, FALSE, 0);
     a->ng_check = check(_("Fuerzas no gravitacionales del JPL"), a, 0);
     gtk_widget_set_tooltip_text(a->ng_check, _("A1, A2 y A3 de Marsden–Sekanina–Yeomans (Yarkovsky como A2 en los asteroides), "
                                                "cuando el JPL los publica (no en 2 cuerpos)"));
@@ -1052,13 +1038,13 @@ void rp_build_right(App *a)
     a->pert3_box = gtk_vbox_new(FALSE, 2);
     gtk_widget_set_no_show_all(a->pert3_box, TRUE);
     gtk_box_pack_start(GTK_BOX(a->pert3_box), app_small_label(_("<small>El planeta del problema de 3 cuerpos:</small>")), FALSE, FALSE, 0);
-    GtkWidget *t3 = gtk_table_new(4, 2, TRUE);
+    GtkWidget *t3 = gtk_table_new(3, 3, TRUE);
     for (int i = 0; i < MC_NPLANETS; i++) {
         a->p3_radio[i] = i ? gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(a->p3_radio[0]), _(MC_BODIES[MC_PLANET_IDS[i]].name))
                            : gtk_radio_button_new_with_label(NULL, _(MC_BODIES[MC_PLANET_IDS[i]].name));
         gtk_widget_set_can_focus(a->p3_radio[i], FALSE);
         g_signal_connect(a->p3_radio[i], "toggled", ch, a);
-        gtk_table_attach_defaults(GTK_TABLE(t3), a->p3_radio[i], i / 4, i / 4 + 1, i % 4, i % 4 + 1);
+        gtk_table_attach_defaults(GTK_TABLE(t3), a->p3_radio[i], i / 3, i / 3 + 1, i % 3, i % 3 + 1);
     }
     gtk_box_pack_start(GTK_BOX(a->pert3_box), t3, FALSE, FALSE, 0);
     a->circ_check = check(_("en órbita circular (el restringido circular)"), a, 0);
@@ -1071,10 +1057,10 @@ void rp_build_right(App *a)
     gtk_box_pack_start(GTK_BOX(pv), a->pert3_box, FALSE, FALSE, 0);
     a->pertn_box = gtk_vbox_new(FALSE, 2);
     gtk_widget_set_no_show_all(a->pertn_box, TRUE);
-    GtkWidget *pt = gtk_table_new(4, 2, TRUE);
+    GtkWidget *pt = gtk_table_new(3, 3, TRUE);
     for (int i = 0; i < MC_NPLANETS; i++) {
         a->pert[i] = check(_(MC_BODIES[MC_PLANET_IDS[i]].name), a, 0);
-        gtk_table_attach_defaults(GTK_TABLE(pt), a->pert[i], i / 4, i / 4 + 1, i % 4, i % 4 + 1);
+        gtk_table_attach_defaults(GTK_TABLE(pt), a->pert[i], i / 3, i / 3 + 1, i % 3, i % 3 + 1);
     }
     gtk_box_pack_start(GTK_BOX(a->pertn_box), pt, FALSE, FALSE, 0);
     a->moon_check = check(_("Tierra y Luna por separado"), a, 0);
@@ -1125,36 +1111,27 @@ void rp_build_right(App *a)
     g_signal_connect(a->start_entry, "changed", ch, a);
     gtk_box_pack_start(GTK_BOX(sh), a->start_entry, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(ib), sh, FALSE, FALSE, 0);
-    /* el integrador: cada uno con para qué sirve; los simplécticos se ven pero llegan en la 0.2 */
-    static const char *INTEG[3][2] = {
-        { N_("IAS15 · adaptativo, orden 15"),
-          N_("Preciso hasta el redondeo de la máquina, también en encuentros muy cercanos e impactos. El más lento. "
-             "Para años a miles de años: NEO, cometas, clones.") },
-        { N_("Wisdom–Holman · simpléctico, paso fijo"),
-          N_("El más rápido (decenas de veces), para 10⁵–10⁶ años sin encuentros cercanos: cinturón principal, troyanos, "
-             "transneptunianos. Llega en la 0.2.") },
-        { N_("Híbrido (Mercury) · simpléctico + IAS15"),
-          N_("Wisdom–Holman lejos de los planetas e IAS15 dentro de unos radios de Hill: rápido y resuelve bien los "
-             "encuentros. Para cometas, NEO y centauros en 10⁴–10⁶ años. Llega en la 0.2.") },
-    };
-    gtk_box_pack_start(GTK_BOX(ib), label_left(_("Integrador:")), FALSE, FALSE, 0);
-    GtkWidget *first = NULL;
+    /* el integrador: solo el nombre; para qué sirve cada uno está en Ayuda → Referencias. Los simplécticos se ven
+     * pero no se pueden elegir hasta la 0.2. */
+    static const char *INTEG[3] = { N_("IAS15 (adaptativo)"), N_("Wisdom–Holman (en la 0.2)"), N_("Híbrido de Mercury (en la 0.2)") };
+    GtkListStore *im = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_BOOLEAN);
     for (int k = 0; k < 3; k++) {
-        GtkWidget *rb = first ? gtk_radio_button_new_from_widget(GTK_RADIO_BUTTON(first)) : gtk_radio_button_new(NULL);
-        if (!first) first = rb;
-        char *m = g_markup_printf_escaped("<b>%s</b>\n<small>%s</small>", _(INTEG[k][0]), _(INTEG[k][1]));
-        GtkWidget *l = gtk_label_new(NULL);
-        gtk_label_set_markup(GTK_LABEL(l), m);
-        g_free(m);
-        gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
-        gtk_widget_set_size_request(l, 260, -1);
-        gtk_misc_set_alignment(GTK_MISC(l), 0, 0);
-        gtk_container_add(GTK_CONTAINER(rb), l);
-        gtk_widget_set_can_focus(rb, FALSE);
-        gtk_widget_set_sensitive(rb, k == 0);
-        gtk_box_pack_start(GTK_BOX(ib), rb, FALSE, FALSE, 1);
-        a->integ_radio[k] = rb;
+        GtkTreeIter it;
+        gtk_list_store_append(im, &it);
+        gtk_list_store_set(im, &it, 0, _(INTEG[k]), 1, k == 0, -1);
     }
+    a->integ_combo = gtk_combo_box_new_with_model(GTK_TREE_MODEL(im));
+    g_object_unref(im);
+    GtkCellRenderer *ir = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(a->integ_combo), ir, TRUE);
+    gtk_cell_layout_set_attributes(GTK_CELL_LAYOUT(a->integ_combo), ir, "text", 0, "sensitive", 1, NULL);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->integ_combo), 0);
+    gtk_widget_set_can_focus(a->integ_combo, FALSE);
+    gtk_widget_set_tooltip_text(a->integ_combo, _("Para qué sirve cada integrador: Ayuda → Referencias y algoritmos"));
+    GtkWidget *ih = gtk_hbox_new(FALSE, 6);
+    gtk_box_pack_start(GTK_BOX(ih), gtk_label_new(_("Integrador")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(ih), a->integ_combo, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(ib), ih, FALSE, FALSE, 0);
     GtkWidget *ph = gtk_hbox_new(FALSE, 6);
     gtk_box_pack_start(GTK_BOX(ph), label_left(_("Paso")), FALSE, FALSE, 0);
     a->step_spin = gtk_spin_button_new_with_range(0.001, 1e6, 0.1);
@@ -1167,8 +1144,34 @@ void rp_build_right(App *a)
     g_signal_connect(a->step_max, "clicked", G_CALLBACK(on_step_max), a);
     gtk_box_pack_end(GTK_BOX(ph), a->step_max, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(ib), ph, FALSE, FALSE, 0);
-    a->step_label = app_small_label("");
-    gtk_box_pack_start(GTK_BOX(ib), a->step_label, FALSE, FALSE, 0);
+    /* encuentros, eyección e hilos */
+    GtkWidget *et = gtk_table_new(3, 3, FALSE);
+    gtk_table_set_col_spacings(GTK_TABLE(et), 4);
+    a->hill_spin = gtk_spin_button_new_with_range(0.5, 20, 0.5);
+    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(a->hill_spin), 1);
+    gtk_widget_set_tooltip_text(a->hill_spin, _("Se registra un encuentro cuando el objeto pasa a menos de tantos radios de Hill "
+                                                "del planeta (3)"));
+    g_signal_connect(a->hill_spin, "value-changed", ch, a);
+    a->rmax_spin = gtk_spin_button_new_with_range(10, 1e6, 100);
+    gtk_entry_set_width_chars(GTK_ENTRY(a->rmax_spin), 6);
+    gtk_widget_set_tooltip_text(a->rmax_spin, _("El objeto se da por eyectado del Sistema Solar más allá de esta distancia "
+                                                "del Sol (1000 ua)"));
+    g_signal_connect(a->rmax_spin, "value-changed", ch, a);
+    a->threads_spin = gtk_spin_button_new_with_range(1, g_get_num_processors(), 1);
+    gtk_widget_set_tooltip_text(a->threads_spin, _("Los objetos y los clones no tienen masa: se reparten entre los hilos. "
+                                                   "El resultado no depende de cuántos se usen. La integración va con prioridad "
+                                                   "baja (nice)"));
+    g_signal_connect(a->threads_spin, "value-changed", ch, a);
+    gtk_table_attach(GTK_TABLE(et), label_left(_("Encuentros a")), 0, 1, 0, 1, GTK_FILL, 0, 0, 1);
+    gtk_table_attach(GTK_TABLE(et), a->hill_spin, 1, 2, 0, 1, 0, 0, 0, 1);
+    gtk_table_attach(GTK_TABLE(et), label_left(_("radios de Hill")), 2, 3, 0, 1, GTK_FILL, 0, 0, 1);
+    gtk_table_attach(GTK_TABLE(et), label_left(_("Eyección a")), 0, 1, 1, 2, GTK_FILL, 0, 0, 1);
+    gtk_table_attach(GTK_TABLE(et), a->rmax_spin, 1, 2, 1, 2, 0, 0, 0, 1);
+    gtk_table_attach(GTK_TABLE(et), label_left(_("ua")), 2, 3, 1, 2, GTK_FILL, 0, 0, 1);
+    gtk_table_resize(GTK_TABLE(et), 3, 3);
+    gtk_table_attach(GTK_TABLE(et), label_left(_("Hilos")), 0, 1, 2, 3, GTK_FILL, 0, 0, 1);
+    gtk_table_attach(GTK_TABLE(et), a->threads_spin, 1, 2, 2, 3, 0, 0, 0, 1);
+    gtk_box_pack_start(GTK_BOX(ib), et, FALSE, FALSE, 2);
     gtk_box_pack_start(GTK_BOX(rv), app_frame(_("Parámetros de integración"), ib), FALSE, FALSE, 0);
 
     /* qué se guarda */
@@ -1199,15 +1202,19 @@ void rp_build_right(App *a)
     g_signal_connect(a->elem_combo, "changed", ch, a);
     gtk_box_pack_start(GTK_BOX(elh), a->elem_combo, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(gb), elh, FALSE, FALSE, 0);
+    /* en dos columnas; los elementos de los planetas se guardan siempre (planets.csv: los usan las vistas) */
+    GtkWidget *ft = gtk_table_new(2, 2, TRUE);
     for (int k = 0; k < 3; k++) {
         a->f_check[k] = check(_(FIELD_LABELS[k]), a, 0);
-        gtk_box_pack_start(GTK_BOX(gb), a->f_check[k], FALSE, FALSE, 0);
+        gtk_table_attach_defaults(GTK_TABLE(ft), a->f_check[k], k % 2, k % 2 + 1, k / 2, k / 2 + 1);
     }
-    a->energy_check = check(_("Energía del sistema y su error"), a, 0);
-    a->plel_check = check(_("Elementos de los planetas"), a, 0);
-    gtk_widget_set_tooltip_text(a->plel_check, _("planets.csv: hacen falta para las vistas Órbitas, Rotante y Resonancias"));
-    gtk_box_pack_start(GTK_BOX(gb), a->energy_check, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(gb), a->plel_check, FALSE, FALSE, 0);
+    gtk_widget_set_tooltip_text(a->f_check[0], _("Posición y velocidad heliocéntricas (ua, ua/día; eclíptica J2000)"));
+    gtk_widget_set_tooltip_text(a->f_check[1], _("La q más baja y la e más alta entre una muestra y la siguiente"));
+    gtk_widget_set_tooltip_text(a->f_check[2], _("Parámetro de Tisserand respecto de Júpiter"));
+    a->energy_check = check(_("Energía"), a, 0);
+    gtk_widget_set_tooltip_text(a->energy_check, _("energy.csv: la energía del sistema y su error relativo"));
+    gtk_table_attach_defaults(GTK_TABLE(ft), a->energy_check, 1, 2, 1, 2);
+    gtk_box_pack_start(GTK_BOX(gb), ft, FALSE, FALSE, 0);
     GtkWidget *fh = gtk_hbox_new(FALSE, 6);
     gtk_box_pack_start(GTK_BOX(fh), gtk_label_new(_("Formato:")), FALSE, FALSE, 0);
     a->format_combo = gtk_combo_box_new_text();
@@ -1222,25 +1229,6 @@ void rp_build_right(App *a)
     gtk_box_pack_start(GTK_BOX(gb), a->size_label, FALSE, FALSE, 2);
     gtk_box_pack_start(GTK_BOX(rv), app_frame(_("Guardar"), gb), FALSE, FALSE, 0);
 
-    /* el procesador */
-    GtkWidget *cv = gtk_vbox_new(FALSE, 3);
-    GtkWidget *hh = gtk_hbox_new(FALSE, 6);
-    char *nc = g_strdup_printf(ngettext("Hilos (de %d núcleo):", "Hilos (de %d núcleos):", (unsigned long)g_get_num_processors()),
-                               (int)g_get_num_processors());
-    gtk_box_pack_start(GTK_BOX(hh), gtk_label_new(nc), FALSE, FALSE, 0);
-    g_free(nc);
-    a->threads_spin = gtk_spin_button_new_with_range(1, g_get_num_processors(), 1);
-    gtk_widget_set_tooltip_text(a->threads_spin, _("El resultado no depende de cuántos hilos se usen. "
-                                                   "La corrida va con prioridad baja (nice)"));
-    g_signal_connect(a->threads_spin, "value-changed", ch, a);
-    gtk_box_pack_start(GTK_BOX(hh), a->threads_spin, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(cv), hh, FALSE, FALSE, 0);
-    GtkWidget *cf = gtk_frame_new(NULL);
-    gtk_frame_set_shadow_type(GTK_FRAME(cf), GTK_SHADOW_IN);
-    gtk_container_add(GTK_CONTAINER(cf), cpugraph_new());
-    gtk_box_pack_start(GTK_BOX(cv), cf, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(rv), app_frame(_("Procesador"), cv), FALSE, FALSE, 0);
-
     a->run_button = gtk_button_new();
     gtk_activatable_set_related_action(GTK_ACTIVATABLE(a->run_button), gtk_action_group_get_action(a->actions, "Run"));
     gtk_widget_set_can_focus(a->run_button, FALSE);
@@ -1254,7 +1242,7 @@ void rp_build_bottom(App *a)
     a->progress = gtk_progress_bar_new();
     gtk_widget_set_size_request(a->progress, 200, -1);
     gtk_box_pack_start(GTK_BOX(bot), a->progress, FALSE, FALSE, 4);
-    a->progress_label = gtk_label_new(_("Sin corrida en curso · año alcanzado, tiempo restante, encuentros, choques y "
+    a->progress_label = gtk_label_new(_("Sin integración en curso · año alcanzado, tiempo restante, encuentros, choques y "
                                         "eyecciones aparecen acá mientras integra"));
     gtk_misc_set_alignment(GTK_MISC(a->progress_label), 0, 0.5);
     gtk_label_set_ellipsize(GTK_LABEL(a->progress_label), PANGO_ELLIPSIZE_END);

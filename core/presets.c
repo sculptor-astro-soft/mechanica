@@ -1,5 +1,5 @@
 /* Mechanica — ejemplos para estudiantes. Ver presets.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "presets.h"
 #include "consts.h"
 #include "gettext.h"

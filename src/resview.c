@@ -3,7 +3,7 @@
  * mueve el objeto en los planos a–e, a–i, e–i y N–a sobre el fondo de los asteroides conocidos, con las curvas de
  * Tisserand, los grupos, las resonancias de movimientos medios y las familias. Portado de Orbit Lab
  * (ResonanceView.kt, Belt.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "plot.h"
 #include "draw.h"
 #include "i18n.h"
@@ -57,7 +57,14 @@ static gboolean on_sigma_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     const RunData *r = v->run;
     const RdParticle *p = nominal(v);
     int q = r ? planet_pl(v) : -1;
-    if (!p || q < 0 || !p->n) { cairo_destroy(cr); return TRUE; }
+    if (!p || q < 0 || !p->n) {
+        dr_rgb(cr, DR_INK, 0.8);
+        dr_text(cr, "Sans 10", r && !r->npl ? _("Esta integración no guardó los planetas (planets.csv): sin ellos no hay ángulo crítico. "
+                                                "Las integraciones nuevas los guardan siempre.")
+                                             : _("Sin datos para el ángulo crítico."), al.width / 2.0, al.height / 2.0, 1);
+        cairo_destroy(cr);
+        return TRUE;
+    }
     float *s = malloc(sizeof(float) * (size_t)r->ns);
     mc_critical_angle(p->n, p->node, p->peri, p->m, p->e, r->pl[q].lambda, v->res_u, v->res_w, s);
     for (int k = p->n; k < r->ns; k++) s[k] = NAN;
@@ -68,7 +75,7 @@ static gboolean on_sigma_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     double y0 = years[0], y1 = years[r->ns - 1];
     if (isnan(y1)) y1 = y0 + 1;
     char t[96];
-    snprintf(t, sizeof t, "σ (°)   P/P′ = %d/%d", v->res_u, v->res_w);
+    snprintf(t, sizeof t, "σ (°)");
     plot_draw(cr, 0, 0, al.width, al.height, years, r->ns, &se, 1, t, fmin(y0, y1), fmax(y0, y1), 1);
     free(years);
     free(s);
@@ -683,7 +690,7 @@ GtkWidget *resview_build(Views *v)
     gtk_box_pack_start(GTK_BOX(box), paned, TRUE, TRUE, 0);
     GtkWidget *h2 = caption("");
     gtk_label_set_markup(GTK_LABEL(h2), _("<small>Si σ se queda en una parte del círculo (libración) el objeto está en la resonancia; si recorre todo 0–360° circula. "
-                                          "✓: detectada por la corrida. Solo la órbita nominal.</small>"));
+                                          "✓: detectada por la integración. Solo la órbita nominal.</small>"));
     gtk_label_set_line_wrap(GTK_LABEL(h2), TRUE);
     gtk_box_pack_start(GTK_BOX(box), h2, FALSE, FALSE, 0);
     return box;

@@ -1,5 +1,5 @@
 /* Mechanica — preferencias (~/.config/mechanica/desktop.ini) y carpeta de los datos del programa.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_SETTINGS_H
 #define MC_SETTINGS_H
 
@@ -26,6 +26,8 @@ typedef struct {
     unsigned fields;        /* MC_OUT_* */
     int    format;          /* McFormat */
     int    energy, planet_elements;
+    double hill_factor;     /* encuentros: a menos de tantos radios de Hill (3) */
+    double r_max;           /* eyección: más allá de tantas ua del Sol (1000) */
 } Settings;
 
 #define MC_CLONES_MAX 100

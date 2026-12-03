@@ -1,7 +1,7 @@
 /* Mechanica — las vistas de los resultados de una corrida: Gráficas, Órbitas, Rotante (3 cuerpos), Resonancias
  * (N cuerpos) y Encuentros. Portadas de Orbit Lab (Plot.kt, OrbitView.kt, RotatingView.kt, R3.kt, ResonanceView.kt,
  * ResultScreen.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_VIEWS_H
 #define MC_VIEWS_H
 
@@ -37,7 +37,9 @@ struct Views {
     int dragging;
     /* Órbitas */
     GtkWidget *orb_area, *orb_scale, *orb_play, *orb_obj;
-    int orb_k, orb_playing, orb_only;
+    int orb_playing, orb_only, orb_setting;
+    double orb_t, orb_t0, orb_t1, orb_speed;   /* JD que se muestra, el intervalo con datos y días por cuadro */
+    GtkWidget *orb_speed_label;
     double yaw, pitch, zoom, rx, ry;
     int orb_drag;
     guint orb_timer;

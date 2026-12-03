@@ -1,7 +1,7 @@
 /* Mechanica — Rotante (3 cuerpos): el camino del objeto en el sistema que gira con el planeta, las regiones que
  * prohíbe su constante de Jacobi (curvas de velocidad cero), los puntos de Lagrange, y C_J y T_P a lo largo de la
  * corrida. Portado de Orbit Lab (R3.kt, RotatingView.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "plot.h"
 #include "draw.h"
 #include "i18n.h"
@@ -217,7 +217,7 @@ static gboolean on_rot_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     const R3 *r3 = &v->r3;
     if (!v->run || !v->r3_ok || !v->rn) {
         dr_rgb(cr, DR_INK, 0.8);
-        dr_text(cr, "Sans 10.5", _("Esta corrida todavía no tiene muestras."), W / 2, 60, 1);
+        dr_text(cr, "Sans 10.5", _("Esta integración todavía no tiene muestras."), W / 2, 60, 1);
         cairo_destroy(cr);
         return TRUE;
     }

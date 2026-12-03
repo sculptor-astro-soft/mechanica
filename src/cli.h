@@ -1,5 +1,5 @@
 /* Mechanica — línea de comandos sin ventana.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_CLI_H
 #define MC_CLI_H
 

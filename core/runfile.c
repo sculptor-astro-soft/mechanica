@@ -1,6 +1,6 @@
 /* Mechanica — run.json: la corrida completa, con las órbitas y sus covarianzas, para repetirla o correrla con --run.
  * Las claves van en inglés y los números con todas sus cifras (lo que va a archivos no se traduce).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "run.h"
 #include "json.h"
 
@@ -246,6 +246,6 @@ int mc_run_config_read(McRunConfig *c, const char *path, char *err, int errlen)
         c->nobjects++;
     }
     json_free(j);
-    if (!c->nobjects) { snprintf(err, (size_t)errlen, "%s: la corrida no tiene objetos", path); return -1; }
+    if (!c->nobjects) { snprintf(err, (size_t)errlen, "%s: la integración no tiene objetos", path); return -1; }
     return 0;
 }

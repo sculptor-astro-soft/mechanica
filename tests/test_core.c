@@ -1,6 +1,6 @@
 /* Mechanica — pruebas del núcleo (sin GTK): make test.
  * Las pruebas de Orbit Lab (engine/src/test) se van sumando a medida que se porta el motor.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "../core/consts.h"
 #include "../core/ephem.h"
 #include "../core/ias15.h"
@@ -295,7 +295,7 @@ static void two_body_run(void)
     c.problem = MC_PROBLEM_TWO;
     c.gr = 0;
     c.years = 1234;                     /* en 2 cuerpos no cuenta: se integra un período */
-    c.out.interval_days = NAN;          /* unas 400 muestras de la vuelta */
+    c.out.interval_days = NAN;          /* unas 1000 muestras de la vuelta (cada paso) */
     c.out.fields = MC_OUT_ASTEROIDAL | MC_OUT_CARTESIAN;
     c.nobjects = 1;
     c.objects = calloc(1, sizeof(McObjectSpec));
@@ -306,17 +306,17 @@ static void two_body_run(void)
     char err[256];
     const char *d = mkdir_tmp("dos");
     int rc = mc_run(&c, d, NULL, NULL, NULL, err, sizeof err);
-    char p[600];
+    char p[1200];
     snprintf(p, sizeof p, "%s/p0000.csv", d);
-    double a[600] = { 0 }, e[600] = { 0 }, jd[600] = { 0 };
-    int na = read_col(p, 1, a, 600), ne = read_col(p, 2, e, 600);
-    read_col(p, 0, jd, 600);
+    double a[1200] = { 0 }, e[1200] = { 0 }, jd[1200] = { 0 };
+    int na = read_col(p, 1, a, 1200), ne = read_col(p, 2, e, 1200);
+    read_col(p, 0, jd, 1200);
     double da = 0, de = 0;
     for (int k = 0; k < na; k++) da = fmax(da, fabs(a[k] - 2.0));
     for (int k = 0; k < ne; k++) de = fmax(de, fabs(e[k] - 0.5));
     printf("DOS CUERPOS 2 vueltas: %d muestras, max|Δa|=%.1e max|Δe|=%.1e\n", na, da, de);
     near("corrida de 2 cuerpos", rc, 0, 0);
-    near("muestras de 2 cuerpos", na, 401, 0);
+    near("muestras de 2 cuerpos", na, 1001, 0);
     near("2 cuerpos: un período", jd[na - 1] - jd[0], mc_period(MC_GM_SUN, 2.0), 1e-6);
     near("2 cuerpos a", da, 0, 1e-9);
     near("2 cuerpos e", de, 0, 1e-9);

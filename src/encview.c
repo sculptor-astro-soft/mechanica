@@ -2,7 +2,7 @@
  * elegido, la trayectoria relativa al planeta (la cónica de dos cuerpos por el punto más cercano, a escala). Doble
  * clic: las órbitas en ese momento. Portado de Orbit Lab (ResultScreen.kt, OrbitView.kt: EncounterDialog,
  * Planetocentric).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "plot.h"
 #include "draw.h"
 #include "i18n.h"
@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { EC_OBJ, EC_PLANET, EC_DATE, EC_DIST, EC_VREL, EC_DA, EC_DE, EC_DQ, EC_INDEX, EC_N };
+enum { EC_OBJ, EC_PLANET, EC_DATE, EC_DIST, EC_VREL, EC_DA, EC_DE, EC_DQ, EC_E, EC_TJ, EC_INDEX, EC_N };
 
 static void fmt_dist(double au, McBodyId b, char *out, int len)
 {
@@ -49,7 +49,7 @@ static gboolean on_enc_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     const RdEncounter *e = &r->enc[v->enc_sel];
     if (isnan(e->rel[0])) {
         dr_rgb(cr, DR_INK, 0.8);
-        dr_text(cr, "Sans 10", _("Esta corrida no guardó el estado relativo del encuentro."), W / 2, H / 2, 1);
+        dr_text(cr, "Sans 10", _("Esta integración no guardó el estado relativo del encuentro."), W / 2, H / 2, 1);
         cairo_destroy(cr);
         return TRUE;
     }
@@ -166,7 +166,7 @@ GtkWidget *encview_build(Views *v)
 {
     GtkWidget *paned = gtk_vpaned_new();
     v->enc_store = gtk_list_store_new(EC_N, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,
-                                      G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
+                                      G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
     v->enc_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(v->enc_store));
     column(v->enc_view, _("Objeto"), EC_OBJ, EC_OBJ, 0);
     column(v->enc_view, _("Planeta"), EC_PLANET, EC_PLANET, 0);
@@ -176,6 +176,8 @@ GtkWidget *encview_build(Views *v)
     column(v->enc_view, "Δa (ua)", EC_DA, EC_DA, 1);
     column(v->enc_view, "Δe", EC_DE, EC_DE, 1);
     column(v->enc_view, "Δq (ua)", EC_DQ, EC_DQ, 1);
+    column(v->enc_view, _("E (km²/s²) antes → después"), EC_E, EC_E, 1);
+    column(v->enc_view, _("T_J antes → después"), EC_TJ, EC_TJ, 1);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(v->enc_view)), "changed", G_CALLBACK(on_sel), v);
     g_signal_connect(v->enc_view, "row-activated", G_CALLBACK(on_activate), v);
     GtkWidget *sc = gtk_scrolled_window_new(NULL, NULL);
@@ -203,6 +205,9 @@ void encview_set_run(Views *v)
     gtk_list_store_clear(v->enc_store);
     v->enc_sel = -1;
     int shown = 0;
+    int jp = r ? rd_planet(r, MC_JUPITER) : -1;
+    double aj = jp >= 0 && !isnan(r->pl[jp].a_mean) ? r->pl[jp].a_mean : 5.2026;
+    double kms2 = pow(MC_AU_KM / MC_DAY_S, 2);
     for (int k = 0; r && k < r->nenc && shown < 20000; k++) {
         const RdEncounter *e = &r->enc[k];
         char date[32], dist[64], vr[32], da[32], de[32], dq[32], obj[160];
@@ -212,13 +217,17 @@ void encview_set_run(Views *v)
         snprintf(da, sizeof da, "%+.4f", e->a1 - e->a0);
         snprintf(de, sizeof de, "%+.4f", e->e1 - e->e0);
         snprintf(dq, sizeof dq, "%+.4f", e->q1 - e->q0);
+        /* la energía orbital específica heliocéntrica y T_J, antes y después del encuentro */
+        char en[64], tj[64];
+        snprintf(en, sizeof en, "%.2f → %.2f", -MC_GM_SUN / (2 * e->a0) * kms2, -MC_GM_SUN / (2 * e->a1) * kms2);
+        snprintf(tj, sizeof tj, "%.4f → %.4f", mc_tisserand(e->a0, e->e0, e->i0 * MC_DEG, aj), mc_tisserand(e->a1, e->e1, e->i1 * MC_DEG, aj));
         const char *name = e->object >= 0 && e->object < r->nobj ? r->names[e->object] : "?";
         if (e->clone) snprintf(obj, sizeof obj, "%s · %s %d", name, _("clon"), e->clone);
         else snprintf(obj, sizeof obj, "%s%s", name, e->collision ? _(" · choque") : "");
         GtkTreeIter it;
         gtk_list_store_append(v->enc_store, &it);
         gtk_list_store_set(v->enc_store, &it, EC_OBJ, obj, EC_PLANET, _(MC_BODIES[e->body].name), EC_DATE, date, EC_DIST, dist,
-                           EC_VREL, vr, EC_DA, da, EC_DE, de, EC_DQ, dq, EC_INDEX, k, -1);
+                           EC_VREL, vr, EC_DA, da, EC_DE, de, EC_DQ, dq, EC_E, en, EC_TJ, tj, EC_INDEX, k, -1);
         shown++;
     }
     GtkTreeIter first;

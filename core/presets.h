@@ -1,6 +1,6 @@
 /* Mechanica — ejemplos para estudiantes (de Orbit Lab, app/Presets.kt): qué buscar en la base del JPL y una
  * corrida razonable. La órbita se baja siempre del JPL, con su covarianza; nunca se escribe acá.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_PRESETS_H
 #define MC_PRESETS_H
 

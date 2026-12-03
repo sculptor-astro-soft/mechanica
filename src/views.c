@@ -1,5 +1,5 @@
 /* Mechanica — las páginas de los resultados. Ver views.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "plot.h"
 #include "i18n.h"
 

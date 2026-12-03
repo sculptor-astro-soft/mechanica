@@ -1,5 +1,5 @@
 /* Mechanica — ventana principal.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_APP_H
 #define MC_APP_H
 
@@ -19,7 +19,7 @@ extern const int MC_PLANET_IDS[MC_NPLANETS];
 
 typedef struct {
     GtkWidget *win, *menubar, *toolbar, *statusbar, *info_label;
-    GtkWidget *paned_l, *paned_r, *left_nb, *center_nb, *right_scroll, *bottom;
+    GtkWidget *left_box, *paned_l, *paned_r, *left_nb, *center_nb, *right_scroll, *bottom;
     GtkWidget *summary_area;
     Views views;
     /* izquierda */
@@ -29,12 +29,12 @@ typedef struct {
     GtkWidget *title_entry, *prob_radio[3];
     GtkWidget *objs_view, *obj_entry, *add_button, *del_button;
     GtkListStore *objs;
-    GtkWidget *clones_check, *clones_spin, *lov_check, *ng_check;
+    GtkWidget *clones_check, *clones_spin, *ng_check;
     GtkWidget *pert2_label, *pert3_box, *p3_radio[MC_NPLANETS], *circ_check, *pertn_box, *pert[MC_NPLANETS], *moon_check,
               *horizons_check;
-    GtkWidget *years_spin, *years_label, *fwd_radio, *back_radio, *start_entry, *integ_radio[3], *threads_spin;
-    GtkWidget *step_spin, *step_label, *step_max;
-    GtkWidget *every_spin, *every_auto, *elem_combo, *f_check[3], *format_combo, *energy_check, *plel_check, *size_label;
+    GtkWidget *years_spin, *years_label, *fwd_radio, *back_radio, *start_entry, *integ_combo, *threads_spin;
+    GtkWidget *step_spin, *step_max, *hill_spin, *rmax_spin;
+    GtkWidget *every_spin, *every_auto, *elem_combo, *f_check[3], *format_combo, *energy_check, *size_label;
     GtkWidget *run_button;
     double rec_step, def_every;   /* el paso máximo y el intervalo propuesto para lo que hay en el panel */
     /* abajo: avance */

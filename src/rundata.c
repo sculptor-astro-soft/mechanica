@@ -1,5 +1,5 @@
 /* Mechanica — leer una corrida para las vistas. Ver rundata.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "rundata.h"
 #include "../core/kepler.h"
 #include "../core/run.h"

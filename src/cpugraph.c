@@ -1,6 +1,6 @@
 /* Mechanica — la actividad del procesador en el último minuto (de /proc/stat, una muestra por segundo): el uso total
  * como área y, a la derecha, una barra por núcleo. En los sistemas sin /proc/stat queda vacía.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "app.h"
 #include "draw.h"
 #include "i18n.h"

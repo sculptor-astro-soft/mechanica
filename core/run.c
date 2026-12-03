@@ -1,5 +1,5 @@
 /* Mechanica — una corrida. Ver run.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "run.h"
 #include "kepler.h"
 
@@ -130,8 +130,8 @@ double mc_run_recommended_step(const McRunConfig *c, int *which)
         if (per < pmin) { pmin = per; who = MC_NBODIES + k; }
     }
     if (which) *which = who;
-    /* 2 cuerpos: una sola vuelta, que además se anima; 400 pasos por vuelta no cuestan nada */
-    if (c->problem == MC_PROBLEM_TWO) return isfinite(pmin) ? pmin / 400 : 1;
+    /* 2 cuerpos: una sola vuelta, que además se anima; 1000 pasos por vuelta no cuestan nada */
+    if (c->problem == MC_PROBLEM_TWO) return isfinite(pmin) ? pmin / 1000 : 1;
     return isfinite(pmin) ? pmin / 20 : 10;
 }
 
@@ -153,7 +153,8 @@ double mc_run_default_interval(const McRunConfig *c)
 double mc_run_interval(const McRunConfig *c)
 {
     double span = fabs(mc_run_span_days(c)), step = mc_run_step(c);
-    if (c->problem == MC_PROBLEM_TWO && !(c->out.interval_days > 0)) return fmax(span / 400, fmin(step, span));
+    /* 2 cuerpos: se guarda cada paso (unas 1000 muestras de la vuelta, para la animación) */
+    if (c->problem == MC_PROBLEM_TWO && !(c->out.interval_days > 0)) return fmin(step, span);
     if (c->out.interval_days > 0) {
         double v = fmax(c->out.interval_days, step);
         return span > 0 ? fmin(v, span) : v;
@@ -164,7 +165,7 @@ double mc_run_interval(const McRunConfig *c)
 int mc_run_samples(const McRunConfig *c)
 {
     double span = fabs(mc_run_span_days(c));
-    return (int)floor(span / mc_run_interval(c) + 1e-9) + 1;
+    return (int)floor(span / mc_run_interval(c) + 1e-6) + 1;
 }
 
 /* ------------------------------------------------------------------ columnas */
@@ -437,10 +438,43 @@ static void json_str_out(FILE *f, const char *s)
     fputc('"', f);
 }
 
+/* Un tramo de los planetas desde ta (con unos miles de pasos, pero no mucho más de 1/200 de la integración, para
+ * que el avance sea parejo), escribiendo la energía y los elementos de los planetas en las muestras que caen
+ * adentro. Devuelve dónde terminó. */
+static double planets_stretch(McPlanetSystem *sys, double ta, double span, double dir_sgn, int *next, int ns, double dts,
+                              double jd0, double e0, FILE *fe, FILE *fp, double *pos, double *vel, int nb)
+{
+    mc_planets_new_stretch(sys);
+    double cap = ta + span / 200.0;
+    mc_planets_advance(sys, fabs(cap - ta) < fabs(span - ta) ? cap : span, 3000);
+    double tb = mc_planets_to(sys);
+    while (*next < ns) {
+        double ts = *next * dts;
+        int inside = *next == 0 ? 1 : ((ts - ta) * dir_sgn > 1e-12 && (tb - ts) * dir_sgn >= -1e-9);
+        if (!inside) break;
+        mc_planets_at(sys, ts, 0, pos, vel, 0);
+        if (fe) {
+            double en = energy_at(sys, pos, vel);
+            fprintf(fe, "%.9f,%.17g,%.3e\n", jd0 + ts, en, (en - e0) / e0);
+        }
+        if (fp)
+            for (int k = 1; k < nb; k++) {
+                double h[6];
+                for (int j = 0; j < 3; j++) { h[j] = pos[3 * k + j] - pos[j]; h[3 + j] = vel[3 * k + j] - vel[j]; }
+                McOsc o = mc_elements(mc_planets_gm(sys)[0] + mc_planets_gm(sys)[k], h);
+                fprintf(fp, "%.9f,%s,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g\n", jd0 + ts,
+                        MC_BODIES[mc_planets_body(sys, k)].key, o.a, o.e, o.i / MC_DEG, o.node / MC_DEG,
+                        o.peri / MC_DEG, o.m / MC_DEG, h[0], h[1], h[2], h[3], h[4], h[5]);
+            }
+        (*next)++;
+    }
+    return tb;
+}
+
 int mc_run(const McRunConfig *c, const char *dir, McRunControl *ctl, McProgressFn fn, void *ctx, char *err, int errlen)
 {
     double wall0 = now_s();
-    if (c->nobjects <= 0) { snprintf(err, (size_t)errlen, "la corrida no tiene objetos"); return -1; }
+    if (c->nobjects <= 0) { snprintf(err, (size_t)errlen, "la integración no tiene objetos"); return -1; }
     double jd0 = mc_run_t0(c);
     double span = mc_run_span_days(c);
     double dts = mc_run_interval(c) * (span >= 0 ? 1 : -1);
@@ -487,11 +521,13 @@ int mc_run(const McRunConfig *c, const char *dir, McRunControl *ctl, McProgressF
         }
     }
 
+    /* las partículas leen una copia de los planetas: así el tramo siguiente se integra mientras ellas avanzan */
+    McPlanetSystem *view = mc_planets_reader(sys);
     McParticle **ps = calloc((size_t)np, sizeof *ps);
     for (int k = 0; k < np; k++) {
         double b[6];
         for (int j = 0; j < 3; j++) { b[j] = st[k].helio[j] + bx[j]; b[3 + j] = st[k].helio[3 + j] + bv[j]; }
-        ps[k] = mc_particle_new(k, 0, b, st[k].has_ng ? &st[k].ng : NULL, c->gr, sys, c->rules, 0, dts, ns, sink, &w,
+        ps[k] = mc_particle_new(k, 0, b, st[k].has_ng ? &st[k].ng : NULL, c->gr, view, c->rules, 0, dts, ns, sink, &w,
                                 c->epsilon);
         mc_particle_set_max_step(ps[k], step);
     }
@@ -518,52 +554,30 @@ int mc_run(const McRunConfig *c, const char *dir, McRunControl *ctl, McProgressF
     int *active = malloc(sizeof(int) * (size_t)np);
     int rc = 0;
     double t = 0;
+    /* el primer tramo de los planetas */
+    double tb = planets_stretch(sys, 0, span, dir_sgn, &next_sys_sample, ns, dts, jd0, e0, fe, fp, pos, vel, nb);
     while ((span - t) * dir_sgn > 1e-9) {
         while (ctl && ctl->paused && !ctl->cancelled) usleep(200000);
         if (ctl && ctl->cancelled) { rc = 1; break; }
-        double ta = t;
-        mc_planets_new_stretch(sys);
-        /* tramos de unos miles de pasos de los planetas, pero no mucho más de 1/200 de la corrida (avance parejo) */
-        double cap = t + span / 200.0;
-        mc_planets_advance(sys, fabs(cap - t) < fabs(span - t) ? cap : span, 3000);
-        double tb = mc_planets_to(sys);
-        /* muestras del sistema dentro del tramo (la del comienzo incluida) */
-        while (next_sys_sample < ns) {
-            double ts = next_sys_sample * dts;
-            int inside = next_sys_sample == 0 ? 1 : ((ts - ta) * dir_sgn > 1e-12 && (tb - ts) * dir_sgn >= -1e-9);
-            if (!inside) break;
-            mc_planets_at(sys, ts, 0, pos, vel, 0);
-            if (fe) {
-                double en = energy_at(sys, pos, vel);
-                fprintf(fe, "%.9f,%.17g,%.3e\n", jd0 + ts, en, (en - e0) / e0);
-            }
-            if (fp)
-                for (int k = 1; k < nb; k++) {
-                    double h[6];
-                    for (int j = 0; j < 3; j++) { h[j] = pos[3 * k + j] - pos[j]; h[3 + j] = vel[3 * k + j] - vel[j]; }
-                    McOsc o = mc_elements(mc_planets_gm(sys)[0] + mc_planets_gm(sys)[k], h);
-                    fprintf(fp, "%.9f,%s,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g\n", jd0 + ts,
-                            MC_BODIES[mc_planets_body(sys, k)].key, o.a, o.e, o.i / MC_DEG, o.node / MC_DEG,
-                            o.peri / MC_DEG, o.m / MC_DEG, h[0], h[1], h[2], h[3], h[4], h[5]);
-                }
-            next_sys_sample++;
-        }
+        /* las partículas avanzan en hilos sobre la copia del tramo [t, tb] ... */
+        mc_planets_publish(view, sys);
         int na = 0;
         for (int k = 0; k < np; k++) if (mc_particle_fate(ps[k]) == MC_ACTIVE) active[na++] = k;
         int groups = threads < na ? threads : na;
-        if (groups <= 1) {
-            for (int k = 0; k < na; k++) mc_particle_advance_to(ps[active[k]], tb);
-        } else {
-            pthread_t th[256];
-            Job jobs[256];
-            if (groups > 256) groups = 256;
-            for (int g = 0; g < groups; g++) {
-                jobs[g] = (Job){ ps, active, na, g, groups, tb };
-                pthread_create(&th[g], NULL, worker, &jobs[g]);
-            }
-            for (int g = 0; g < groups; g++) pthread_join(th[g], NULL);
+        if (groups > 256) groups = 256;
+        pthread_t th[256];
+        Job jobs[256];
+        for (int g = 0; g < groups; g++) {
+            jobs[g] = (Job){ ps, active, na, g, groups, tb };
+            pthread_create(&th[g], NULL, worker, &jobs[g]);
         }
+        /* ... mientras este hilo integra los planetas en el tramo siguiente */
+        double tn = tb;
+        if ((span - tb) * dir_sgn > 1e-9)
+            tn = planets_stretch(sys, tb, span, dir_sgn, &next_sys_sample, ns, dts, jd0, e0, fe, fp, pos, vel, nb);
+        for (int g = 0; g < groups; g++) pthread_join(th[g], NULL);
         t = tb;
+        tb = tn;
         /* avance */
         pg.jd = jd0 + t;
         pg.fraction = span != 0 ? fabs(t / span) : 1;
@@ -615,7 +629,7 @@ int mc_run(const McRunConfig *c, const char *dir, McRunControl *ctl, McProgressF
     for (int k = 0; k < np; k++) calls += mc_particle_force_calls(ps[k]);
     if (fs) {
         fprintf(fs, "{\n  \"program\": \"Mechanica\",\n  \"jd_start\": %.9f,\n  \"jd_end\": %.9f,\n  \"jd_reached\": %.9f,\n",
-                jd0, jd0 + span, jd0 + mc_planets_time(sys));
+                jd0, jd0 + span, jd0 + t);
         fprintf(fs, "  \"cancelled\": %s,\n  \"wall_s\": %.3f,\n  \"force_calls\": %ld,\n", rc == 1 ? "true" : "false",
                 now_s() - wall0, calls);
         fprintf(fs, "  \"planets_from\": \"%s\",\n", c->have_planet_states ? "horizons" : "vsop87a+elpmpp02");
@@ -662,6 +676,7 @@ int mc_run(const McRunConfig *c, const char *dir, McRunControl *ctl, McProgressF
 
     for (int k = 0; k < np; k++) mc_particle_free(ps[k]);
     free(ps); free(active); free(pos); free(vel); free(w.files); free(w.last); free(st);
+    mc_planets_free(view);
     mc_planets_free(sys);
     return rc;
 }

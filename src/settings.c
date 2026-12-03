@@ -1,5 +1,5 @@
 /* Mechanica — preferencias y carpeta de los datos del programa.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "settings.h"
 #include "../core/run.h"
 
@@ -33,6 +33,9 @@ void settings_default(Settings *s)
     s->fields = MC_OUT_DEFAULT;
     s->format = MC_FORMAT_CSV;
     s->energy = 1;
+    s->planet_elements = 1;
+    s->hill_factor = 3;
+    s->r_max = 1000;
 }
 
 static char *ini_path(void)
@@ -79,6 +82,8 @@ void settings_load(Settings *s)
         s->horizons = geti(k, "run", "horizons", s->horizons);
         s->every_days = getd(k, "output", "every_days", s->every_days);
         s->step_days = getd(k, "run", "step_days", s->step_days);
+        s->hill_factor = getd(k, "run", "hill_factor", s->hill_factor);
+        s->r_max = getd(k, "run", "r_max_au", s->r_max);
         s->fields = (unsigned)geti(k, "output", "fields", (int)s->fields);
         s->format = geti(k, "output", "format", s->format);
         s->energy = geti(k, "output", "energy", s->energy);
@@ -89,6 +94,8 @@ void settings_load(Settings *s)
     if (s->format < 0 || s->format > 2) s->format = 0;
     if (!(s->every_days >= 0)) s->every_days = 0;
     if (!(s->step_days >= 0)) s->step_days = 0;
+    if (!(s->hill_factor >= 0.5 && s->hill_factor <= 20)) s->hill_factor = 3;
+    if (!(s->r_max >= 10 && s->r_max <= 1e6)) s->r_max = 1000;
     if (s->nclones < 0) s->nclones = 0;
     if (s->nclones > MC_CLONES_MAX) s->nclones = MC_CLONES_MAX;
     if (!(s->years > 0)) s->years = 100;
@@ -118,6 +125,8 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "run", "horizons", s->horizons);
     g_key_file_set_double(k, "output", "every_days", s->every_days);
     g_key_file_set_double(k, "run", "step_days", s->step_days);
+    g_key_file_set_double(k, "run", "hill_factor", s->hill_factor);
+    g_key_file_set_double(k, "run", "r_max_au", s->r_max);
     g_key_file_set_integer(k, "output", "fields", (int)s->fields);
     g_key_file_set_integer(k, "output", "format", s->format);
     g_key_file_set_integer(k, "output", "energy", s->energy);

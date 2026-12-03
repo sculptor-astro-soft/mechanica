@@ -4,7 +4,7 @@
  * La fuerza en el paso es F(τ) = a₀ + Σ bₖ τᵏ (k = 1..7, τ = (t − t₀)/dt en 0..1); las posiciones y velocidades
  * dentro de un paso terminado salen del mismo polinomio (mc_ias_dense_x/v): es la «salida densa» que leen las
  * partículas. Anda hacia adelante y hacia atrás (dt < 0). El tiempo es una suma compensada t + t_lo.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_IAS15_H
 #define MC_IAS15_H
 

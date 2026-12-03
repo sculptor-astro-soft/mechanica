@@ -1,5 +1,5 @@
 /* Mechanica — fuerzas. Ver forces.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "forces.h"
 #include "consts.h"
 

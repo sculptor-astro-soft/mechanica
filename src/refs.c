@@ -1,6 +1,6 @@
 /* Mechanica — Ayuda → Referencias: los algoritmos, las fórmulas y los trabajos en que se apoya cada cálculo, con la
  * cita de cada uno. Lo que explica se traduce; las citas no (van como en la bibliografía).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "app.h"
 #include "i18n.h"
 
@@ -14,9 +14,24 @@ typedef struct {
 
 typedef struct { const char *name; const Ref *r; int n; } Section;
 
+static const Ref CHOOSE[] = {
+    { N_("IAS15 · adaptativo, orden 15"),
+      N_("Preciso hasta el redondeo de la máquina, también en encuentros muy cercanos e impactos. El más lento. Para años a "
+         "miles de años: NEO, cometas, clones. Es el que usa Mechanica hoy."),
+      "" },
+    { N_("Wisdom–Holman · simpléctico, paso fijo (en la 0.2)"),
+      N_("El más rápido (decenas de veces), para 10⁵–10⁶ años sin encuentros cercanos: cinturón principal, troyanos, "
+         "transneptunianos. Si un objeto se acerca a un planeta, el error crece."),
+      "" },
+    { N_("Híbrido de Mercury · simpléctico + IAS15 (en la 0.2)"),
+      N_("Wisdom–Holman lejos de los planetas e IAS15 dentro de unos radios de Hill: rápido y resuelve bien los encuentros. "
+         "Para cometas, NEO y centauros en 10⁴–10⁶ años."),
+      "" },
+};
+
 static const Ref INTEGRATION[] = {
     { N_("IAS15"),
-      N_("El integrador de todas las corridas: Gauss–Radau de orden 15, predictor–corrector, con paso adaptativo elegido "
+      N_("El integrador de todas las integraciones: Gauss–Radau de orden 15, predictor–corrector, con paso adaptativo elegido "
          "para que el error de truncamiento quede debajo del redondeo de la máquina. El tiempo se lleva como suma "
          "compensada de dos números."),
       "Rein, H. & Spiegel, D. S. 2015, MNRAS 446, 1424\n"
@@ -28,7 +43,7 @@ static const Ref INTEGRATION[] = {
          "eso el resultado no depende de cuántos hilos se usen. Mercurio y Venus, si no se integran, se suman al Sol."),
       "Orbit Lab (Sculptor Astro Soft), engine/Planets.kt" },
     { N_("Época común"),
-      N_("Las órbitas que vienen en otra época se llevan al comienzo de la corrida integrándolas con los planetas antes "
+      N_("Las órbitas que vienen en otra época se llevan al comienzo de la integración, integrándolas antes con los planetas "
          "de empezar."),
       "" },
     { N_("Encuentros, choques y eyección"),
@@ -83,7 +98,7 @@ static const Ref ORBITS[] = {
       "Murray, C. D. & Dermott, S. F. 1999, Solar System Dynamics, ch. 3" },
     { N_("Clones al azar dentro de la elipse de incertidumbre"),
       N_("x = x̄ + L z, con L el factor de Cholesky de la covarianza del SBDB y z normales de Box–Muller sobre "
-         "xoshiro256** con semilla fija (la corrida se puede repetir)."),
+         "xoshiro256** con semilla fija (la integración se puede repetir)."),
       "Box, G. E. P. & Muller, M. E. 1958, Ann. Math. Stat. 29, 610\n"
       "Blackman, D. & Vigna, S. 2021, ACM Trans. Math. Softw. 47(4), 36" },
     { N_("Clones sobre el eje mayor de la elipse"),
@@ -103,7 +118,7 @@ static const Ref VIEWS[] = {
       "Lorensen, W. E. & Cline, H. E. 1987, Computer Graphics 21(4), 163" },
     { N_("Resonancias de movimientos medios"),
       N_("Ángulo crítico σ = u λ − w λ′ − (u − w) ϖ para P/P′ ≈ u/w, en a ≈ a′ (u/w)<sup>2/3</sup>. Se busca libración en "
-         "ventanas de la corrida: si σ deja libre un arco de al menos 100°, libra alrededor del centro de los valores."),
+         "ventanas de la integración: si σ deja libre un arco de al menos 100°, libra alrededor del centro de los valores."),
       "Murray, C. D. & Dermott, S. F. 1999, Solar System Dynamics, ch. 8\n"
       "Orbit Lab (Sculptor Astro Soft), engine/Resonance.kt" },
     { N_("Fondo del cinturón y familias"),
@@ -147,7 +162,7 @@ static const Ref NEXT[] = {
 
 #define SEC(n, a) { n, a, (int)(sizeof a / sizeof a[0]) }
 static const Section SECTIONS[] = {
-    SEC(N_("Integración"), INTEGRATION), SEC(N_("Fuerzas"), FORCES), SEC(N_("Efemérides y constantes"), EPHEM),
+    SEC(N_("Qué integrador usar"), CHOOSE), SEC(N_("Integración"), INTEGRATION), SEC(N_("Fuerzas"), FORCES), SEC(N_("Efemérides y constantes"), EPHEM),
     SEC(N_("Órbitas y clones"), ORBITS), SEC(N_("Vistas"), VIEWS), SEC(N_("Datos"), DATA),
     SEC(N_("En camino (0.2): los integradores simplécticos"), NEXT),
 };

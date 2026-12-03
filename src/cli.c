@@ -1,5 +1,5 @@
 /* Mechanica — línea de comandos sin ventana: lo mismo que la ventana, para lotes y para servidores sin pantalla.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "cli.h"
 #include "settings.h"
 #include "version.h"
@@ -38,11 +38,11 @@ static void usage(void)
              "Sin opciones abre la ventana. Sin ventana:\n"
              "  mechanica --examples                     los ejemplos para estudiantes\n"
              "  mechanica --elements a e i Ω ω M         estado heliocéntrico (au, au/d) desde elementos (°)\n"
-             "  mechanica --new OBJETO… [opciones]       baja las órbitas del JPL, arma la corrida y la integra\n"
-             "  mechanica --run corrida.json [--out DIR] integra una corrida guardada\n"
+             "  mechanica --new OBJETO… [opciones]       baja las órbitas del JPL, arma la integración y la integra\n"
+             "  mechanica --run integracion.json [--out DIR] integra una integración guardada\n"
              "  mechanica --version\n\n"
              "Opciones de --new:\n"
-             "  --title NOMBRE       el nombre de la corrida («Integración N»)\n"
+             "  --title NOMBRE       el nombre de la integración («Integración N»)\n"
              "  --catalog            los objetos del catálogo del MPC que viene con el programa (sin red ni covarianza)\n"
              "  --years N            años (negativo: hacia el pasado; 100). En 2 cuerpos no cuenta: un período\n"
              "  --start JD           comienzo (la época de la primera órbita)\n"
@@ -56,7 +56,7 @@ static void usage(void)
              "  --horizons           los planetas del comienzo desde Horizons (si no, VSOP87A/ELP)\n"
              "  --no-nongrav         sin las fuerzas no gravitacionales\n"
              "  --step DÍAS          paso del integrador; más chico que el recomendado para más precisión\n"
-             "                       (el máximo: 1/20 del período más corto, 1/400 en 2 cuerpos; en IAS15, el paso máximo)\n"
+             "                       (el máximo: 1/20 del período más corto, 1/1000 en 2 cuerpos; en IAS15, el paso máximo)\n"
              "  --every DÍAS         cada cuánto guardar, nunca menos que el paso (diez pasos, no más de 5000 muestras)\n"
              "  --save LISTA         ast,com,xyz,ext,tj: elementos asteroidales, cometarios, x y z vx vy vz,\n"
              "                       q mínima y e máxima, T_J (ast,ext,tj)\n"
@@ -65,7 +65,7 @@ static void usage(void)
              "  --no-energy          sin energy.csv\n"
              "  --threads N          hilos (todos)\n"
              "  --estimate           solo calcular el espacio en disco y armar run.json\n"
-             "  --out DIR            carpeta de la corrida (%s/runs/…)\n"),
+             "  --out DIR            carpeta de la integración (%s/runs/…)\n"),
            MC_VERSION, mc_data_dir());
 }
 
@@ -153,7 +153,7 @@ static void print_plan(const McRunConfig *c)
     int who;
     double rec = mc_run_recommended_step(c, &who);
     const char *of = who >= MC_NBODIES ? c->objects[who - MC_NBODIES].name : who >= 0 ? _(MC_BODIES[who].name) : "?";
-    printf(c->problem == MC_PROBLEM_TWO ? _("Paso: %.4g días (máximo %.4g: 1/400 del período de %s; en IAS15 es el paso máximo)\n")
+    printf(c->problem == MC_PROBLEM_TWO ? _("Paso: %.4g días (máximo %.4g: 1/1000 del período de %s; en IAS15 es el paso máximo)\n")
                                         : _("Paso: %.4g días (máximo %.4g: 1/20 del período de %s; en IAS15 es el paso máximo)\n"),
            mc_run_step(c), rec, of);
     if (c->step_days > rec) printf(_("  El paso pedido (%.4g días) es más largo que el máximo: se usa el máximo.\n"), c->step_days);
@@ -209,7 +209,7 @@ static int run_config(McRunConfig *c, const char *dir)
     Prog g = { dir, -10, isatty(2) };
     int rc = mc_run(c, dir, &control, progress, &g, e, sizeof e);
     if (rc < 0) { fprintf(stderr, "mechanica: %s\n", e); return 1; }
-    printf(rc == 1 ? _("Corrida detenida; lo integrado quedó guardado.\n") : _("Listo.\n"));
+    printf(rc == 1 ? _("Integración detenida; lo integrado quedó guardado.\n") : _("Listo.\n"));
     return rc == 1 ? 3 : 0;
 }
 
@@ -314,12 +314,14 @@ static int new_run(int argc, char **argv, int at)
         if (from_catalog) {
             int n;
             const CatEntry *cat = catalog_get(&n, NULL), *hit = NULL;
-            for (int j = 0; cat && j < n && !hit; j++) {
-                const char *sp = strchr(cat[j].name, ' ');
-                if (!g_ascii_strcasecmp(cat[j].name, q) || !g_ascii_strcasecmp(cat[j].query, q) ||
-                    (sp && !g_ascii_strcasecmp(sp + 1, q)))
-                    hit = &cat[j];
-            }
+            /* primero el nombre o la designación exactos, después lo que sigue a «/» (cometas) y a « » (asteroides) */
+            for (int pass = 0; pass < 3 && !hit; pass++)
+                for (int j = 0; cat && j < n && !hit; j++) {
+                    const char *nm = cat[j].name, *x = pass == 1 ? strchr(nm, '/') : pass == 2 ? strchr(nm, ' ') : NULL;
+                    if (pass == 0 ? !g_ascii_strcasecmp(nm, q) || !g_ascii_strcasecmp(cat[j].query, q)
+                                  : x && !g_ascii_strcasecmp(x + 1, q))
+                        hit = &cat[j];
+                }
             if (!hit) { fprintf(stderr, _("mechanica: «%s» no está en el catálogo del MPC\n"), q); return 1; }
             McObjectSpec *s = &c.objects[c.nobjects++];
             snprintf(s->name, sizeof s->name, "%s", hit->name);
