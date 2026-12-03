@@ -830,9 +830,7 @@ int main(int argc, char **argv)
         for (int i = 0; def && def[i] && i < 8; i++) snprintf(a->rc_default[a->n_rc_default++], 512, "%s", def[i]);
     }
     app_apply_theme(a);
-    const SplashText st = { "Mechanica", "Orbits, integrated over the ages",
-        N_("Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, con clones, encuentros cercanos "
-           "y resonancias."), MC_VERSION };
+    const SplashText st = { "Mechanica", "Dynamics and integration of 2, 3 and N bodies: orbital evolution and visualisation", MC_VERSION };
     if (a->st.splash) splash_show(splash_png, sizeof splash_png, &st);
     splash_step(0.3, _("Leyendo las integraciones…"));
     splash_step(0.6, _("Armando la ventana…"));
