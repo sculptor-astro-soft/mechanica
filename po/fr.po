@@ -583,9 +583,6 @@ msgstr "Pause"
 msgid "Detener"
 msgstr "Arrêter"
 
-#: src/app.c:825
-msgid "Dinámica e integración de 2, 3 y N cuerpos: evolución orbital y visualización"
-msgstr "Dynamique et intégration à 2, 3 et N corps : évolution orbitale et visualisation"
 
 #: src/app.c:828
 msgid "Leyendo las corridas…"
