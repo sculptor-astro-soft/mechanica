@@ -822,8 +822,7 @@ int main(int argc, char **argv)
     }
     app_apply_theme(a);
     const SplashText st = { "Mechanica", "Orbits, integrated over the ages",
-        N_("Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, con clones, encuentros cercanos "
-           "y resonancias."), MC_VERSION };
+        N_("Dinámica e integración de 2, 3 y N cuerpos: evolución orbital y visualización"), MC_VERSION };
     if (a->st.splash) splash_show(splash_png, sizeof splash_png, &st);
     splash_step(0.3, _("Leyendo las corridas…"));
     splash_step(0.6, _("Armando la ventana…"));

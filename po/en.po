@@ -582,12 +582,8 @@ msgid "Detener"
 msgstr "Stop"
 
 #: src/app.c:825
-msgid ""
-"Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, "
-"con clones, encuentros cercanos y resonancias."
-msgstr ""
-"Numerical integration of 2, 3 and N bodies: asteroids, comets and planets, "
-"with clones, close encounters and resonances."
+msgid "Dinámica e integración de 2, 3 y N cuerpos: evolución orbital y visualización"
+msgstr "Dynamics and integration of 2, 3 and N bodies: orbital evolution and visualisation"
 
 #: src/app.c:828
 msgid "Leyendo las corridas…"
