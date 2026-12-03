@@ -181,7 +181,7 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext curl
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
 - Módulos comunes de la familia (iguales en todas las apps): `src/splash.*` y `src/splash_img.h` (el medallón de
   `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`, `src/app_icon.*` y
-  `src/app_icon_img.h` (la constelación de Sculptor, `art/icon/`), `src/sculptor_icons.*` (la barra).
+  `src/app_icon_img.h` (el ícono: el dibujo del medallón sin el anillo, `art/icon/`), `src/sculptor_icons.*` (la barra).
 - El medallón es el problema restringido de tres cuerpos en el sistema rotante: curvas de velocidad cero, los cinco
   puntos de Lagrange y una órbita de renacuajo integrada alrededor de L4 (`tools/splash_art_mechanica.py`).
 

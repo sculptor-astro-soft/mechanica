@@ -85,7 +85,7 @@ El detalle está en el doc del proyecto **`claude/familia-escritorio-diseno.md`*
     - Español en el código con `_()`, `N_()` y `C_()`, más `ngettext`; `po/en.po`, `fr.po` y `pt.po`.
     - Idioma del sistema, o el elegido en Preferencias para todas las apps (`~/.config/sculptor-astro-soft/idioma`).
     - Llamar `i18n_init(LOCALEDIR)` antes de `gtk_init`. `LC_NUMERIC` siempre "C".
-  - `app_icon.{c,h}`: el ícono de ventana, la constelación de Sculptor. `make install` lo instala en hicolor como `sculptor-astro-soft`.
+  - `app_icon.{c,h}`: el ícono de ventana, el dibujo del medallón sin el anillo (`make icon`). `make install` lo instala en hicolor como `mechanica`.
   - `sculptor_icons.{c,h}`: la barra.
 - **Lo que va a archivos no se traduce:** CSV, JSON, cabeceras y registros.
 - **Forma de trabajo:** cada cambio en una **rama con su PR**, y se fusiona a `main` **solo cuando el usuario lo dice**.
