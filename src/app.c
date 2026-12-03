@@ -757,7 +757,7 @@ static void build_center(App *a)
 static void build(App *a)
 {
     a->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(a->win), "Mechanica");
+    gtk_window_set_title(GTK_WINDOW(a->win), "Sculptor Mechanica");
     /* 1240 × 800, o más alta si la pantalla da */
     GdkScreen *scr = gdk_screen_get_default();
     int sw = gdk_screen_get_width(scr), sh = gdk_screen_get_height(scr);
