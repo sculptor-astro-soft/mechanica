@@ -1,5 +1,5 @@
 /* Mechanica — el sistema planetario con salida densa. Ver planets.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "planets.h"
 #include "ephem.h"
 #include "forces.h"
@@ -61,6 +61,7 @@ struct McPlanetSystem {
     double *pool;        /* bloques de datos de los Rec (reutilizados entre tramos) */
     int pool_cap;
     double from, to;
+    int reader;          /* una copia para leer (mc_planets_reader): no integra ni libera el IAS15 */
 };
 
 static void accel(void *ctx, double t, double off, const double *x, const double *v, double *a)
@@ -130,10 +131,35 @@ McPlanetSystem *mc_planets_new(const McPerturbers *p, double jd0, int gr, double
     return s;
 }
 
+McPlanetSystem *mc_planets_reader(const McPlanetSystem *s)
+{
+    McPlanetSystem *r = malloc(sizeof *r);
+    *r = *s;
+    r->reader = 1;
+    r->recs = NULL; r->pool = NULL;
+    r->nrec = r->caprec = 0;
+    return r;
+}
+
+void mc_planets_publish(McPlanetSystem *r, const McPlanetSystem *s)
+{
+    size_t rs = (size_t)s->n3 * 10;
+    if (r->caprec < s->nrec) {
+        r->caprec = s->nrec;
+        r->recs = realloc(r->recs, sizeof(Rec) * (size_t)r->caprec);
+        r->pool = realloc(r->pool, sizeof(double) * rs * (size_t)r->caprec);
+    }
+    memcpy(r->pool, s->pool, sizeof(double) * rs * (size_t)s->nrec);
+    for (int i = 0; i < s->nrec; i++) { r->recs[i] = s->recs[i]; r->recs[i].d = r->pool + rs * (size_t)i; }
+    r->nrec = s->nrec;
+    r->from = s->from;
+    r->to = s->to;
+}
+
 void mc_planets_free(McPlanetSystem *s)
 {
     if (!s) return;
-    mc_ias_free(s->ias);
+    if (!s->reader) mc_ias_free(s->ias);
     free(s->recs);
     free(s->pool);
     free(s);

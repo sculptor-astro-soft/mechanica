@@ -1,6 +1,6 @@
 /* Mechanica — una solución orbital como la da el Small-Body Database del JPL, sus clones desde la covarianza y la
  * lectura de las respuestas del SBDB y de Horizons. Portado de Orbit Lab (engine/Clones.kt, app/Jpl.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_ORBIT_H
 #define MC_ORBIT_H
 

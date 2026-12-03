@@ -1,5 +1,5 @@
 /* Mechanica — resonancias de movimientos medios. Ver resonance.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "resonance.h"
 #include "consts.h"
 #include "kepler.h"

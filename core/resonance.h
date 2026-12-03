@@ -2,7 +2,7 @@
  * σ = u λ − w λ′ − (u − w) ϖ y los episodios en que libra. Portado de Orbit Lab (engine/Resonance.kt y la vista de
  * resonancias). El resultado es una guía: una libración mucho más lenta que la corrida, o más rápida que el
  * muestreo, no se distingue de una circulación.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_RESONANCE_H
 #define MC_RESONANCE_H
 

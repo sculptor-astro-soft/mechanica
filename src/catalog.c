@@ -1,6 +1,6 @@
 /* Mechanica — el catálogo del MPC por familias y los mapas del cinturón (data/catalog/), hechos por
  * nbody-android/tools/catalog.py y tools/belt.py. Se leen comprimidos con GIO.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "views.h"
 #include "settings.h"
 #include "i18n.h"

@@ -1,5 +1,5 @@
 /* Mechanica — IAS15. Ver ias15.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "ias15.h"
 
 #include <math.h>

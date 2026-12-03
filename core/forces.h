@@ -1,6 +1,6 @@
 /* Mechanica — fuerzas además de la gravitación newtoniana: el término post-newtoniano del Sol y las fuerzas no
  * gravitacionales de Marsden, Sekanina y Yeomans (1973). Portado de Orbit Lab (engine/Forces.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_FORCES_H
 #define MC_FORCES_H
 

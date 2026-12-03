@@ -1,5 +1,5 @@
 /* Mechanica — los cuerpos que pueden perturbar: GM de DE440 (Park et al. 2021) y radio ecuatorial.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "consts.h"
 #include "gettext.h"
 

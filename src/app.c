@@ -1,5 +1,5 @@
 /* Mechanica — ventana principal.
- * Copyright (C) 2026 Sculptor Astro Soft.
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior.
  *
  * Izquierda: «Corridas» (una ficha por integración) y «Objetos» (ejemplos, catálogo del MPC, órbitas propias).
  * Centro: los resultados en seis pestañas: Resumen, Gráficas, Órbitas, Rotante (3 cuerpos), Resonancias (N cuerpos) y
@@ -251,9 +251,9 @@ static void draw_summary(App *a, cairo_t *cr, double W, double H, const Palette 
     double x = 28, w = fmin(W - 56, 640);
     if (a->preset < 0) {
         rgb(cr, p->gold, 1);
-        text(cr, "Serif Italic 15", _("Ninguna corrida elegida"), x, 28, w, 0);
+        text(cr, "Serif Italic 15", _("Ninguna integración elegida"), x, 28, w, 0);
         rgb(cr, p->ink, 1);
-        text(cr, "Sans 10", _("Elegí un objeto en la pestaña «Objetos» (a la izquierda) y armá la corrida en el panel "
+        text(cr, "Sans 10", _("Elegí un objeto en la pestaña «Objetos» (a la izquierda) y armá la integración en el panel "
                               "de la derecha: clones, perturbadores, cuántos años y hacia dónde.\n\n"
                               "Los ejemplos están pensados para empezar: el paso de Apophis en 2029, el cuasisatélite "
                               "Kamoʻoalewa, la herradura de Cruithne, la resonancia 3:2 de Plutón con Neptuno."),
@@ -270,7 +270,7 @@ static void draw_summary(App *a, cairo_t *cr, double W, double H, const Palette 
     text(cr, "Sans 10.5", e, x, 62, w, 0);
     g_free(e);
     GString *s = g_string_new("");
-    g_string_append_printf(s, _("<b>Corrida sugerida</b>\n%.0f años, %d clones"), pr->years, pr->clones);
+    g_string_append_printf(s, _("<b>Integración sugerida</b>\n%.0f años, %d clones"), pr->years, pr->clones);
     if (pr->moon) g_string_append(s, _(", la Luna como cuerpo aparte"));
     if (!isnan(pr->ng_years)) g_string_append_printf(s, _(", fuerzas no gravitacionales durante %.0f años"), pr->ng_years);
     g_string_append(s, _("\nPerturbadores: "));
@@ -313,7 +313,7 @@ static void catalog_object(const CatEntry *c, McSbdbObject *o)
     memset(o, 0, sizeof *o);
     snprintf(o->name, sizeof o->name, "%s", c->name);
     snprintf(o->des, sizeof o->des, "%s", c->query);
-    snprintf(o->orbit_class, sizeof o->orbit_class, "%s", _("MPC, sin covarianza"));
+    snprintf(o->orbit_class, sizeof o->orbit_class, "%s", _("MPC, sin elipse de incertidumbre"));
     o->comet = catalog_is_comet(c->cls);
     o->orbit.epoch = c->epoch; o->orbit.q = c->q; o->orbit.e = c->e; o->orbit.tp = c->tp;
     o->orbit.node = c->node; o->orbit.peri = c->peri; o->orbit.i = c->i;
@@ -328,7 +328,7 @@ static void cat_add(App *a, int k, int from_jpl)
     McSbdbObject o;
     catalog_object(&cat[k], &o);
     rp_add_object(a, &o);
-    app_status(a, _("%s agregado con los elementos del MPC (época JD %.1f, sin covarianza)"), cat[k].name, cat[k].epoch);
+    app_status(a, _("%s agregado con los elementos del MPC (época JD %.1f, sin elipse de incertidumbre)"), cat[k].name, cat[k].epoch);
 }
 
 static void on_object_pick(GtkTreeSelection *sel, App *a)
@@ -345,7 +345,7 @@ static void on_object_pick(GtkTreeSelection *sel, App *a)
         int n;
         const CatEntry *c = catalog_get(&n, NULL) + (k - CAT_BASE);
         double a_ = c->e < 1 ? c->q / (1 - c->e) : NAN;
-        app_status(a, _("%s · q %.4f ua · e %.4f · i %.2f° · a %.4f ua · H %.1f — doble clic: agregar a la corrida nueva"),
+        app_status(a, _("%s · q %.4f ua · e %.4f · i %.2f° · a %.4f ua · H %.1f — doble clic: agregar a la integración nueva"),
                    c->name, c->q, c->e, c->i, a_, c->h);
     }
 }
@@ -379,8 +379,8 @@ static gboolean on_objects_button(GtkWidget *w, GdkEventButton *e, App *a)
     static GtkWidget *menu;
     if (!menu) {
         menu = gtk_menu_new();
-        GtkWidget *add = gtk_menu_item_new_with_label(_("Agregar con los elementos del MPC (sin covarianza)"));
-        GtkWidget *jpl = gtk_menu_item_new_with_label(_("Bajar del JPL, con covarianza y fuerzas no gravitacionales"));
+        GtkWidget *add = gtk_menu_item_new_with_label(_("Agregar con los elementos del MPC (sin elipse de incertidumbre)"));
+        GtkWidget *jpl = gtk_menu_item_new_with_label(_("Bajar del JPL, con elipse de incertidumbre y fuerzas no gravitacionales"));
         g_signal_connect(add, "activate", G_CALLBACK(on_cat_add), a);
         g_signal_connect(jpl, "activate", G_CALLBACK(on_cat_jpl), a);
         gtk_menu_shell_append(GTK_MENU_SHELL(menu), add);
@@ -566,7 +566,7 @@ static void act_view(GtkRadioAction *x, GtkRadioAction *cur, App *a)
 static void set_full(App *a, int on)
 {
     a->full = on;
-    GtkWidget *ws[] = { a->menubar, a->toolbar, a->left_nb, a->right_scroll };
+    GtkWidget *ws[] = { a->menubar, a->toolbar, a->left_box, a->right_scroll };
     for (int i = 0; i < 4; i++) {
         if (on) gtk_widget_hide(ws[i]); else gtk_widget_show(ws[i]);
     }
@@ -578,6 +578,7 @@ static void act_quit(GtkAction *x, App *a) { (void)x; (void)a; gtk_main_quit(); 
 static void act_prefs(GtkAction *x, App *a) { (void)x; mc_prefs_dialog(a); }
 static void act_keys(GtkAction *x, App *a) { (void)x; mc_keys_dialog(a); }
 static void act_about(GtkAction *x, App *a) { (void)x; mc_about_dialog(a); }
+static void act_refs(GtkAction *x, App *a) { (void)x; mc_refs_dialog(a); }
 static void act_new(GtkAction *x, App *a)
 {
     (void)x;
@@ -590,23 +591,24 @@ static void act_stop(GtkAction *x, App *a) { (void)x; rp_stop(a); }
 
 static const GtkActionEntry ACTIONS[] = {
     { "FileMenu", NULL, N_("_Archivo"), NULL, NULL, NULL },
-    { "RunMenu", NULL, N_("_Corrida"), NULL, NULL, NULL },
+    { "RunMenu", NULL, N_("_Integración"), NULL, NULL, NULL },
     { "ViewMenu", NULL, N_("_Ver"), NULL, NULL, NULL },
     { "EditMenu", NULL, N_("_Preferencias"), NULL, NULL, NULL },
     { "HelpMenu", NULL, N_("Ay_uda"), NULL, NULL, NULL },
-    { "New", GTK_STOCK_NEW, N_("_Corrida nueva…"), "<control>n", N_("Elegir un objeto para integrar"), G_CALLBACK(act_new) },
+    { "New", GTK_STOCK_NEW, N_("_Integración nueva…"), "<control>n", N_("Elegir un objeto para integrar"), G_CALLBACK(act_new) },
     { "Quit", NULL, N_("_Salir"), "<control>q", NULL, G_CALLBACK(act_quit) },
-    { "Run", "mc-run", N_("_Integrar"), "<control>r", N_("Integrar la corrida nueva (Ctrl+R)"), G_CALLBACK(act_run) },
-    { "Pause", "mc-pause", N_("_Pausa"), NULL, N_("Pausar o reanudar la corrida en curso"), G_CALLBACK(act_pause) },
-    { "Stop", "mc-stop", N_("_Detener"), NULL, N_("Detener la corrida en curso; lo integrado queda guardado"), G_CALLBACK(act_stop) },
+    { "Run", "mc-run", N_("_Integrar"), "<control>r", N_("Lanzar la integración nueva (Ctrl+R)"), G_CALLBACK(act_run) },
+    { "Pause", "mc-pause", N_("_Pausa"), NULL, N_("Pausar o reanudar la integración en curso"), G_CALLBACK(act_pause) },
+    { "Stop", "mc-stop", N_("_Detener"), NULL, N_("Detener la integración en curso; lo integrado queda guardado"), G_CALLBACK(act_stop) },
     { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
     { "Prefs", NULL, N_("_Preferencias…"), NULL, N_("Presentación, tema, idioma"), G_CALLBACK(act_prefs) },
     { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
+    { "Refs", NULL, N_("_Referencias y algoritmos…"), NULL, N_("Los algoritmos, fórmulas y trabajos de cada cálculo"), G_CALLBACK(act_refs) },
     { "About", NULL, N_("_Acerca de Mechanica"), NULL, NULL, G_CALLBACK(act_about) },
 };
 
 static const GtkRadioActionEntry VIEW_ACTIONS[] = {
-    { "ViewSummary", "mc-summary", N_("_Resumen"), NULL, N_("Resumen de la corrida (1)"), PAGE_SUMMARY },
+    { "ViewSummary", "mc-summary", N_("_Resumen"), NULL, N_("Resumen de la integración (1)"), PAGE_SUMMARY },
     { "ViewPlots", "mc-plots", N_("_Gráficas"), NULL, N_("Elementos contra el tiempo (2)"), PAGE_PLOTS },
     { "ViewOrbits", "mc-orbits", N_("Ó_rbitas"), NULL, N_("Las órbitas en el espacio, animadas (3)"), PAGE_ORBITS },
     { "ViewRotating", "mc-rotating", N_("Ro_tante"), NULL, N_("3 cuerpos: el sistema que gira con el planeta, puntos de Lagrange y curvas de velocidad cero (4)"), PAGE_ROTATING },
@@ -622,7 +624,7 @@ static const char *UI =
     "<menuitem action='ViewRotating'/><menuitem action='ViewResonances'/><menuitem action='ViewEncounters'/><separator/>"
     "<menuitem action='Full'/></menu>"
     "<menu action='EditMenu'><menuitem action='Prefs'/></menu>"
-    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
+    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='Refs'/><separator/><menuitem action='About'/></menu>"
     "</menubar>"
     "<toolbar name='Tools'><toolitem action='New'/><separator/><toolitem action='Run'/><toolitem action='Pause'/>"
     "<toolitem action='Stop'/><separator/><toolitem action='ViewSummary'/><toolitem action='ViewPlots'/>"
@@ -712,9 +714,9 @@ static void build_left(App *a)
     a->runs_view = tree(a->runs, RUN_TEXT);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->runs_view)), "changed", G_CALLBACK(on_run_pick), a);
     rp_runs_connect(a);
-    gtk_widget_set_tooltip_text(a->runs_view, _("Clic derecho: abrir la carpeta o borrar la corrida (también Supr)"));
+    gtk_widget_set_tooltip_text(a->runs_view, _("Clic derecho: abrir la carpeta o borrar la integración (también Supr)"));
     gtk_box_pack_start(GTK_BOX(rbox), scrolled(a->runs_view), TRUE, TRUE, 0);
-    gtk_notebook_append_page(GTK_NOTEBOOK(a->left_nb), rbox, gtk_label_new(_("Corridas")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->left_nb), rbox, gtk_label_new(_("Integraciones")));
 
     GtkWidget *obox = gtk_vbox_new(FALSE, 2);
     a->search_entry = gtk_entry_new();
@@ -730,6 +732,13 @@ static void build_left(App *a)
     g_signal_connect(a->objects_view, "button-press-event", G_CALLBACK(on_objects_button), a);
     gtk_box_pack_start(GTK_BOX(obox), scrolled(a->objects_view), TRUE, TRUE, 0);
     gtk_notebook_append_page(GTK_NOTEBOOK(a->left_nb), obox, gtk_label_new(_("Objetos")));
+    /* abajo, la actividad del procesador */
+    a->left_box = gtk_vbox_new(FALSE, 3);
+    gtk_box_pack_start(GTK_BOX(a->left_box), a->left_nb, TRUE, TRUE, 0);
+    GtkWidget *cf = gtk_frame_new(NULL);
+    gtk_frame_set_shadow_type(GTK_FRAME(cf), GTK_SHADOW_IN);
+    gtk_container_add(GTK_CONTAINER(cf), cpugraph_new());
+    gtk_box_pack_start(GTK_BOX(a->left_box), app_frame(_("Procesador"), cf), FALSE, FALSE, 0);
 }
 
 static void build_center(App *a)
@@ -788,7 +797,7 @@ static void build(App *a)
     a->paned_l = gtk_hpaned_new();
     gtk_box_pack_start(GTK_BOX(vbox), a->paned_l, TRUE, TRUE, 0);
     build_left(a);
-    gtk_paned_pack1(GTK_PANED(a->paned_l), a->left_nb, FALSE, FALSE);
+    gtk_paned_pack1(GTK_PANED(a->paned_l), a->left_box, FALSE, FALSE);
     a->paned_r = gtk_hpaned_new();
     gtk_paned_pack2(GTK_PANED(a->paned_l), a->paned_r, TRUE, FALSE);
     build_center(a);
@@ -825,7 +834,7 @@ int main(int argc, char **argv)
         N_("Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, con clones, encuentros cercanos "
            "y resonancias."), MC_VERSION };
     if (a->st.splash) splash_show(splash_png, sizeof splash_png, &st);
-    splash_step(0.3, _("Leyendo las corridas…"));
+    splash_step(0.3, _("Leyendo las integraciones…"));
     splash_step(0.6, _("Armando la ventana…"));
     build(a);
     fill_objects(a);

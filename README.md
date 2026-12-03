@@ -25,23 +25,24 @@ GTK 2.24.
   - **Los planetas** se integran juntos y guardan cada paso como polinomio («salida densa»). Sus estados de
     partida salen de VSOP87A y ELP/MPP02, sin red, o de **Horizons** (DE440), con red.
   - **Cada objeto y cada clon** es una partícula sin masa con su propio IAS15 que lee esa salida densa. Las
-    partículas se reparten en hilos y el resultado no depende de cuántos se usen.
+    partículas se reparten en hilos, y los planetas integran el tramo siguiente mientras ellas avanzan; el
+    resultado no depende de cuántos hilos se usen.
   - **Fuerzas:** el término post-newtoniano del Sol y las fuerzas no gravitacionales de Marsden–Sekanina–Yeomans
     (A1, A2, A3; Yarkovsky como A2).
   - **Eventos:** encuentros a menos de 3 radios de Hill, con el mínimo refinado; choques con los planetas y el
-    Sol; eyección.
-  - **Problemas:** **2 cuerpos** (el Sol y el objeto: se integra un período, sin clones ni fuerzas no
-    gravitacionales), **3 cuerpos** (el Sol y un planeta, en órbita circular o real) y **N cuerpos** (los
+    Sol; eyección más allá de 1000 ua (los dos límites se cambian en «Parámetros de integración»).
+  - **Problemas:** **2 cuerpos** (el Sol y el objeto: se integra un período con 1000 pasos, sin clones ni
+    fuerzas no gravitacionales), **3 cuerpos** (el Sol y un planeta, en órbita circular o real) y **N cuerpos** (los
     perturbadores elegidos; la Tierra y la Luna juntas o por separado).
 - **Del JPL:** la órbita de cualquier asteroide o cometa del Small-Body Database, con su **covarianza** y sus
   parámetros no gravitacionales. Se baja con `curl` o `wget`.
 - **Clones:** hasta 100 por objeto, al azar dentro de la elipse de incertidumbre (la normal multivariada de la
-  covarianza, con semilla fija) o repartidos sobre su eje mayor (la línea de variaciones).
-- **Época común:** las órbitas que vienen en otra época se llevan al comienzo de la corrida integrándolas con los
+  covarianza, con semilla fija).
+- **Época común:** las órbitas que vienen en otra época se llevan al comienzo de la integración integrándolas con los
   planetas, antes de empezar.
-- **Varios objetos por corrida**, cada uno con sus clones.
+- **Varios objetos por integración**, cada uno con sus clones.
 - **El paso:** viene cargado con el máximo admitido, 1/20 del período orbital más corto entre los planetas que se
-  integran y los objetos (1/400 del período en 2 cuerpos, que es una sola vuelta).
+  integran y los objetos (1/1000 del período en 2 cuerpos, que es una sola vuelta y se guarda en cada paso).
   - Se puede bajar para más precisión, nunca subir.
   - Con IAS15 es el paso máximo: el integrador lo achica solo donde hace falta.
 - **Qué se guarda y cada cuánto:** el intervalo de guardado es independiente del paso, pero nunca más fino que él;
@@ -54,25 +55,32 @@ GTK 2.24.
   Además se puede guardar la energía del sistema con su error y los elementos de los planetas. El formato es CSV
   o binario de 64 o 32 bits. **Antes de correr se calcula el espacio en disco.**
 - **Ventana:**
-  - La corrida nueva se arma a la derecha, con un nombre (o «Integración N»). Para agregar objetos se escribe el
+  - La integración nueva se arma a la derecha, con un nombre (o «Integración N»). Para agregar objetos se escribe el
     número, el nombre o la designación y se baja del JPL; o se elige uno del **catálogo del MPC** que viene con el
     programa (unos 27 000 objetos por familia, en la pestaña Objetos), sin red ni covarianza.
   - En 3 cuerpos el planeta se elige en «Perturbadores»; en N cuerpos, todos los planetas.
-  - «Procesador» muestra los hilos y la actividad del procesador en el último minuto.
+  - El integrador se elige en una lista (para qué sirve cada uno está en Ayuda → Referencias); abajo a la
+    izquierda, la actividad del procesador en el último minuto.
   - Integrar abre un **proceso aparte** con prioridad baja (`nice`). La ventana muestra el avance, con pausa y
-    detener, y se puede cerrar sin cortar la corrida.
-  - La pestaña **Corridas** tiene una ficha por integración (nombre, problema, años, MB y estado), agrupada por
+    detener, y se puede cerrar sin cortar la integración.
+  - La pestaña **Integraciones** tiene una ficha por integración (nombre, problema, años, MB y estado), agrupada por
     objeto, familia o fecha. Con el clic derecho se abre su carpeta o se **borra** (con confirmación).
 - **Resultados** (portados de Orbit Lab), con las pestañas que corresponden a cada problema:
   - **Resumen:** lo que pasó con cada objeto y sus clones, los encuentros, el error de energía y el espacio usado.
   - **Gráficas:** los elementos contra el tiempo, apilados; los clones finos, el nominal grueso. Se arrastran, la
     rueda hace zoom. En 2 cuerpos, además la energía y el momento angular; en 3, C_J y T_P; en N, T_J.
-  - **Órbitas:** las órbitas animadas, que se **giran arrastrando** en tiempo real; en 2 cuerpos la vuelta se repite.
+  - **Órbitas:** las órbitas y los planetas animados en tiempo continuo (entre muestras, por el movimiento
+    kepleriano), con la velocidad a elección; se **giran arrastrando** en tiempo real; en 2 cuerpos la vuelta se
+    repite. Si un objeto choca o es eyectado, queda marcado dónde y cuándo.
   - **Rotante** (3 cuerpos): el camino en el sistema que gira con el planeta, los puntos de Lagrange y las **curvas
     de velocidad cero** de la constante de Jacobi.
   - **Resonancias** (N cuerpos): el ángulo crítico de cada fracción cercana a P/P′ y los episodios de libración, y
     por dónde se mueve el objeto en a–e, a–i, e–i y N–a sobre el fondo de los asteroides conocidos.
-  - **Encuentros** (3 y N cuerpos): la lista, y la hipérbola alrededor del planeta a escala.
+  - **Encuentros** (3 y N cuerpos): la lista, con la energía y T_J antes y después, y la hipérbola alrededor del
+    planeta a escala.
+- **Ayuda → Referencias y algoritmos:** cada algoritmo, fórmula y trabajo en que se apoya un cálculo, con su cita
+  (se puede copiar todo). En «Parámetros de integración» cada integrador dice para qué sirve; Wisdom–Holman y el
+  híbrido de Mercury ya se ven, y llegan en la 0.2.
 - Presentación, ícono, barra de herramientas, pantalla completa (P o F11), F1 con las teclas y los cuatro idiomas
   de la familia (Preferencias → Idioma). Sin visión nocturna: Mechanica no es observacional.
 
@@ -90,31 +98,31 @@ La hoja de ruta completa está en [`docs/DISENO.md`](docs/DISENO.md).
 ```
 mechanica --examples                          # los ejemplos para estudiantes
 mechanica --new 1P 2P --years -2000 --clones 20 --every 30 --save com,xyz,ext
-                                              # baja las órbitas del JPL, arma la corrida y la integra
+                                              # baja las órbitas del JPL, arma la integración y la integra
 mechanica --new 3753 --problem 3 --planet earth --years 3000
                                               # problema restringido circular: el Sol, la Tierra y Cruithne
 mechanica --new Kuzmina --catalog --problem 3 --years 600 --title "Un troyano"
                                               # del catálogo del MPC que viene con el programa, sin red
 mechanica --new 99942 --clones 50 --moon --horizons --estimate
                                               # solo arma run.json y dice cuánto ocuparía
-mechanica --run carpeta/run.json              # integra (o vuelve a integrar) una corrida guardada
+mechanica --run carpeta/run.json              # integra (o vuelve a integrar) una integración guardada
 mechanica --elements 1.0 0.9 17 30 60 5       # estado heliocéntrico desde a e i Ω ω M (grados)
-mechanica carpeta                             # abre la ventana con esa corrida
+mechanica carpeta                             # abre la ventana con esa integración
 ```
 
 `mechanica --help` muestra todas las opciones (`--step`, `--every`, `--save`, `--format`, `--planets`, `--real`,
-`--lov`, `--threads`…). Ctrl+C detiene una corrida y deja guardado lo integrado.
+`--lov`, `--threads`…). Ctrl+C detiene una integración y deja guardado lo integrado.
 
 ## Datos
 
 ```
-~/.config/mechanica/desktop.ini         preferencias y lo último de «corrida nueva»
+~/.config/mechanica/desktop.ini         preferencias y lo último de «integración nueva»
 ~/.local/share/mechanica/runs/FECHA-NOMBRE/
-    run.json        la corrida completa (órbitas y covarianzas incluidas): se puede repetir con --run
+    run.json        la integración completa (órbitas y covarianzas incluidas): se puede repetir con --run
     p0000.csv …     una por partícula (el objeto nominal y después sus clones), con las columnas elegidas
     encounters.csv  cada encuentro: cuerpo, fecha, distancia mínima, velocidad relativa, órbita antes y después
     energy.csv      energía del sistema y su error relativo en cada muestra
-    planets.csv     elementos y estado de los planetas (salvo --no-planet-elements; lo usan las vistas)
+    planets.csv     elementos y estado de los planetas (siempre desde la ventana; lo usan las vistas)
     summary.json    el destino de cada partícula, sus encuentros, el error de energía y las columnas
     status          el avance mientras corre (lo lee la ventana)
 ```
@@ -179,4 +187,7 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext curl
 
 ## Licencia
 
-Por decidir (ver `docs/DISENO.md`). © 2026 Sculptor Astro Soft.
+GNU General Public License, versión 3 o posterior (`LICENSE`). © 2026 Sculptor Astro Soft.
+
+Los algoritmos están escritos desde los artículos (Ayuda → Referencias); REBOUND, SWIFT y Mercury se usan solo
+para comparar resultados.

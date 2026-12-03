@@ -1,5 +1,5 @@
 /* Mechanica — VSOP87A y ELP/MPP02. Ver ephem.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "ephem.h"
 
 #include <math.h>

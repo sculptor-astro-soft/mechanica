@@ -1,6 +1,6 @@
 /* Mechanica — Gráficas: los elementos contra el tiempo, apilados (alto : ancho = 1 : 4) y compartiendo el eje del
  * tiempo; los clones en línea fina, el objeto nominal grueso. Portado de Orbit Lab (Plot.kt, ResultScreen.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "plot.h"
 #include "views.h"
 #include "i18n.h"
@@ -16,7 +16,7 @@
 void plot_draw(cairo_t *cr, double ox, double oy, double w, double h, const double *years, int n, const PlotSeries *s,
                int ns, const char *title, double x0, double x1, int xlabels)
 {
-    double left = 58, right = 10, top = 17, bottom = xlabels ? 20 : 4;
+    double left = PLOT_LEFT, right = PLOT_RIGHT, top = 6, bottom = xlabels ? 20 : 4;
     double pw = w - left - right, ph = h - top - bottom;
     if (pw <= 10 || ph <= 10) return;
     double xa = fmin(x0, x1), xb = fmax(x0, x1);
@@ -71,7 +71,12 @@ void plot_draw(cairo_t *cr, double ox, double oy, double w, double h, const doub
     dr_rgb(cr, DR_INK, 0.9);
     cairo_rectangle(cr, ox + left + 0.5, oy + top + 0.5, pw, ph);
     cairo_stroke(cr);
-    dr_text(cr, "Sans Bold 9", title, ox + left, oy + top - 4, 0);
+    /* el nombre del elemento, vertical a la izquierda de los números del eje */
+    cairo_save(cr);
+    cairo_translate(cr, ox + 15, oy + top + ph / 2);
+    cairo_rotate(cr, -MC_PI / 2);
+    dr_text(cr, "Sans Bold 9.5", title, 0, 0, 1);
+    cairo_restore(cr);
     /* las líneas, recortadas al marco */
     cairo_save(cr);
     cairo_rectangle(cr, ox + left, oy + top, pw, ph);
@@ -175,7 +180,7 @@ static void values(const Views *v, int el, const RdParticle *p, float *out)
     }
 }
 
-#define PANEL_ASPECT 4.0
+#define PANEL_ASPECT 4.5
 
 static gboolean on_plot_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
 {
@@ -188,7 +193,7 @@ static gboolean on_plot_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     const RunData *r = v->run;
     if (!r || !r->np || isnan(r->jd[0])) {
         dr_rgb(cr, DR_INK, 0.8);
-        dr_text(cr, "Sans 10.5", r ? _("Esta corrida todavía no tiene muestras.") : _("Elegí una corrida en «Corridas»."),
+        dr_text(cr, "Sans 10.5", r ? _("Esta integración todavía no tiene muestras.") : _("Elegí una integración en «Integraciones»."),
                 al.width / 2.0, 60, 1);
         cairo_destroy(cr);
         return TRUE;
@@ -272,7 +277,7 @@ static gboolean on_plot_motion(GtkWidget *w, GdkEventMotion *e, Views *v)
     if (!v->dragging) return FALSE;
     GtkAllocation al;
     gtk_widget_get_allocation(w, &al);
-    double pw = al.width - 68;
+    double pw = al.width - PLOT_LEFT - PLOT_RIGHT;
     double dx = -(e->x - v->drag_x) / pw * (v->x1 - v->x0);
     v->drag_x = e->x;
     v->x0 += dx; v->x1 += dx;
@@ -290,7 +295,7 @@ static gboolean on_plot_scroll(GtkWidget *w, GdkEventScroll *e, Views *v)
     } else if (e->state & GDK_SHIFT_MASK) return FALSE;
     GtkAllocation al;
     gtk_widget_get_allocation(w, &al);
-    double pw = al.width - 68, f = (e->x - 58) / pw;
+    double pw = al.width - PLOT_LEFT - PLOT_RIGHT, f = (e->x - PLOT_LEFT) / pw;
     if (f < 0) f = 0;
     if (f > 1) f = 1;
     double at = v->x0 + f * (v->x1 - v->x0), span = v->x1 - v->x0;

@@ -1,5 +1,5 @@
 /* Mechanica — lo común al dibujo de las vistas: colores, texto con Pango, ejes con números redondos.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_DRAW_H
 #define MC_DRAW_H
 

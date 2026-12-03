@@ -1,6 +1,6 @@
 /* Mechanica — una corrida terminada (o a medias) leída de su carpeta, para las vistas: los tiempos de las muestras,
  * los elementos de cada partícula y de cada planeta, los encuentros y las resonancias.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_RUNDATA_H
 #define MC_RUNDATA_H
 

@@ -16,10 +16,10 @@ Repo: `sculptor-astro-soft/mechanica` (público). Descripción:
   `tools/splash_art_mechanica.py`, que usa el aro y las funciones de `uranographia/tools/splash_art.py`; quedan
   también las variantes del ocho de Chenciner–Montgomery y del cometa con clones.
 - **Lema**: «Orbits, integrated over the ages».
-- **Licencia**: por decidir. Para no atarla, los integradores y algoritmos se escriben desde los artículos
-  (Rein & Spiegel 2015, Wisdom & Holman 1991, Levison & Duncan 1994, Chambers 1999, …), citándolos, sin traducir
-  código de REBOUND (GPL v3), SWIFT ni Mercury; esos programas sirven solo para comparar resultados en las
-  pruebas. Mientras tanto el repo va sin LICENSE.
+- **Licencia** (decidida el 2-dic): **GPL v3 o posterior**, como la familia. Los integradores y algoritmos se
+  escriben desde los artículos (Rein & Spiegel 2015, Wisdom & Holman 1991, Levison & Duncan 1994, Chambers 1999, …),
+  citándolos en Ayuda → Referencias; SWIFT y Mercury no tienen una licencia libre clara y sirven solo para
+  comparar resultados. REBOUND es GPL v3, compatible.
 - **Integradores** (2-dic-2026): además de portar IAS15, la 0.2 trae los simplécticos para 10⁵–10⁶ años, escritos
   desde los artículos: Wisdom–Holman, un híbrido al estilo de **EVORB** (Fernández, Gallardo y Brunini 2002: segundo
   orden y Bulirsch–Stoer en los encuentros; se compara con ORBE), RMVS3 de SWIFT y el cambio de Chambers (Mercury).
@@ -35,18 +35,25 @@ Repo: `sculptor-astro-soft/mechanica` (público). Descripción:
   clones ni fuerzas no gravitacionales), 3 cuerpos (el Sol y un planeta a elección, en órbita **circular o real**;
   el planeta se elige en «Perturbadores») y N cuerpos (los perturbadores elegidos).
 - **Sin visión nocturna** (2-dic): Mechanica no es observacional. Es la única excepción a la regla de la familia.
-- **Corridas con nombre** (2-dic): el que se escribe, o «Integración N». La ficha dice el problema, los años, los MB
+- **Integraciones con nombre** (2-dic): el que se escribe, o «Integración N». La ficha dice el problema, los años, los MB
   y el estado; clic derecho para abrir la carpeta o borrarla (con confirmación de que se borran todos sus archivos).
-- **Panel de la corrida nueva** (2-dic): «Parámetros de integración» con «Tiempo de integración [ ] años»;
-  «Procesador» con los hilos y un gráfico de la actividad del procesador; los clones LOV se dicen «sobre el eje
-  mayor de la elipse de incertidumbre».
+- **Panel de la integración nueva** (2-dic): «Parámetros de integración» con «Tiempo de integración [ ] años», el
+  integrador en una lista (solo el nombre; para qué sirve cada uno, en Ayuda → Referencias), el paso, los
+  encuentros en radios de Hill (3) y la eyección en ua (1000), y los hilos. «Guardar» compacto en dos columnas; los
+  elementos de los planetas se guardan siempre. El gráfico del procesador va abajo a la izquierda. Los clones son
+  siempre la normal multivariada en la elipse de incertidumbre (se sacó la opción LOV); «con covarianza» se dice
+  «con elipse de incertidumbre». En toda la interfaz, «integración» en vez de «corrida».
+- **2 cuerpos** (2-dic): paso de 1/1000 del período y una muestra por paso. **Órbitas** se anima en tiempo continuo
+  (cada muestra llevada por Kepler hasta el instante), con velocidad a elección.
+- **Hilos** (2-dic): los planetas integran el tramo siguiente mientras las partículas avanzan en los hilos sobre una
+  copia del tramo actual (mismo resultado; con un objeto, el tiempo baja de 51 a 34 s en la prueba de 3000 años).
 - **Vistas** (2-dic): todas portadas de Orbit Lab, «tal cual»: Gráficas apiladas, Órbitas animadas que se giran
   arrastrando (en todos los problemas), Rotante con los puntos de Lagrange y las curvas de velocidad cero (3
   cuerpos), Resonancias con el ángulo crítico y los planos de elementos sobre el cinturón (N cuerpos) y Encuentros
   (3 y N cuerpos). Se muestran solo las pestañas que corresponden al problema.
-- **Corridas**: varios objetos por corrida, cada uno con sus clones; las órbitas se bajan del SBDB con su
+- **Integraciones**: varios objetos por integración, cada uno con sus clones; las órbitas se bajan del SBDB con su
   covarianza y se llevan a la época común integrándolas antes de empezar. Familias enteras, más adelante.
-- **Tomado sin confirmar** (se puede cambiar): el sistema rotante es una pestaña de las corridas de 3 cuerpos (no
+- **Tomado sin confirmar** (se puede cambiar): el sistema rotante es una pestaña de las integraciones de 3 cuerpos (no
   un modo aparte), el catálogo del MPC va empaquetado (`data/catalog/`, el de Orbit Lab; también con `--catalog`)
   y el techo de clones es 100.
 
@@ -84,7 +91,7 @@ El detalle está en el doc del proyecto **`claude/familia-escritorio-diseno.md`*
 - **Forma de trabajo:** cada cambio en una **rama con su PR**, y se fusiona a `main` **solo cuando el usuario lo dice**.
 - **Público:** aficionados y estudiantes de liceo y primeros años de facultad. Esta app además tiene que servirle al usuario para investigación en cometas: su tesis de maestría fue sobre el posible origen común de cometas con elementos parecidos, con Mercury, criterios D de Southworth–Hawkins, Drummond y Jopek, clones desde las covarianzas del JPL y la fragmentación de 169P/NEAT.
 
-**Licencia, por decidir:** para el motor de Orbit Lab el usuario pensaba en una licencia **tipo BSD**, y en tener la app cerrada al principio. El repo ya es público y la familia es GPL v3. Una opción compatible: `core/` (el motor) **BSD-3** y la interfaz **GPL v3**. Hay que preguntárselo antes de poner el LICENSE.
+**Licencia:** GPL v3 o posterior (decidido el 2-dic-2026).
 
 ---
 
@@ -118,7 +125,7 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
   - Muestras en una grilla fija, con la q más baja y la e más alta de cada intervalo.
   - Unas ocho muestras por órbita, entre 500 y 4000.
 - **`Resonance.kt`:** ángulo crítico σ = u λ − w λ′ − (u − w) ϖ, y detección de libración con su centro y su amplitud.
-- **`Archive.kt`:** escribe y lee la corrida.
+- **`Archive.kt`:** escribe y lee la integración.
 - **Pruebas a portar** (`engine/src/test`):
   - Elementos ↔ estado.
   - IAS15 en una órbita de e = 0.9 durante 20 períodos (|Δa| < 1e-11), y la vuelta al inicio.
@@ -126,7 +133,7 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
   - Marte como partícula sin masa contra VSOP87.
   - Que los clones reproduzcan σ y la correlación de la covarianza.
   - Una libración 3:2 sintética.
-  - Una corrida escrita y leída.
+  - Una integración escrita y leída.
 
 ### Lo que viene de `app/` (interfaz y datos)
 
@@ -156,7 +163,7 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
   - Los parámetros de encuentro y eyección, ocultos.
   - Línea gruesa = el objeto nominal, no el promedio.
 - **Lo que seguía en Android:**
-  - Un integrador **simbléctico híbrido**: Wisdom–Holman con encuentros RMVS3 como SWIFT, más el cambio de Mercury. Es para corridas de 10⁵–10⁶ años: el usuario no quiere pasar del millón de años.
+  - Un integrador **simbléctico híbrido**: Wisdom–Holman con encuentros RMVS3 como SWIFT, más el cambio de Mercury. Es para integraciones de 10⁵–10⁶ años: el usuario no quiere pasar del millón de años.
   - Posiciones **DE440** dentro de 1550–2650.
   - El **plano b**.
 
@@ -165,13 +172,13 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
 ## 3. Propuesta para escritorio
 
 ### Ventana
-- **Izquierda, pestaña «Corridas»:**
+- **Izquierda, pestaña «Integraciones»:**
   - Una **ficha por integración**, con miniatura: la órbita, o la gráfica de a y e en el tiempo.
   - Se agrupan por objeto, familia o fecha.
   - Un ícono de estado: en curso, terminada, con choque o con encuentro.
 - **Otra pestaña, «Objetos»:** el catálogo por familias con búsqueda, los ejemplos y las órbitas propias.
-- **Centro:** las vistas de resultados como pestañas: Resumen, Gráficas, Órbitas, Rotante (3 cuerpos), Resonancias (N cuerpos) y Encuentros (3 y N cuerpos), teclas 1–6. Solo se ven las del problema de la corrida elegida.
-- **Derecha:** la **corrida nueva**. Lleva:
+- **Centro:** las vistas de resultados como pestañas: Resumen, Gráficas, Órbitas, Rotante (3 cuerpos), Resonancias (N cuerpos) y Encuentros (3 y N cuerpos), teclas 1–6. Solo se ven las del problema de la integración elegida.
+- **Derecha:** la **integración nueva**. Lleva:
   - El objeto y sus clones.
   - Los perturbadores como casillas.
   - El intervalo hacia adelante o hacia atrás y el integrador.
@@ -181,12 +188,12 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
 
 ### Arquitectura
 - **`core/` sin GTK:** el motor portado, más JSON y CSV. Es el mismo estilo de `core/` que comparten Photometria, Astrographia y Heliographia.
-- **Las integraciones corren en un proceso aparte**, `mechanica --run corrida.json`:
-  - La ventana sigue respondiendo y se puede cerrar sin cortar una corrida larga.
+- **Las integraciones corren en un proceso aparte**, `mechanica --run integración.json`:
+  - La ventana sigue respondiendo y se puede cerrar sin cortar una integración larga.
   - Lo mismo sirve como **línea de comandos** para lotes y para correr en un servidor sin pantalla.
   - La ventana lee el avance de un archivo de estado.
   - Los hilos van con `pthread`, y el resultado no depende de cuántos se usen.
-- **Datos** en `~/.local/share/mechanica/`: una carpeta por corrida con el JSON de entrada, las muestras en binario compacto o CSV, y el resumen.
+- **Datos** en `~/.local/share/mechanica/`: una carpeta por integración con el JSON de entrada, las muestras en binario compacto o CSV, y el resumen.
   - Hay que **guardar poco**: el usuario no quiere archivos de cientos de MB.
 - **Red:** SBDB y Horizons del JPL, y el catálogo del MPC, con curl externo.
 - **Exportar:** CSV de los elementos, PNG de las gráficas, y los **dos PDF** de la familia. Uno para imprimir (blanco, poca tinta) y una infografía (azul noche y dorado). Se hacen con la superficie PDF de Cairo.
@@ -223,9 +230,8 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
   (adelantado desde la 0.4).
 - **0.3:** la estimación previa del tiempo (el sistema rotante se adelantó a la 0.1).
 - **0.5:** DE440 en 1550–2650, plano b, importar órbitas de Astrographia.
-- **Después:** familias enteras en una corrida, criterios D, fragmentación y catálogo de elementos.
+- **Después:** familias enteras en una integración, criterios D, fragmentación y catálogo de elementos.
 
 ## 5. Pendiente de decidir
-- La **licencia**: GPL v3 como la familia, BSD, o BSD en `core/` y GPL en la interfaz.
 - Si el catálogo del MPC empaquetado (`data/catalog/`, el de Orbit Lab) se puede además bajar para actualizarlo.
 - El techo de clones en escritorio: ¿100?

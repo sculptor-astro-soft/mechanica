@@ -1,5 +1,5 @@
 /* Mechanica — partícula sin masa. Ver particle.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "particle.h"
 
 #include <math.h>
@@ -244,10 +244,10 @@ static void write_samples(McParticle *p)
     while (p->next_sample < p->n_samples) {
         double ts = p->t_sample0 + p->next_sample * p->dt_sample;
         double u = mc_ias_fraction(p->ias, ts, 0);
-        if (u > 1.0 + 1e-12) break;
+        if (u > 1.0 + 1e-9) break;   /* la última muestra puede caer un redondeo después del final */
         double h[6];
         McOsc o;
-        if (fabs(u - 1.0) < 1e-12) {
+        if (fabs(u - 1.0) < 1e-9) {
             double x[3] = { p->ias->x[0], p->ias->x[1], p->ias->x[2] }, v[3] = { p->ias->v[0], p->ias->v[1], p->ias->v[2] };
             o = helio_osc(p, x, v, p->pos, p->vel, h);
         } else {

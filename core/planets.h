@@ -1,7 +1,7 @@
 /* Mechanica — el Sol y los planetas integrados juntos (marco baricéntrico) con IAS15, guardando el polinomio de
  * cada paso para leer posiciones y velocidades en cualquier tiempo del tramo actual: la «salida densa» que leen
  * las partículas. Portado de Orbit Lab (engine/Planets.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_PLANETS_H
 #define MC_PLANETS_H
 
@@ -43,6 +43,11 @@ double mc_planets_from(const McPlanetSystem *s);
 double mc_planets_to(const McPlanetSystem *s);
 long mc_planets_force_calls(const McPlanetSystem *s);
 int mc_planets_steps_stored(const McPlanetSystem *s);
+
+/* Una copia para leer: las partículas la leen mientras el sistema integra el tramo siguiente (en paralelo).
+ * mc_planets_publish copia en ella el tramo actual del sistema. Se libera con mc_planets_free. */
+McPlanetSystem *mc_planets_reader(const McPlanetSystem *s);
+void mc_planets_publish(McPlanetSystem *reader, const McPlanetSystem *s);
 
 /* Descarta los pasos guardados y empieza un tramo nuevo en el tiempo actual. */
 void mc_planets_new_stretch(McPlanetSystem *s);

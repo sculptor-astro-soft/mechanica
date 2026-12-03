@@ -1,5 +1,5 @@
 /* Mechanica — ayudas de dibujo. Ver draw.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "draw.h"
 
 #include <math.h>

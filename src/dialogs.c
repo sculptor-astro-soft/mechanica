@@ -1,5 +1,5 @@
 /* Mechanica — diálogos: preferencias, teclas, acerca de.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "app.h"
 #include "version.h"
 #include "i18n.h"
@@ -66,7 +66,7 @@ void mc_keys_dialog(App *a)
     static const char *K[][2] = {
         { "1 … 6", N_("Resumen, Gráficas, Órbitas, Rotante, Resonancias, Encuentros (las que haya)") },
         { "/", N_("buscar un objeto") },
-        { N_("Supr"), N_("en «Corridas»: borrar la corrida elegida") },
+        { N_("Supr"), N_("en «Integraciones»: borrar la integración elegida") },
         { N_("P / F11"), N_("pantalla completa") },
         { N_("Esc"), N_("salir de la pantalla completa o de la búsqueda") },
         { "F1", N_("esta lista") }, { "Ctrl+Q", N_("salir") },
@@ -85,10 +85,16 @@ void mc_keys_dialog(App *a)
 
 void mc_about_dialog(App *a)
 {
-    mc_message(a, GTK_MESSAGE_INFO,
+    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_NONE,
                _("Mechanica %s\nOrbits, integrated over the ages\n\n"
                  "Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, con clones, encuentros "
                  "cercanos y resonancias. La versión de escritorio de Orbit Lab.\n\n"
-                 "Sculptor Astro Soft."),
+                 "Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
+                 "Los algoritmos y sus trabajos: Ayuda → Referencias."),
                MC_VERSION);
+    gtk_dialog_add_button(GTK_DIALOG(d), _("Referencias…"), 1);
+    gtk_dialog_add_button(GTK_DIALOG(d), GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE);
+    int r = gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+    if (r == 1) mc_refs_dialog(a);
 }

@@ -1,6 +1,6 @@
 /* Mechanica — elementos orbitales ↔ estado cartesiano, para elipses, parábolas e hipérbolas.
  * Portado de Orbit Lab (engine/Kepler.kt). Sin GTK.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_KEPLER_H
 #define MC_KEPLER_H
 

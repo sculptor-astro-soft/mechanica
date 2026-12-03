@@ -1,7 +1,7 @@
 /* Mechanica — una partícula sin masa (un objeto o un clon) integrada con su propio IAS15, que lee el Sol y los
  * planetas de la salida densa del sistema planetario. En el camino encuentra sus encuentros, choques y eyección, y
  * entrega una muestra en cada tiempo de guardado. Portado de Orbit Lab (engine/Particle.kt).
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_PARTICLE_H
 #define MC_PARTICLE_H
 
@@ -24,7 +24,7 @@ typedef struct {
 /* Reglas de los eventos: encuentro = paso a menos de hill_factor radios de Hill; eyección más allá de r_max (au). */
 typedef struct { double hill_factor, r_max; int max_records; } McEventRules;
 
-#define MC_RULES_DEFAULT ((McEventRules){ 3.0, 100.0, 400 })
+#define MC_RULES_DEFAULT ((McEventRules){ 3.0, 1000.0, 400 })
 
 /* Una muestra: tiempo (JD), estado heliocéntrico (au, au/d), elementos osculadores heliocéntricos y, en el
  * intervalo desde la muestra anterior, la q más baja y la e más alta vistas en los pasos. */

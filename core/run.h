@@ -3,7 +3,7 @@
  * su propio IAS15 leyendo la salida densa; las partículas son independientes, así que se reparten en hilos y el
  * resultado no depende de cuántos se usen. Antes de empezar, las órbitas que vienen en otra época se llevan a la
  * época común integrándolas con los planetas. Portado de Orbit Lab (engine/Run.kt) y ampliado para escritorio.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #ifndef MC_RUN_H
 #define MC_RUN_H
 

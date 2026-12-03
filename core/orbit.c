@@ -1,5 +1,5 @@
 /* Mechanica — órbitas, clones, SBDB y Horizons. Ver orbit.h.
- * Copyright (C) 2026 Sculptor Astro Soft. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "orbit.h"
 #include "json.h"
 #include "kepler.h"
