@@ -602,14 +602,6 @@ msgstr "Pause"
 msgid "Detener"
 msgstr "Arrêter"
 
-#: src/app.c:834
-msgid ""
-"Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, "
-"con clones, encuentros cercanos y resonancias."
-msgstr ""
-"Intégration numérique de 2, 3 et N corps : astéroïdes, comètes et planètes, "
-"avec clones, rencontres proches et résonances."
-
 #: src/app.c:837
 msgid "Leyendo las integraciones…"
 msgstr "Lecture des intégrations…"
