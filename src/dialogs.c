@@ -1,5 +1,6 @@
 /* Mechanica — diálogos: preferencias, teclas, acerca de.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "about.h"
 #include "app.h"
 #include "version.h"
 #include "i18n.h"
@@ -83,18 +84,15 @@ void mc_keys_dialog(App *a)
     g_string_free(s, TRUE);
 }
 
+static void refs_cb(gpointer p) { mc_refs_dialog(p); }
+
 void mc_about_dialog(App *a)
 {
-    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_NONE,
-               _("Mechanica %s\nOrbits, integrated over the ages\n\n"
-                 "Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, con clones, encuentros "
-                 "cercanos y resonancias. La versión de escritorio de Orbit Lab.\n\n"
-                 "Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
-                 "Los algoritmos y sus trabajos: Ayuda → Referencias."),
-               MC_VERSION);
-    gtk_dialog_add_button(GTK_DIALOG(d), _("Referencias…"), 1);
-    gtk_dialog_add_button(GTK_DIALOG(d), GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE);
-    int r = gtk_dialog_run(GTK_DIALOG(d));
-    gtk_widget_destroy(d);
-    if (r == 1) mc_refs_dialog(a);
+    const AboutText t = { "mechanica", "Mechanica", MC_VERSION,
+        "Dynamics and integration of 2, 3 and N bodies: orbital evolution and visualisation",
+        _("Integración numérica de 2, 3 y N cuerpos: asteroides, cometas y planetas, con clones y encuentros "
+                 "cercanos. La versión de escritorio de Orbit Lab.\n"
+                 "\n"
+                 "Los algoritmos y sus trabajos, en Referencias.") };
+    about_show(GTK_WINDOW(a->win), &t, _("Referencias…"), refs_cb, a);
 }
