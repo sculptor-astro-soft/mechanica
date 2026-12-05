@@ -2,23 +2,23 @@
 
 *Orbits, integrated over the ages*
 
-**Mechanica** es la app de mecánica celeste de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft) para el
-escritorio Unix: integración numérica de 2, 3 y N cuerpos (asteroides, cometas y planetas) con clones sacados de la
-covarianza del JPL, encuentros cercanos y resonancias. Es la versión de escritorio de **Orbit Lab**
-(`nbody-android`), con el diseño de la familia de escritorio.
+**Mechanica** es la app de mecánica celeste para el escritorio (Linux y otros Unix): integración numérica de 2, 3 y N
+cuerpos (asteroides, cometas y planetas) con clones sacados de la covarianza del JPL, encuentros cercanos y
+resonancias. Es una herramienta teórica: integra y analiza; las efemérides de la noche, los eclipses y las
+ocultaciones van en **Ephemerides**.
 
-Es una herramienta teórica: integra y analiza. Las efemérides de la noche, los eclipses y las ocultaciones van en
-**Ephemerides**. Está pensada para aficionados, para estudiantes de liceo y de los primeros años de facultad, y
-para investigar en dinámica de cometas.
+Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
+Soft, que reúne los programas de escritorio. Es la versión de escritorio de **Orbit Lab** (`nbody-android`). Está
+pensada para aficionados, para estudiantes de liceo y de los primeros años de facultad, y para investigar en dinámica
+de cometas. Está escrita en C con GTK2 y Cairo.
 
-Está escrita en C con GTK2 y Cairo. Compila en Slackware 15.0 (también de 32 bits) y en cualquier Linux o BSD con
-GTK 2.24.
+**Página oficial:** [sculptor-astro.net/escritorio/mechanica.html](https://sculptor-astro.net/escritorio/mechanica.html)
 
 ![Mechanica 0.1 en desarrollo: las resonancias de 153 Hilda con Júpiter](docs/captura.png)
 
 ![El sistema rotante del problema de 3 cuerpos: el troyano 22010 Kuzmina alrededor de L4](docs/captura-rotante.png)
 
-## Estado (0.1 en desarrollo)
+## Qué hace (versión 0.1, en desarrollo)
 
 - **Motor** (`core/`, sin GTK, portado de Orbit Lab y probado con `make test`):
   - **IAS15** (Rein & Spiegel 2015), de orden 15 y paso adaptativo, hacia adelante y hacia atrás.
@@ -93,7 +93,61 @@ En la 0.2 vienen los
 
 La hoja de ruta completa está en [`docs/DISENO.md`](docs/DISENO.md).
 
-## Línea de comandos
+## Instalar
+
+### Con la suite
+
+Mechanica se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh mechanica          # solo Mechanica; sin nombres, todas las apps
+```
+
+### Compilar desde el código
+
+```sh
+make            # el programa
+make test       # las pruebas del núcleo, sin GTK
+make asan       # las mismas con AddressSanitizer y UBSan
+make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
+```
+
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99.
+`curl` (o `wget`) baja las órbitas del JPL; el catálogo del MPC viene con el programa, en `data/catalog/`.
+
+**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
+
+**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git curl
+git clone https://github.com/sculptor-astro-soft/mechanica.git
+cd mechanica
+make
+make test
+sudo make install          # o ./mechanica sin instalar
+```
+
+**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl`
+
+**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
+Makefile usa `$(shell …)`).
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+## Uso
+
+### Línea de comandos
 
 ```
 mechanica --examples                          # los ejemplos para estudiantes
@@ -113,7 +167,7 @@ mechanica carpeta                             # abre la ventana con esa integrac
 `mechanica --help` muestra todas las opciones (`--step`, `--every`, `--save`, `--format`, `--planets`, `--real`,
 `--lov`, `--threads`…). Ctrl+C detiene una integración y deja guardado lo integrado.
 
-## Datos
+## Datos y archivos
 
 ```
 ~/.config/mechanica/desktop.ini         preferencias y lo último de «integración nueva»
@@ -130,44 +184,7 @@ mechanica carpeta                             # abre la ventana con esa integrac
 Los nombres de las columnas, las claves y los números de los archivos no se traducen. Los binarios son filas de
 `float64` (o el tiempo en `float64` y el resto en `float32`), con las columnas que dice `summary.json`.
 
-## Compilar
-
-```
-make            # programa
-make test       # pruebas del núcleo, sin GTK
-make asan       # las mismas con AddressSanitizer y UBSan
-make install    # PREFIX=/usr/local; DESTDIR para paquetes. Sin «install -D»: anda con el install de los BSD
-```
-
-Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. En Slackware 15.0 está todo.
-Hay un SlackBuild en `slackware/`.
-
-### Debian y Ubuntu
-
-GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
-los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig), `gettext`, que
-compila las traducciones, y `curl`, con el que se bajan las órbitas del JPL (el catálogo del MPC viene con el programa, en
-`data/catalog/`):
-
-```sh
-sudo apt install build-essential pkg-config libgtk2.0-dev gettext curl git
-git clone https://github.com/sculptor-astro-soft/mechanica.git
-cd mechanica
-make
-make test
-sudo make install          # o ./mechanica sin instalar
-```
-
-Si falta algo, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
-
-```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
-```
-
-Las pruebas (`make test`) no necesitan GTK: alcanza con `build-essential`.
-
-En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext curl`.
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
 
 ## Créditos
 
@@ -185,9 +202,15 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext curl
 - El medallón es el problema restringido de tres cuerpos en el sistema rotante: curvas de velocidad cero, los cinco
   puntos de Lagrange y una órbita de renacuajo integrada alrededor de L4 (`tools/splash_art_mechanica.py`).
 
+## Autor
+
+**MSc. Santiago Roland**, astrónomo, [Sculptor Astro Soft](https://sculptor-astro.net).
+
+Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas de inteligencia artificial.
+
 ## Licencia
 
-GNU General Public License, versión 3 o posterior (`LICENSE`). © 2026 Sculptor Astro Soft.
+GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
 
 Los algoritmos están escritos desde los artículos (Ayuda → Referencias); REBOUND, SWIFT y Mercury se usan solo
 para comparar resultados.
