@@ -96,6 +96,10 @@ install: $(APP) $(MO)
 	  install -m 644 art/icon/mechanica-$$s.png $(SHARE)/icons/hicolor/$${s}x$${s}/apps/mechanica.png; fi; done
 	mkdir -p $(SHARE)/icons/hicolor/scalable/apps
 	install -m 644 art/icon/mechanica.svg $(SHARE)/icons/hicolor/scalable/apps/
+# si ya hay una caché de íconos en este PREFIX, se rehace: con una caché vieja el menú no ve el ícono nuevo
+	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
+	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
+	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/mechanica/
 
 uninstall:
