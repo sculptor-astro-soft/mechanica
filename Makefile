@@ -103,16 +103,10 @@ install: $(APP) $(MO)
 	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/mechanica/
 
-# Lo mismo que uninstall.sh, sin preguntar y sin tocar los archivos del usuario.
+# Lo instalado, sin preguntar y sin tocar los archivos del usuario (para eso, ./uninstall.sh).
+# Con un PREFIX en la carpeta personal, deja la carpeta de datos si también tiene archivos del usuario.
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(SHARE)/applications/mechanica.desktop
-	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/mechanica.mo; done
-	for s in 16 22 24 32 48 64 128 256; do rm -f $(SHARE)/icons/hicolor/$${s}x$${s}/apps/mechanica.png; done
-	rm -f $(SHARE)/icons/hicolor/scalable/apps/mechanica.svg
-	rm -rf $(DESTDIR)$(DATADIR) $(SHARE)/doc/mechanica
-	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
-	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
-	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
+	sh uninstall.sh --prefix $(DESTDIR)$(PREFIX) --keep-data --yes
 
 clean:
 	rm -rf locale
