@@ -148,19 +148,21 @@ Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 ### Desinstalar
 
 ```sh
-./uninstall.sh                              # desde las fuentes
-/usr/local/share/mechanica/uninstall.sh     # o la copia que deja make install
+./uninstall.sh                                   # desde el código fuente
+/usr/local/share/mechanica/uninstall.sh      # sin el código: make install deja una copia
 ```
 
-Busca dónde está instalado (o `--prefix=DIR`), muestra lo que va a borrar y pide confirmación: el programa, sus
-datos (efemérides, catálogo, fuentes), las traducciones, el ícono, la entrada del menú y la documentación. Si el
-`PREFIX` no se puede escribir, usa `sudo`. Después pregunta si se borran también **tus archivos**: las preferencias
-(`~/.config/mechanica`) y las integraciones guardadas (`~/.local/share/mechanica`), con cuántas hay y cuánto ocupan.
-`--purge` los borra sin preguntar, `--keep-data` los conserva y `-y` no pide confirmación para el programa. El
-idioma de la suite (`~/.config/sculptor-astro-soft`) no se toca, porque lo usan las demás apps. Si hay una
-integración en curso, el script se detiene sin borrar nada.
+Borra **solo Mechanica**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
+Después **pregunta si se borran también tus archivos de Mechanica** (`~/.local/share/mechanica`, `~/.config/mechanica`,
+`~/.cache/mechanica`); por omisión se conservan. Si hace falta, pide `sudo` solo; los archivos que borra son los del
+usuario que lo llamó.
 
-`make uninstall` borra lo mismo sin preguntar y sin tocar tus archivos.
+**Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
+observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `observatorium/uninstall.sh`.
+
+Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
+también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
+lo instalado.
 
 ## Uso
 

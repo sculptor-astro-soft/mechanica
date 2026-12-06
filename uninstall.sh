@@ -1,154 +1,201 @@
 #!/bin/sh
-# uninstall.sh — desinstala Mechanica: borra todo lo que puso «make install» y pregunta si se borran también los
-# archivos del usuario (preferencias e integraciones).  Ver ./uninstall.sh --help.
+# uninstall.sh — desinstala Mechanica, una app de Sculptor Observatorium (Sculptor Astro Soft).
+# © 2026 Santiago Roland, Sculptor Astro Soft. GNU General Public License, versión 3 o posterior.
 #
-# Sh de POSIX (corre con el bash de Slackware, el dash de Debian y el sh de los BSD).
-# Copyright (C) 2026 Santiago Roland, Sculptor Astro Soft. GPL v3 o posterior.
+# Módulo común de la familia: este archivo es IDÉNTICO en todas las apps salvo las dos líneas APP= y NAME= de
+# abajo. La copia de referencia está en observatorium/tools/app-uninstall.sh; si se cambia, cambiarlo en todas.
+#
+# Borra SOLO esta app: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
+# Después pregunta si se borran también los archivos que generó esta app (observaciones, preferencias, caché).
+# Nunca toca lo que comparten todas las apps (~/.config/sculptor-astro-soft: el idioma y el perfil del observador):
+# eso se ofrece borrar solo desde el uninstall.sh de la suite, cuando se desinstala la suite entera.
+#
+#   ./uninstall.sh                  busca dónde está instalada (si no, /usr/local)
+#   ./uninstall.sh --prefix DIR     el mismo PREFIX que se usó al instalar
+#   ./uninstall.sh --purge          borra también los archivos de esta app, sin preguntar
+#   ./uninstall.sh --keep-data      los conserva, sin preguntar (también --keep-user-files)
+#   ./uninstall.sh --yes            no pide confirmación para lo instalado
+#   ./uninstall.sh --dry-run        muestra lo que borraría, sin borrar nada
+#
+# Si el PREFIX no se puede escribir, se vuelve a llamar con sudo; los archivos que se borran son los del usuario
+# que llamó a sudo, no los de root. `make install` deja una copia en PREFIX/share/‹app›/uninstall.sh.
 
 APP=mechanica
-PREFIX=
-DATA=ask                # ask | yes | no: los archivos del usuario
-CONFIRM=1
+NAME=Mechanica
 
-say()  { printf '%s\n' "$*"; }
-die()  { printf 'uninstall.sh: %s\n' "$*" >&2; exit 1; }
+PREFIX=""
+YES=0
+DRY=0
+DATA=ask          # ask | purge | keep
+REEXEC=0
 
-usage() {
-    cat <<'EOF'
-Uso: ./uninstall.sh [opciones]
-     (o, sin las fuentes: /usr/local/share/mechanica/uninstall.sh)
+say()   { printf '%s\n' "$*"; }
+die()   { printf 'uninstall.sh: %s\n' "$*" >&2; exit 1; }
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; }
 
-Desinstala Mechanica: el programa, sus datos (efemérides, catálogo, fuentes), las traducciones,
-el ícono, la entrada del menú y la documentación. Después pregunta si se borran también tus
-archivos: las preferencias (~/.config/mechanica) y las integraciones guardadas
-(~/.local/share/mechanica).
-
-  ./uninstall.sh                        busca dónde está instalado y pregunta
-  ./uninstall.sh --prefix=$HOME/.local  lo instalado en tu carpeta
-
-Opciones:
-  --prefix=DIR      dónde está instalado (por omisión, donde esté el comando mechanica,
-                    o /usr/local)
-  --purge           borrar también tus archivos, sin preguntar
-  --keep-data       conservar tus archivos, sin preguntar
-  -y, --yes         no pedir confirmación para desinstalar el programa
-  -h, --help        esta ayuda
-
-El idioma de la suite (~/.config/sculptor-astro-soft) no se toca: lo usan las demás apps.
-Si el PREFIX no se puede escribir, usa sudo (o corré el script como root).
-EOF
-}
-
-# ---------------------------------------------------------------- argumentos
 while [ $# -gt 0 ]; do
     case $1 in
-        --prefix=*) PREFIX=${1#--prefix=} ;;
-        --prefix)   shift; [ $# -gt 0 ] || die "falta el directorio de --prefix"; PREFIX=$1 ;;
-        --purge)    DATA=yes ;;
-        --keep-data) DATA=no ;;
-        -y|--yes)   CONFIRM=0 ;;
-        -h|--help)  usage; exit 0 ;;
-        *)          die "no conozco la opción «$1» (ver --help)" ;;
+        --prefix)            [ $# -ge 2 ] || die "falta el directorio de --prefix"; PREFIX=$2; shift ;;
+        --prefix=*)          PREFIX=${1#*=} ;;
+        --purge)             DATA=purge ;;
+        --keep-data|--keep-user-files) DATA=keep ;;
+        -y|--yes)            YES=1 ;;
+        -n|--dry-run)        DRY=1 ;;
+        --reexec)            REEXEC=1; YES=1 ;;      # interno: la vuelta con sudo
+        -h|--help)           usage; exit 0 ;;
+        *)                   die "opción desconocida: $1 (ver --help)" ;;
     esac
     shift
 done
 
-# Pregunta sí o no (por omisión no). Lee de la terminal aunque la entrada venga de otro lado.
-ask() {
-    printf '%s [s/N] ' "$1"
-    ans=
-    { read -r ans < /dev/tty; } 2>/dev/null || read -r ans
-    case $ans in s|S|si|SI|sí|Sí|y|Y|yes) return 0 ;; *) return 1 ;; esac
-}
-
-# ---------------------------------------------------------------- dónde está instalado
+# Dónde está instalada: si este archivo es la copia de PREFIX/share/‹app›/, ese PREFIX; si no, el del programa que
+# está en el PATH; si no, /usr/local.
 if [ -z "$PREFIX" ]; then
-    bin=$(command -v $APP 2>/dev/null)
-    case $bin in
-        */bin/$APP) PREFIX=${bin%/bin/$APP} ;;
-        *)          PREFIX=/usr/local ;;
+    here=$(cd "$(dirname "$0")" && pwd)
+    case $here in
+        */share/$APP) PREFIX=${here%/share/$APP} ;;
+        *) b=$(command -v "$APP" 2>/dev/null)
+           case $b in */bin/$APP) PREFIX=${b%/bin/$APP} ;; *) PREFIX=/usr/local ;; esac ;;
     esac
 fi
 PREFIX=${PREFIX%/}
-SHARE=$PREFIX/share
+[ -n "$PREFIX" ] || PREFIX=/
+S=$PREFIX/share
 
-# Lo que instala «make install» (ver el Makefile).
-FILES=
-add() { [ -e "$1" ] && FILES="$FILES
-$1"; }
-add "$PREFIX/bin/$APP"
-add "$SHARE/$APP"
-for f in "$SHARE"/locale/*/LC_MESSAGES/$APP.mo; do add "$f"; done
-add "$SHARE/applications/$APP.desktop"
-for f in "$SHARE"/icons/hicolor/*/apps/$APP.png "$SHARE/icons/hicolor/scalable/apps/$APP.svg"; do add "$f"; done
-add "$SHARE/doc/$APP"
-
-# ---------------------------------------------------------------- los archivos del usuario
-# Corrido con sudo, $HOME puede ser el de root: los archivos son los de quien llamó a sudo.
-UHOME=$HOME
-if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
-    UHOME=$(eval echo "~$SUDO_USER")
-    CONF=$UHOME/.config/$APP
-    UDATA=$UHOME/.local/share/$APP
+# El usuario dueño de los archivos: bajo sudo, el que lo llamó (y sin sus variables XDG, que sudo no pasa)
+if [ "$(id -u)" = 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+    UHOME=$(getent passwd "$SUDO_USER" 2>/dev/null | cut -d: -f6)
+    [ -n "$UHOME" ] || UHOME=$(eval echo "~$SUDO_USER")
+    XDG_DATA_HOME="" XDG_CONFIG_HOME="" XDG_CACHE_HOME=""
 else
-    CONF=${XDG_CONFIG_HOME:-$UHOME/.config}/$APP
-    UDATA=${XDG_DATA_HOME:-$UHOME/.local/share}/$APP
+    UHOME=$HOME
 fi
-USERFILES=
-[ -e "$CONF" ] && USERFILES=1
-[ -e "$UDATA" ] && USERFILES=1
+UP=$(printf '%s' "$APP" | tr 'a-z' 'A-Z')
+eval "UOVR=\${${UP}_DATA:-}"                     # p. ej. HELIOGRAPHIA_DATA, si la app la acepta
+UDATA=${UOVR:-${XDG_DATA_HOME:-$UHOME/.local/share}/$APP}
+UCONF=${XDG_CONFIG_HOME:-$UHOME/.config}/$APP
+UCACHE=${XDG_CACHE_HOME:-$UHOME/.cache}/$APP
+SHARED=${XDG_CONFIG_HOME:-$UHOME/.config}/sculptor-astro-soft
 
-if [ -z "$FILES" ] && [ -z "$USERFILES" ]; then
-    say "No encontré Mechanica en $PREFIX ni archivos tuyos. Si está en otro lado: --prefix=DIR."
+ask() {   # pregunta sí/no; $2 es la respuesta con Enter (y sin terminal)
+    if [ ! -t 0 ]; then [ "$2" = s ]; return; fi
+    if [ "$2" = s ]; then printf '%s [S/n] ' "$1"; else printf '%s [s/N] ' "$1"; fi
+    read -r r || r=""
+    [ -z "$r" ] && r=$2
+    case $r in s|S|si|sí|Si|Sí|SI|y|Y|yes) return 0 ;; *) return 1 ;; esac
+}
+rm_path() {
+    [ -e "$1" ] || [ -L "$1" ] || return 0
+    if [ $DRY = 1 ]; then say "  borraría $1"; return 0; fi
+    rm -rf -- "$1" && say "  borrado $1"
+}
+size() { du -sh "$1" 2>/dev/null | cut -f1; }
+
+# Con un PREFIX en la carpeta personal (--prefix=$HOME/.local), los datos del programa, PREFIX/share/‹app›, están en
+# la misma carpeta que los archivos del usuario: si se conservan, esa carpeta no se borra.
+same_dir() { [ -d "$1" ] && [ -d "$2" ] && [ "$(cd "$1" && pwd -P)" = "$(cd "$2" && pwd -P)" ]; }
+
+# ---------------------------------------------------------------- lo instalado
+INSTALLED=""
+add() { if [ -e "$1" ] || [ -L "$1" ]; then INSTALLED="$INSTALLED$1
+"; fi; }
+add "$PREFIX/bin/$APP"
+add "$S/$APP"
+add "$S/doc/$APP"
+add "$S/applications/$APP.desktop"
+for f in "$S"/icons/hicolor/*/apps/"$APP".png "$S"/icons/hicolor/*/apps/"$APP".svg \
+         "$S"/locale/*/LC_MESSAGES/"$APP".mo; do
+    add "$f"
+done
+
+MINE=""
+for d in "$UDATA" "$UCONF" "$UCACHE"; do [ -e "$d" ] && MINE="$MINE$d
+"; done
+
+if [ -z "$INSTALLED" ] && [ -z "$MINE" ]; then
+    say "$NAME no está instalada en $PREFIX (probá con --prefix) y no hay archivos tuyos de $NAME."
     exit 0
 fi
 
-# Una integración en curso escribe en ~/.local/share/mechanica: mejor no borrar debajo de ella.
-if command -v pgrep >/dev/null 2>&1 && pgrep -x $APP >/dev/null 2>&1; then
-    die "Mechanica está abierta o integrando. Cerrala (o detené la integración) y volvé a correr el script."
-fi
-
-# ---------------------------------------------------------------- el programa
-if [ -n "$FILES" ]; then
-    say "Se va a borrar Mechanica de $PREFIX:"
-    printf '%s\n' "$FILES" | sed '/^$/d; s/^/  /'
-    if [ $CONFIRM -eq 1 ] && ! ask "¿Desinstalar?"; then
-        say "No se borró nada."
-        exit 0
-    fi
-    # sin permiso de escritura en el PREFIX, con sudo
-    SUDO=
-    if [ ! -w "$SHARE" ] && [ "$(id -u)" -ne 0 ]; then
-        command -v sudo >/dev/null 2>&1 || die "no puedo escribir en $PREFIX: corré el script como root"
-        SUDO=sudo
-    fi
-    printf '%s\n' "$FILES" | sed '/^$/d' | while IFS= read -r f; do $SUDO rm -rf "$f" || exit 1; done ||
-        die "no se pudo borrar todo"
-    # las carpetas de los íconos que quedaron vacías, y la caché del tema (como hace make install)
-    for d in "$SHARE"/icons/hicolor/*/apps; do [ -d "$d" ] && $SUDO rmdir "$d" 2>/dev/null; done
-    if [ -f "$SHARE/icons/hicolor/index.theme" ] || [ -f "$SHARE/icons/hicolor/icon-theme.cache" ]; then
-        command -v gtk-update-icon-cache >/dev/null 2>&1 && $SUDO gtk-update-icon-cache -q -f -t "$SHARE/icons/hicolor"
-    fi
-    say "Mechanica desinstalada."
-fi
-
-# ---------------------------------------------------------------- tus archivos
-if [ -n "$USERFILES" ]; then
-    n=0
-    [ -d "$UDATA/runs" ] && n=$(find "$UDATA/runs" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
-    say ""
-    say "Tus archivos de Mechanica:"
-    [ -e "$CONF" ] && say "  $CONF   (preferencias)"
-    [ -e "$UDATA" ] && say "  $UDATA   ($n integraciones guardadas, $(du -sh "$UDATA" 2>/dev/null | awk '{print $1}'))"
-    case $DATA in
-        yes) del=1 ;;
-        no)  del=0 ;;
-        *)   if ask "¿Borrarlos también? No se puede deshacer."; then del=1; else del=0; fi ;;
-    esac
-    if [ $del -eq 1 ]; then
-        rm -rf "$CONF" "$UDATA" && say "Tus archivos se borraron."
+if [ $REEXEC = 0 ]; then
+    if [ -n "$INSTALLED" ]; then
+        [ $DRY = 1 ] && say "Prueba (--dry-run): se muestra lo que se borraría, sin borrar nada."
+        say "Se desinstala $NAME de $PREFIX:"
+        printf '%s' "$INSTALLED" | grep -v '/icons/hicolor/\|/LC_MESSAGES/' | sed 's/^/  /'
+        say "  (y sus íconos y traducciones)"
+        if [ $DRY = 0 ] && [ $YES = 0 ] && ! ask "¿Desinstalar $NAME?" s; then
+            say "No se borró nada."; exit 1
+        fi
     else
-        say "Tus archivos quedan donde están."
+        say "$NAME no está instalada en $PREFIX; quedan archivos tuyos."
+    fi
+    # Los archivos de esta app: se pregunta antes de pedir sudo
+    if [ -n "$MINE" ] && [ $DATA = ask ]; then
+        say ""
+        say "Tus archivos de $NAME (en $UHOME):"
+        printf '%s' "$MINE" | while read -r d; do say "  $d  ($(size "$d"))"; done
+        if [ $DRY = 1 ]; then DATA=keep
+        elif ask "¿Borrarlos también? No se pueden recuperar." n; then DATA=purge
+        else DATA=keep; fi
+    fi
+    [ $DATA = ask ] && DATA=keep
+fi
+
+# ---------------------------------------------------------------- permisos
+if [ -n "$INSTALLED" ] && [ $DRY = 0 ] && [ "$(id -u)" != 0 ]; then
+    need=0
+    for p in "$PREFIX/bin" "$S"; do [ -e "$p" ] && [ ! -w "$p" ] && need=1; done
+    if [ $need = 1 ]; then
+        command -v sudo >/dev/null 2>&1 || die "no hay permiso para escribir en $PREFIX: correlo como root"
+        say "Hace falta permiso de administrador para $PREFIX."
+        case $DATA in purge) M=--purge ;; *) M=--keep-data ;; esac
+        exec sudo sh "$0" --reexec --prefix "$PREFIX" $M
     fi
 fi
+
+# ---------------------------------------------------------------- borrar
+KEEPDATA=0
+if [ $DATA != purge ] && same_dir "$S/$APP" "$UDATA"; then KEEPDATA=1; fi
+if [ -n "$INSTALLED" ]; then
+    say ""
+    printf '%s' "$INSTALLED" | while read -r p; do
+        if [ "$p" = "$S/$APP" ] && [ $KEEPDATA = 1 ]; then
+            say "  queda $p: es también la carpeta de tus archivos (se borra con --purge)"
+            continue
+        fi
+        rm_path "$p"
+    done
+    # las carpetas vacías que dejó; con un PREFIX del sistema nunca PREFIX, bin ni share
+    case $PREFIX in "$UHOME"/*) HOMEPFX=1 ;; *) HOMEPFX=0 ;; esac
+    if [ $DRY = 0 ]; then
+        for d in "$S"/icons/hicolor/*/apps; do rmdir "$d" "$(dirname "$d")" 2>/dev/null; done
+        for d in "$S"/locale/*/LC_MESSAGES; do rmdir "$d" "$(dirname "$d")" 2>/dev/null; done
+        rmdir "$S/icons/hicolor" "$S/icons" "$S/locale" "$S/doc" 2>/dev/null
+        if [ -f "$S/applications/mimeinfo.cache" ] && [ "$(ls -A "$S/applications")" = mimeinfo.cache ]; then
+            rm -f "$S/applications/mimeinfo.cache"
+        fi
+        rmdir "$S/applications" 2>/dev/null
+        [ $HOMEPFX = 1 ] && rmdir "$PREFIX/bin" "$S" "$PREFIX" 2>/dev/null
+        # la base de los .desktop se rehace solo si ya existía
+        if command -v update-desktop-database >/dev/null 2>&1 && [ -f "$S/applications/mimeinfo.cache" ]; then
+            update-desktop-database -q "$S/applications" 2>/dev/null
+        fi
+        H=$S/icons/hicolor
+        if command -v gtk-update-icon-cache >/dev/null 2>&1 && { [ -f "$H/index.theme" ] || [ -f "$H/icon-theme.cache" ]; }; then
+            gtk-update-icon-cache -q -f -t "$H" 2>/dev/null
+        fi
+    fi
+fi
+
+if [ $DATA = purge ]; then
+    say ""
+    rm_path "$UDATA"; rm_path "$UCONF"; rm_path "$UCACHE"
+    [ $DRY = 0 ] && rmdir "$(dirname "$UCACHE")" 2>/dev/null
+fi
+
+say ""
+if [ $DRY = 1 ]; then say "Prueba terminada: no se borró nada."; else say "Listo."; fi
+[ $DATA != purge ] && [ -n "$MINE" ] && say "Quedan tus archivos de $NAME (se borran con ./uninstall.sh --purge)."
+[ -e "$SHARED" ] && say "Lo compartido con las demás apps ($SHARED: idioma y perfil del observador) no se toca;
+se ofrece borrarlo al desinstalar la suite entera (observatorium/uninstall.sh)."
 exit 0
