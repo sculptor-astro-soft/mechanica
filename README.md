@@ -145,6 +145,23 @@ msgfmt --version                      # viene con gettext
 
 Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
+### Desinstalar
+
+```sh
+./uninstall.sh                              # desde las fuentes
+/usr/local/share/mechanica/uninstall.sh     # o la copia que deja make install
+```
+
+Busca dónde está instalado (o `--prefix=DIR`), muestra lo que va a borrar y pide confirmación: el programa, sus
+datos (efemérides, catálogo, fuentes), las traducciones, el ícono, la entrada del menú y la documentación. Si el
+`PREFIX` no se puede escribir, usa `sudo`. Después pregunta si se borran también **tus archivos**: las preferencias
+(`~/.config/mechanica`) y las integraciones guardadas (`~/.local/share/mechanica`), con cuántas hay y cuánto ocupan.
+`--purge` los borra sin preguntar, `--keep-data` los conserva y `-y` no pide confirmación para el programa. El
+idioma de la suite (`~/.config/sculptor-astro-soft`) no se toca, porque lo usan las demás apps. Si hay una
+integración en curso, el script se detiene sin borrar nada.
+
+`make uninstall` borra lo mismo sin preguntar y sin tocar tus archivos.
+
 ## Uso
 
 ### Línea de comandos
