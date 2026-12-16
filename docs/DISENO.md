@@ -187,7 +187,7 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
 - **Abajo:** el avance (año alcanzado, tiempo restante, encuentros, choques y eyecciones hasta el momento), con pausa y detener.
 
 ### Arquitectura
-- **`core/` sin GTK:** el motor portado, más JSON y CSV. Es el mismo estilo de `core/` que comparten Photometria, Astrographia y Heliographia.
+- **`core/` sin GTK:** el motor portado, más JSON y CSV. Es el mismo estilo de `core/` que comparten Photometria, Astrometria y Heliographia.
 - **Las integraciones corren en un proceso aparte**, `mechanica --run integración.json`:
   - La ventana sigue respondiendo y se puede cerrar sin cortar una integración larga.
   - Lo mismo sirve como **línea de comandos** para lotes y para correr en un servidor sin pantalla.
@@ -199,7 +199,7 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
 - **Exportar:** CSV de los elementos, PNG de las gráficas, y los **dos PDF** de la familia. Uno para imprimir (blanco, poca tinta) y una infografía (azul noche y dorado). Se hacen con la superficie PDF de Cairo.
 
 ### Relación con las otras apps
-- **Desde Astrographia:** la órbita que Astrographia determina (Väisälä o Gauss) se abre en Mechanica para integrarla hacia adelante o hacia atrás. Hay que acordar un formato de órbita común, que puede ser el JSON del SBDB.
+- **Desde Astrometria:** la órbita que Astrometria determina (Väisälä o Gauss) se abre en Mechanica para integrarla hacia adelante o hacia atrás. Hay que acordar un formato de órbita común, que puede ser el JSON del SBDB.
 - **Hacia Ephemerides:** Mechanica no hace efemérides de observación. Ephemerides puede pedirle una posición integrada, más adelante.
 
 ### Ideas para la investigación del usuario (más adelante; preguntar)
@@ -229,7 +229,7 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
 - **0.2 (integradores):** Wisdom–Holman, híbrido tipo EVORB, RMVS3 y el cambio de Mercury, para 10⁵–10⁶ años
   (adelantado desde la 0.4).
 - **0.3:** la estimación previa del tiempo (el sistema rotante se adelantó a la 0.1).
-- **0.5:** DE440 en 1550–2650, plano b, importar órbitas de Astrographia.
+- **0.5:** DE440 en 1550–2650, plano b, importar órbitas de Astrometria.
 - **Después:** familias enteras en una integración, criterios D, fragmentación y catálogo de elementos.
 
 ## 5. Pendiente de decidir
