@@ -63,7 +63,7 @@ Repo: `sculptor-astro-soft/mechanica` (público). Descripción:
 El detalle está en el doc del proyecto **`claude/familia-escritorio-diseno.md`**. Lo esencial:
 
 - **C (gnu99) + GTK 2.24 + Cairo + Pango**, libm. Sin GTK3. Para la red se usan **curl o wget externos** (`g_spawn_async`).
-- Tiene que correr en **Slackware 15.0** (también 32 bits) con **4 GB de RAM**, y también en Debian/Ubuntu. También compila en **FreeBSD** (y GhostBSD) con `gmake`: `tools/sas-bsd.mk` (copia de `observatorium/bsd/sas-bsd.mk`, igual en todas) agrega `LOCALBASE` para gettext; el gráfico del procesador lee `kern.cp_times` en lugar de `/proc/stat`. NetBSD y OpenBSD, a futuro.
+- Tiene que correr en **Slackware 15.0** (también 32 bits) con **4 GB de RAM**, y también en Debian/Ubuntu. También compila en **FreeBSD** (y GhostBSD) con `gmake`: `tools/sas-bsd.mk` (copia de `observatorium/bsd/sas-bsd.mk`, igual en todas) agrega `LOCALBASE` para gettext; el gráfico del procesador lee `kern.cp_times` en lugar de `/proc/stat`. NetBSD y OpenBSD, a futuro. **Windows 7 en adelante:** la acción `windows` (`.github/workflows/windows.yml`) arma con cada push el zip (`observatorium/windows/make-app.sh`) y el instalador NSIS (`tools/windows-installer.{sh,nsi}`); lo de `main` queda en el release `windows-setup` con nombres fijos. El instalador de la suite entera lo arma observatorium.
   - Compilar con `-D_FILE_OFFSET_BITS=64`.
   - `make install` sin `install -D`.
   - La carpeta de datos también se busca por `/proc/curproc/exe`.

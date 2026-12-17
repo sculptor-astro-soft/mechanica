@@ -1,0 +1,92 @@
+# Windows: con cada push arma el zip portable y el instalador (Windows 7 en adelante, 32 bits) con la pila GTK2 de
+# observatorium/windows, y corre las pruebas del núcleo. Quedan como artefacto de la ejecución; lo que entra a main
+# reemplaza además los archivos del release «windows-setup», con nombres fijos para que el enlace de descarga no cambie:
+#   https://github.com/sculptor-astro-soft/mechanica/releases/download/windows-setup/mechanica-win7-i686-setup.exe
+#   https://github.com/sculptor-astro-soft/mechanica/releases/download/windows-setup/mechanica-win7-i686.zip
+name: windows
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: mechanica
+      - uses: actions/checkout@v4
+        with:
+          repository: sculptor-astro-soft/observatorium
+          path: observatorium
+
+      - name: Herramientas
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
+            libtool gettext autopoint pkg-config zip nsis ca-certificates
+          pip install --break-system-packages meson ninja
+
+      # la pila tarda unos 8 minutos: se guarda mientras no cambien sus fuentes ni el script que la arma
+      - name: Pila GTK2 (caché)
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: observatorium/windows/build/i686/root
+          key: gtk2-win7-i686-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
+
+      - name: Pila GTK2 (compilar)
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: sh observatorium/windows/build-deps.sh
+
+      - name: Zip
+        run: sh observatorium/windows/make-app.sh mechanica "$GITHUB_WORKSPACE/mechanica"
+
+      - name: Instalador
+        run: sh mechanica/tools/windows-installer.sh observatorium/windows/build/i686/mechanica-win7-i686.zip out
+
+      - name: Pruebas con Wine
+        continue-on-error: true
+        run: |
+          sudo dpkg --add-architecture i386 && sudo apt-get update -q && sudo apt-get install -y -q wine32 wine
+          wine mechanica/build-win/tests/test_core.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mechanica-windows
+          path: |
+            out/*.exe
+            observatorium/windows/build/i686/mechanica-win7-i686.zip
+
+      - name: Release «windows-setup»
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cp out/*-setup.exe mechanica-win7-i686-setup.exe
+          cp observatorium/windows/build/i686/mechanica-win7-i686.zip mechanica-win7-i686.zip
+          SHORT=$(git -C mechanica rev-parse --short HEAD)
+          NOTES="Mechanica para Windows 7 en adelante (32 bits; anda también en los de 64), armado del commit $SHORT de main.
+
+          - **mechanica-win7-i686-setup.exe**: el instalador. Queda en «Archivos de programa\\Sculptor Observatorium», con el acceso en el menú Inicio (carpeta «Sculptor Observatorium») y el desinstalador en «Agregar o quitar programas».
+          - **mechanica-win7-i686.zip**: la versión portable, sin instalar: se descomprime y se abre bin\\mechanica.exe.
+
+          Se rehace solo con cada cambio en main."
+          git -C mechanica tag -f windows-setup
+          git -C mechanica push -f origin refs/tags/windows-setup
+          if gh release view windows-setup -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit windows-setup -R "$GITHUB_REPOSITORY" --notes "$NOTES" --prerelease
+          else
+            gh release create windows-setup -R "$GITHUB_REPOSITORY" --title "Windows (lo último de main)" --notes "$NOTES" --prerelease
+          fi
+          gh release upload windows-setup -R "$GITHUB_REPOSITORY" --clobber mechanica-win7-i686-setup.exe mechanica-win7-i686.zip
