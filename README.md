@@ -177,11 +177,13 @@ lo instalado.
 
 Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es de 32 bits y anda también en los de 64.
 
-- **Instalador:** [mechanica-win7-i686-setup.exe](https://github.com/sculptor-astro-soft/mechanica/releases/download/windows-setup/mechanica-win7-i686-setup.exe).
-  Instala en «Archivos de programa\Sculptor Observatorium\Mechanica», con el acceso en el menú Inicio (carpeta
-  «Sculptor Observatorium») y, si se elige, en el escritorio. En español, inglés, francés o portugués.
-- **Portable:** [mechanica-win7-i686.zip](https://github.com/sculptor-astro-soft/mechanica/releases/download/windows-setup/mechanica-win7-i686.zip).
-  Se descomprime en cualquier carpeta y se abre `bin\mechanica.exe`; no instala nada.
+Se bajan de la release [`windows`](https://github.com/sculptor-astro-soft/mechanica/releases/tag/windows):
+
+- **Instalador:** `mechanica-win7-setup.exe`. Instala en «Archivos de programa\Sculptor Observatorium\Mechanica», con
+  el acceso en el menú Inicio (carpeta «Sculptor Observatorium») y, si se elige, en el escritorio. En español,
+  inglés, francés o portugués.
+- **Portable:** `mechanica-win7-i686.zip`. Se descomprime en cualquier carpeta y se abre `bin\mechanica.exe`; no
+  instala nada.
 
 Los dos traen todo lo que hace falta: GTK 2, las fuentes y `curl.exe` para bajar las órbitas del JPL (Windows 7 no
 lo trae). Se rehacen solos con cada cambio en `main` (la acción `windows` de GitHub), así que siempre son lo último;

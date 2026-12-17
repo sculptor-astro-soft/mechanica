@@ -22,7 +22,7 @@ SetCompressor /SOLID lzma
 !endif
 !define SUITE "Sculptor Observatorium"
 !define PUBLISHER "Sculptor Astro Soft"
-!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\sculptor-${APP}"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SUITE} ${NAME}"
 
 Name "${NAME}"
 Caption "${NAME} ${VERSION} — ${SUITE}"
@@ -96,7 +96,7 @@ Section "!$(SecApp)" SEC_APP
   CreateDirectory "$SMPROGRAMS\${SUITE}"
   CreateShortcut "$SMPROGRAMS\${SUITE}\${NAME}.lnk" "$INSTDIR\bin\${APP}.exe" "" "$INSTDIR\bin\${APP}.exe" 0
   ; «Agregar o quitar programas»
-  WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "${NAME} (${SUITE})"
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "${NAME}"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "${PUBLISHER}"
   WriteRegStr HKLM "${UNINST_KEY}" "URLInfoAbout" "https://sculptor-astro.net/escritorio/${APP}.html"
