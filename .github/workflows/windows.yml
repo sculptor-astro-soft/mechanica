@@ -57,11 +57,13 @@ jobs:
       - name: Instalador
         run: sh mechanica/tools/windows-installer.sh observatorium/windows/build/i686/mechanica-win7-i686.zip out
 
+      # las pruebas del núcleo compiladas para Windows, corridas con Wine (desde la carpeta de la app: leen data/)
       - name: Pruebas con Wine
-        continue-on-error: true
+        working-directory: mechanica
         run: |
           sudo dpkg --add-architecture i386 && sudo apt-get update -q && sudo apt-get install -y -q wine32 wine
-          wine mechanica/build-win/tests/test_core.exe
+          wine build-win/tests/test_core.exe 2>/dev/null | tee /tmp/pruebas.txt
+          grep -q " 0 fallas" /tmp/pruebas.txt
 
       - uses: actions/upload-artifact@v4
         with:
