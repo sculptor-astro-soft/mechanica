@@ -23,6 +23,10 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
+#ifdef _WIN32
+#include <windows.h>               /* GetProcessId */
+#endif
 
 enum { OBJ_COL_TEXT, OBJ_COL_N };
 enum { RUN_TEXT, RUN_DIR, RUN_N };
@@ -493,7 +497,19 @@ static void on_child_exit(GPid pid, gint status, gpointer data)
     rp_select_run(a, a->run_dir);
 }
 
+#ifndef _WIN32
 static void lower_priority(gpointer data) { (void)data; setpriority(PRIO_PROCESS, 0, 10); }
+#else
+/* Windows no tiene señales: la ventana le avisa a la integración con archivos en su carpeta («pause», «stop»),
+ * que el proceso que integra mira dos veces por segundo (cli.c). */
+static void flag_file(const char *dir, const char *name, int on)
+{
+    char *p = g_build_filename(dir, name, NULL);
+    if (on) g_file_set_contents(p, "", 0, NULL);
+    else g_remove(p);
+    g_free(p);
+}
+#endif
 
 /* El número de la próxima «Integración N»: uno más que las corridas que hay (o que el mayor N usado). */
 static int next_run_number(void)
@@ -550,14 +566,27 @@ void rp_start(App *a)
     }
     mc_run_config_free(&c);
     char exe[1024];
+#ifdef _WIN32
+    ssize_t n = -1;                     /* Windows: «mechanica», que sas_spawn_bg busca junto al programa */
+#else
     ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
     if (n <= 0) n = readlink("/proc/curproc/exe", exe, sizeof exe - 1);
+#endif
     if (n <= 0) snprintf(exe, sizeof exe, "mechanica"); else exe[n] = 0;
     char *argv[] = { exe, "--run", rj, "--data", (char *)mc_data_dir(), NULL };
     GError *err = NULL;
     GPid pid;
-    if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDOUT_TO_DEV_NULL, lower_priority, NULL, &pid,
-                       &err)) {
+#ifdef _WIN32
+    /* sin ventana de consola y con prioridad baja; GPid es el HANDLE del proceso */
+    void *proc = NULL;
+    gboolean ok = sas_spawn_bg(argv, 1, &proc) == 0;
+    pid = proc;
+    if (!ok) err = g_error_new_literal(G_SPAWN_ERROR, G_SPAWN_ERROR_FAILED, exe);
+#else
+    gboolean ok = g_spawn_async(NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDOUT_TO_DEV_NULL, lower_priority,
+                                NULL, &pid, &err);
+#endif
+    if (!ok) {
         mc_message(a, GTK_MESSAGE_WARNING, _("No se pudo lanzar la integración:\n%s"), err->message);
         g_error_free(err);
     } else {
@@ -567,7 +596,11 @@ void rp_start(App *a)
         g_child_watch_add(pid, on_child_exit, a);
         a->timer = g_timeout_add(1000, on_tick, a);
         gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(a->progress), 0);
+#ifdef _WIN32
+        app_status(a, _("Integrando en %s (proceso %d)"), dir, (int)GetProcessId(pid));
+#else
         app_status(a, _("Integrando en %s (proceso %d)"), dir, (int)pid);
+#endif
         gtk_entry_set_text(GTK_ENTRY(a->title_entry), "");
         rp_fill_runs(a);
         on_tick(a);
@@ -581,7 +614,11 @@ void rp_pause(App *a)
 {
     if (!a->child) return;
     a->child_paused = !a->child_paused;
+#ifdef _WIN32
+    flag_file(a->run_dir, "pause", a->child_paused);
+#else
     kill(a->child, a->child_paused ? SIGSTOP : SIGCONT);
+#endif
     app_status(a, a->child_paused ? _("Integración en pausa") : _("Integración reanudada"));
     on_tick(a);
 }
@@ -589,15 +626,24 @@ void rp_pause(App *a)
 void rp_stop(App *a)
 {
     if (!a->child) return;
+#ifdef _WIN32
+    if (a->child_paused) { flag_file(a->run_dir, "pause", 0); a->child_paused = 0; }
+    flag_file(a->run_dir, "stop", 1);
+#else
     if (a->child_paused) { kill(a->child, SIGCONT); a->child_paused = 0; }
     kill(a->child, SIGTERM);
+#endif
     app_status(a, _("Deteniendo la integración…"));
 }
 
 void rp_quit(App *a)
 {
     /* La corrida en curso sigue sola; si estaba en pausa, se la reanuda para que no quede detenida. */
+#ifdef _WIN32
+    if (a->child && a->child_paused) flag_file(a->run_dir, "pause", 0);
+#else
     if (a->child && a->child_paused) kill(a->child, SIGCONT);
+#endif
 }
 
 /* ------------------------------------------------------------------ la lista de corridas */
@@ -618,7 +664,7 @@ static double dir_bytes(const char *dir)
     const char *n;
     while ((n = g_dir_read_name(d))) {
         char *f = g_build_filename(dir, n, NULL);
-        struct stat st;
+        GStatBuf st;
         if (g_stat(f, &st) == 0 && S_ISREG(st.st_mode)) total += (double)st.st_size;
         g_free(f);
     }
@@ -629,7 +675,7 @@ static double dir_bytes(const char *dir)
 /* El proceso que integra esa carpeta, si sigue vivo (0 si no). */
 static pid_t running_pid(App *a, const char *dir)
 {
-    if (a->child && !strcmp(a->run_dir, dir)) return a->child;
+    if (a->child && !strcmp(a->run_dir, dir)) return 1;     /* (en Windows, a->child es un HANDLE) */
     GHashTable *kv = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
     read_status(dir, kv);
     char *sp = g_build_filename(dir, "summary.json", NULL);
@@ -637,7 +683,7 @@ static pid_t running_pid(App *a, const char *dir)
     g_free(sp);
     pid_t pid = (pid_t)kv_num(kv, "pid", 0);
     g_hash_table_destroy(kv);
-    return !done && pid > 0 && kill(pid, 0) == 0 ? pid : 0;
+    return !done && pid > 0 && sas_pid_alive(pid) ? pid : 0;
 }
 
 /* Un texto corto del estado de una corrida: en curso, terminada, con choques… */

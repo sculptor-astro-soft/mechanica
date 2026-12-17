@@ -1,5 +1,6 @@
 /* Mechanica — la actividad del procesador en el último minuto (de /proc/stat, una muestra por segundo): el uso total
- * como área y, a la derecha, una barra por núcleo. En los sistemas sin /proc/stat queda vacía.
+ * como área y, a la derecha, una barra por núcleo. En Windows, solo el uso total. En los sistemas sin /proc/stat
+ * (y sin Windows) queda vacía.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "app.h"
 #include "draw.h"
@@ -9,6 +10,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #define HIST 60
 #define MAXCPU 64
@@ -20,6 +24,21 @@ typedef struct {
     int n, ncpu, have;
 } Cpu;
 
+#ifdef _WIN32
+/* Windows: el uso total con GetSystemTimes, en el slot 0 y como si fuera un solo núcleo (por núcleo haría
+ * falta una función no documentada). */
+static int read_stat(unsigned long long *busy, unsigned long long *total)
+{
+    FILETIME fi, fk, fu;
+    if (!GetSystemTimes(&fi, &fk, &fu)) return -1;
+    unsigned long long idle = ((unsigned long long)fi.dwHighDateTime << 32) | fi.dwLowDateTime;
+    unsigned long long kern = ((unsigned long long)fk.dwHighDateTime << 32) | fk.dwLowDateTime;   /* con lo ocioso */
+    unsigned long long user = ((unsigned long long)fu.dwHighDateTime << 32) | fu.dwLowDateTime;
+    total[0] = total[1] = kern + user;
+    busy[0] = busy[1] = kern + user - idle;
+    return 1;
+}
+#else
 /* Lee las líneas «cpu» (slot 0) y «cpuN» (slot N + 1); devuelve cuántos núcleos. */
 static int read_stat(unsigned long long *busy, unsigned long long *total)
 {
@@ -46,6 +65,7 @@ static int read_stat(unsigned long long *busy, unsigned long long *total)
     fclose(f);
     return n;
 }
+#endif
 
 static gboolean tick(gpointer data)
 {
