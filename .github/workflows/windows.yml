@@ -33,7 +33,10 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
-            libtool gettext autopoint pkg-config zip nsis ca-certificates
+            libtool gettext autopoint pkg-config zip nsis ca-certificates \
+            libglib2.0-dev-bin libgdk-pixbuf2.0-bin gtk-update-icon-cache bison
+          # las herramientas nativas de GLib y gdk-pixbuf (glib-mkenums, glib-genmarshal, gdk-pixbuf-csource…)
+          # que usa la compilación cruzada; el README de observatorium/windows no las nombra
           pip install --break-system-packages meson ninja
 
       # la pila tarda unos 8 minutos: se guarda mientras no cambien sus fuentes ni el script que la arma
