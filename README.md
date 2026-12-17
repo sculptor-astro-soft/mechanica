@@ -1,9 +1,11 @@
 # Mechanica
 
+<img src="docs/banner.png" alt="Mechanica: la pantalla con la que arranca" width="600">
+
 *Orbits, integrated over the ages*
 
-**Mechanica** es la app de mecánica celeste para el escritorio (Linux, otros Unix y Windows): integración numérica de 2, 3 y N
-cuerpos (asteroides, cometas y planetas) con clones sacados de la covarianza del JPL, encuentros cercanos y
+**Mechanica** es la app de mecánica celeste para el escritorio (GNU/Linux, BSD y Windows): integración numérica de 2,
+3 y N cuerpos (asteroides, cometas y planetas) con clones sacados de la covarianza del JPL, encuentros cercanos y
 resonancias. Es una herramienta teórica: integra y analiza; las efemérides de la noche, los eclipses y las
 ocultaciones van en **Ephemerides**.
 
@@ -95,85 +97,13 @@ La hoja de ruta completa está en [`docs/DISENO.md`](docs/DISENO.md).
 
 ## Instalar
 
-### Con la suite
+| Sistema | Cómo |
+|---|---|
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/mechanica/releases/download/windows/mechanica-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh mechanica`) o [compilando](#gnulinux) |
+| **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
-Mechanica se puede instalar sola o junto con las demás apps con el instalador de
-[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
-
-```sh
-git clone https://github.com/sculptor-astro-soft/observatorium.git
-cd observatorium
-./install.sh mechanica          # solo Mechanica; sin nombres, todas las apps
-```
-
-### Compilar desde el código
-
-```sh
-make            # el programa
-make test       # las pruebas del núcleo, sin GTK
-make asan       # las mismas con AddressSanitizer y UBSan
-make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
-```
-
-Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99.
-`curl` (o `wget`) baja las órbitas del JPL; el catálogo del MPC viene con el programa, en `data/catalog/`.
-
-**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
-
-**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
-
-```sh
-sudo apt install build-essential pkg-config libgtk2.0-dev gettext git curl
-git clone https://github.com/sculptor-astro-soft/mechanica.git
-cd mechanica
-make
-make test
-sudo make install          # o ./mechanica sin instalar
-```
-
-**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl`
-
-**FreeBSD** (y GhostBSD), con GNU make:
-
-```sh
-pkg install gtk2 pkgconf gettext-tools gmake git curl
-gmake
-gmake test
-gmake install              # en /usr/local
-```
-
-**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
-Makefile usa `$(shell …)`).
-
-**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
-
-```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
-```
-
-Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
-
-### Desinstalar
-
-```sh
-./uninstall.sh                                   # desde el código fuente
-/usr/local/share/mechanica/uninstall.sh      # sin el código: make install deja una copia
-```
-
-Borra **solo Mechanica**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
-Después **pregunta si se borran también tus archivos de Mechanica** (`~/.local/share/mechanica`, `~/.config/mechanica`,
-`~/.cache/mechanica`); por omisión se conservan. Si hace falta, pide `sudo` (o `doas`) solo; los archivos que borra son los del
-usuario que lo llamó.
-
-**Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
-observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `observatorium/uninstall.sh`.
-
-Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
-también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
-lo instalado.
-
-### Windows
+### Windows 7, 8, 8.1, 10 y 11
 
 Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es de 32 bits y anda también en los de 64.
 
@@ -204,6 +134,105 @@ sh tools/windows-installer.sh ZIP                   # en mechanica: el instalado
 ```
 
 `make windows WINROOT=…` compila solo el programa y las pruebas (`build-win/`).
+
+Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
+[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
+
+### Con la suite
+
+Mechanica se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh mechanica          # solo Mechanica; sin nombres, todas las apps
+```
+
+### Compilar desde el código
+
+```sh
+make            # el programa
+make test       # las pruebas del núcleo, sin GTK
+make asan       # las mismas con AddressSanitizer y UBSan
+make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
+```
+
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99.
+`curl` (o `wget`) baja las órbitas del JPL; el catálogo del MPC viene con el programa, en `data/catalog/`.
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+#### GNU/Linux
+
+**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
+
+**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git curl
+git clone https://github.com/sculptor-astro-soft/mechanica.git
+cd mechanica
+make
+make test
+sudo make install          # o ./mechanica sin instalar
+```
+
+**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl`
+
+#### BSD
+
+**FreeBSD** (y GhostBSD), con GNU make:
+
+```sh
+pkg install gtk2 pkgconf gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/mechanica.git
+cd mechanica
+gmake
+gmake test
+gmake install              # en /usr/local
+```
+
+**NetBSD**, con los paquetes de pkgsrc (`pkgin`) y GNU make. GTK y gettext quedan en `/usr/pkg`, y el
+Makefile los busca ahí solo:
+
+```sh
+pkgin install gtk2+ pkg-config gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/mechanica.git
+cd mechanica
+gmake
+gmake test
+gmake install              # en /usr/local, como root (su, sudo o doas)
+```
+
+**OpenBSD y DragonFly:** lo mismo, con GTK 2 de sus paquetes (en OpenBSD, `pkg_add gtk+2 gettext-tools gmake git`) y
+`gmake`.
+
+### Desinstalar
+
+```sh
+./uninstall.sh                                   # desde el código fuente
+/usr/local/share/mechanica/uninstall.sh      # sin el código: make install deja una copia
+```
+
+Borra **solo Mechanica**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
+Después **pregunta si se borran también tus archivos de Mechanica** (`~/.local/share/mechanica`, `~/.config/mechanica`,
+`~/.cache/mechanica`); por omisión se conservan. Si hace falta, pide `sudo` (o `doas`) solo; los archivos que borra son los del
+usuario que lo llamó.
+
+**Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
+observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `observatorium/uninstall.sh`.
+
+Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
+también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
+lo instalado.
 
 ## Uso
 
