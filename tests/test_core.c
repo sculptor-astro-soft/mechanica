@@ -113,6 +113,40 @@ static void ias15_two_body(void)
     mc_ias_free(ias);
 }
 
+/* Un sobrevuelo a 2.6e-4 au de la Tierra (Apophis en 2029), con la Tierra a 1 au del origen: las posiciones llevan el
+ * redondeo de 1 au. Con el criterio original de IAS15 (|b₇| sobre |a|) el error estimado no bajaba al achicar el paso y
+ * se iba al mínimo: 385 000 pasos. Con el de Pham, Rein & Spiegel (2024), un centenar, y el mismo resultado que con
+ * una tolerancia mil veces más fina. */
+static void flyby_force(void *ctx, double t, double off, const double *x, const double *v, double *a)
+{
+    (void)ctx; (void)v;
+    double T = t + off, gme = 8.887692445125634e-10;
+    double dx = x[0] - 1.0, dy = x[1] - 0.0172 * T, dz = x[2], r2 = dx * dx + dy * dy + dz * dz, k = gme / (r2 * sqrt(r2));
+    double R = sqrt(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]), ks = MC_GM_SUN / (R * R * R);
+    a[0] = -k * dx - ks * x[0]; a[1] = -k * dy - ks * x[1]; a[2] = -k * dz - ks * x[2];
+}
+
+static void ias15_close_flyby(void)
+{
+    double vrel = 7.0 / MC_AU_KM * 86400, b = 2.6e-4, out[2][3];
+    long steps[2];
+    for (int pass = 0; pass < 2; pass++) {
+        double x[3] = { 1.0 + b, -vrel - 0.0172, 0 }, v[3] = { 0, 0.0172 + vrel, 0 };
+        McIas15 *s = mc_ias_new(3, flyby_force, NULL, pass ? 1e-12 : 1e-9);
+        s->max_dt = 1.366;
+        s->min_dt = 1e-7;
+        mc_ias_init(s, -1.0, x, v, 0.01);
+        while (1.0 - mc_ias_time(s) > 1e-12) mc_ias_step(s, 1.0 - mc_ias_time(s));
+        for (int j = 0; j < 3; j++) out[pass][j] = s->x[j];
+        steps[pass] = s->steps;
+        mc_ias_free(s);
+    }
+    double d = sqrt(pow(out[0][0] - out[1][0], 2) + pow(out[0][1] - out[1][1], 2) + pow(out[0][2] - out[1][2], 2));
+    printf("IAS15 sobrevuelo a 2.6e-4 au de la Tierra: %ld pasos (%ld con ε = 1e-12), Δx=%.1e au\n", steps[0], steps[1], d);
+    near("IAS15 sobrevuelo: pasos", steps[0] < 1000 ? 0 : (double)steps[0], 0, 0.5);
+    near("IAS15 sobrevuelo: posición (au)", d, 0, 1e-10);
+}
+
 static void planets_energy(void)
 {
     McPerturbers p = { MC_ALL_PLANETS, 0, 0 };
@@ -552,6 +586,7 @@ int main(void)
     snprintf(tmpdir, sizeof tmpdir, "/tmp/mechanica-test-%d", (int)getpid());
     mkdir(tmpdir, 0755);
     ias15_two_body();
+    ias15_close_flyby();
     planets_energy();
     mars_as_particle();
     clones_covariance();

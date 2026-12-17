@@ -159,6 +159,36 @@ static void iterate(McIas15 *s, double h)
     }
 }
 
+/* El paso siguiente con el criterio de Pham, Rein & Spiegel (2024), el de REBOUND desde 2024: con la aceleración a,
+ * el jerk j y el snap s de cada cuerpo al final del paso, τ² = 2|a|² / (|j|² + |a||s|), y el paso es
+ * (5040 ε)^(1/7) τ con el τ más corto. Las derivadas salen de los coeficientes b de orden bajo; el criterio original
+ * (|b₇| sobre |a|) amplifica el redondeo: en un encuentro cercano el error estimado no baja al achicar el paso y el
+ * paso se hundía hasta el mínimo (Apophis en 2029: cientos de miles de pasos de una centésima de segundo).
+ * Los grados de libertad van de a tres (x, y, z de cada cuerpo). */
+static double next_step(const McIas15 *s, double h)
+{
+    double min_t2 = INFINITY;
+    for (int i = 0; i + 2 < s->n3; i += 3) {
+        double y2 = 0, y3 = 0, y4 = 0;
+        for (int c = i; c < i + 3; c++) {
+            double a = s->a0[c], j = 0, sn = 0;
+            for (int k = 1; k <= 7; k++) {
+                double b = s->b[k - 1][c];
+                a += b;
+                j += k * b;
+                sn += k * (k - 1) * b;
+            }
+            y2 += a * a; y3 += j * j; y4 += sn * sn;
+        }
+        if (isnormal(y2)) {
+            double t2 = 2 * y2 / (y3 + sqrt(y2 * y4));
+            if (t2 < min_t2) min_t2 = t2;
+        }
+    }
+    if (!isfinite(min_t2)) return 4 * h;   /* sin fuerzas: que crezca */
+    return h * sqrt(min_t2) * pow(5040 * s->epsilon, 1.0 / 7.0);
+}
+
 double mc_ias_step(McIas15 *s, double limit)
 {
     double h = s->dt;
@@ -178,14 +208,7 @@ double mc_ias_step(McIas15 *s, double limit)
     for (;;) {
         to_g(s);
         iterate(s, h);
-        /* control del paso (el criterio original de IAS15: |b₇| sobre |a| en todo el sistema) */
-        double max_b = 0, max_a = 0;
-        for (int j = 0; j < s->n3; j++) {
-            if (fabs(s->b[6][j]) > max_b) max_b = fabs(s->b[6][j]);
-            if (fabs(s->f[j]) > max_a) max_a = fabs(s->f[j]);
-        }
-        double err = max_a > 0 ? max_b / max_a : 0;
-        double next = err > 0 ? fabs(h) * pow(s->epsilon / err, 1.0 / 7.0) : fabs(h) * 4;
+        double next = next_step(s, fabs(h));
         if (next < 0.25 * fabs(h) && fabs(h) > s->min_dt) {
             h = sgn(h) * fmax(next, s->min_dt);   /* rechazado: otra vez con el paso más corto */
             shortened = 0;
