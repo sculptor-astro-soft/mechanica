@@ -104,6 +104,10 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
 - **`Ias15.kt`:** IAS15 (Rein & Spiegel 2015).
   - Gauss–Radau de orden 15, predictor–corrector, paso adaptativo.
   - Tiempo como suma compensada de dos partes.
+  - **Paso (16-dic-2026):** criterio de Pham, Rein & Spiegel (2024), el de REBOUND desde 2024: τ² = 2|a|²/(|j|² + |a||s|)
+    por cuerpo, paso = (5040 ε)^(1/7) τ. El original (|b₇|/|a|) amplificaba el redondeo en los encuentros cercanos y el
+    paso se hundía al mínimo: un clon de Apophis en 2029 hacía 195 000 pasos de 1e-7 días. Orbit Lab (`Ias15.kt`)
+    tiene el mismo criterio viejo.
 - **`Planets.kt`:**
   - Sol y Mercurio a Neptuno como baricentros. La Tierra como baricentro Tierra–Luna, o la Tierra y la Luna por separado.
   - Masas DE440. Mercurio o Venus, si se dejan afuera, se suman al Sol.
@@ -111,6 +115,7 @@ El código está en `nbody-android`: `engine/` es Kotlin puro (unas 1.900 línea
   - Cada paso planetario guarda su polinomio: es la *salida densa* que leen las partículas.
 - **`Particle.kt`:**
   - Cada objeto y cada clon tiene su propio IAS15 que lee los planetas de esa salida densa, repartidos en hilos.
+    Cada hilo toma la próxima partícula libre (no una lista fija), porque un clon en un encuentro cuesta mucho más.
   - **El resultado no depende de la cantidad de hilos.**
 - **`Forces.kt`:**
   - 1PN del Sol (siempre).

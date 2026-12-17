@@ -62,19 +62,27 @@ static void poly(cairo_t *cr, const View *v, double (*pts)[3], int n)
     cairo_stroke(cr);
 }
 
+/* U+FE0E pide el glifo de texto y no el emoji en color (♈ es emoji por omisión en Linux). El Pango de GTK 2 para
+ * Windows no lo conoce y dibuja una caja con el código; allá no hay emoji en color, así que no hace falta. */
+#ifdef _WIN32
+#define TXT ""
+#else
+#define TXT "\uFE0E"
+#endif
+
 static const char *planet_symbol(McBodyId b)
 {
     switch (b) {
-    case MC_MERCURY: return "☿\uFE0E";
-    case MC_VENUS: return "♀\uFE0E";
-    case MC_EARTH: case MC_EMB: return "⊕\uFE0E";
-    case MC_MOON: return "☾\uFE0E";
-    case MC_MARS: return "♂\uFE0E";
-    case MC_JUPITER: return "♃\uFE0E";
-    case MC_SATURN: return "♄\uFE0E";
-    case MC_URANUS: return "♅\uFE0E";
-    case MC_NEPTUNE: return "♆\uFE0E";
-    default: return "☉\uFE0E";
+    case MC_MERCURY: return "☿" TXT;
+    case MC_VENUS: return "♀" TXT;
+    case MC_EARTH: case MC_EMB: return "⊕" TXT;
+    case MC_MOON: return "☾" TXT;
+    case MC_MARS: return "♂" TXT;
+    case MC_JUPITER: return "♃" TXT;
+    case MC_SATURN: return "♄" TXT;
+    case MC_URANUS: return "♅" TXT;
+    case MC_NEPTUNE: return "♆" TXT;
+    default: return "☉" TXT;
     }
 }
 
@@ -164,7 +172,7 @@ static gboolean on_orbit_expose(GtkWidget *w, GdkEventExpose *ev, Views *v)
     cairo_stroke(cr);
     cairo_set_dash(cr, NULL, 0, 0);
     dr_rgb(cr, DR_DIM, 0.9);
-    dr_text(cr, "Sans 8", "♈︎", vx(&vw, xe) + 4, vy(&vw, xe) + 4, 0);
+    dr_text(cr, "Sans 8", "♈" TXT, vx(&vw, xe) + 4, vy(&vw, xe) + 4, 0);
     /* los planetas de la integración */
     for (int q = 0; q < r->npl; q++) {
         const RdPlanet *pl = &r->pl[q];
