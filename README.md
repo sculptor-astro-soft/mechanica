@@ -2,7 +2,7 @@
 
 *Orbits, integrated over the ages*
 
-**Mechanica** es la app de mecánica celeste para el escritorio (Linux y otros Unix): integración numérica de 2, 3 y N
+**Mechanica** es la app de mecánica celeste para el escritorio (Linux, otros Unix y Windows): integración numérica de 2, 3 y N
 cuerpos (asteroides, cometas y planetas) con clones sacados de la covarianza del JPL, encuentros cercanos y
 resonancias. Es una herramienta teórica: integra y analiza; las efemérides de la noche, los eclipses y las
 ocultaciones van en **Ephemerides**.
@@ -173,6 +173,38 @@ Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--
 también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
 lo instalado.
 
+### Windows
+
+Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es de 32 bits y anda también en los de 64.
+
+Se bajan de la release [`windows`](https://github.com/sculptor-astro-soft/mechanica/releases/tag/windows):
+
+- **Instalador:** `mechanica-win7-setup.exe`. Instala en «Archivos de programa\Sculptor Observatorium\Mechanica», con
+  el acceso en el menú Inicio (carpeta «Sculptor Observatorium») y, si se elige, en el escritorio. En español,
+  inglés, francés o portugués.
+- **Portable:** `mechanica-win7-i686.zip`. Se descomprime en cualquier carpeta y se abre `bin\mechanica.exe`; no
+  instala nada.
+
+Los dos traen todo lo que hace falta: GTK 2, las fuentes y `curl.exe` para bajar las órbitas del JPL (Windows 7 no
+lo trae). Se rehacen solos con cada cambio en `main` (la acción `windows` de GitHub), así que siempre son lo último;
+la versión y el commit se ven en «Agregar o quitar programas». El instalador no está firmado: Windows avisa que el
+editor es desconocido.
+
+**Desinstalar:** desde «Agregar o quitar programas» («Aplicaciones» en Windows 10 y 11). Borra solo Mechanica y
+después **pregunta si se borran también tus archivos de Mechanica** (`%LOCALAPPDATA%\mechanica`: integraciones,
+preferencias y caché); por omisión se conservan. **Nunca toca lo que comparten todas las apps**
+(`%LOCALAPPDATA%\sculptor-astro-soft`).
+
+**Compilarlo:** se arma desde Linux, con MinGW-w64 y la pila de GTK 2 para Windows 7 de
+[observatorium/windows](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows):
+
+```sh
+sh windows/make-app.sh mechanica ../mechanica       # en observatorium: el zip (y antes, sh windows/build-deps.sh)
+sh tools/windows-installer.sh ZIP                   # en mechanica: el instalador (Debian/Ubuntu: apt install nsis)
+```
+
+`make windows WINROOT=…` compila solo el programa y las pruebas (`build-win/`).
+
 ## Uso
 
 ### Línea de comandos
@@ -212,7 +244,10 @@ mechanica carpeta                             # abre la ventana con esa integrac
 Los nombres de las columnas, las claves y los números de los archivos no se traducen. Los binarios son filas de
 `float64` (o el tiempo en `float64` y el resto en `float32`), con las columnas que dice `summary.json`.
 
-El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
+En Windows todo eso va en `%LOCALAPPDATA%\mechanica\` (`desktop.ini` y `runs\`).
+
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`
+(en Windows, `%LOCALAPPDATA%\sculptor-astro-soft\`).
 
 ## Créditos
 
