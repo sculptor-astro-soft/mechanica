@@ -28,6 +28,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../core/sas_compat.h"
 
 const int MC_PLANET_IDS[MC_NPLANETS] = { MC_MERCURY, MC_VENUS, MC_EARTH, MC_MARS, MC_JUPITER, MC_SATURN, MC_URANUS,
                                          MC_NEPTUNE };
@@ -122,7 +123,7 @@ static long dir_bytes(const char *dir)
     const char *n;
     while ((n = g_dir_read_name(d))) {
         char *f = g_build_filename(dir, n, NULL);
-        struct stat st;
+        GStatBuf st;
         if (g_stat(f, &st) == 0 && S_ISREG(st.st_mode)) total += (long)st.st_size;
         g_free(f);
     }
@@ -815,10 +816,12 @@ static void build(App *a)
 
 int main(int argc, char **argv)
 {
+    sas_crash_handler("mechanica"); /* Windows: si se cae, dice dónde */
+    sas_args_utf8(&argc, &argv);      /* Windows: los nombres de archivo con tildes, en UTF-8 */
     i18n_init(LOCALEDIR);
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--data")) mc_set_data_dir(argv[i + 1]);
-    if (mc_cli_wants(argc, argv)) return mc_cli_run(argc, argv);
+    if (mc_cli_wants(argc, argv)) { sas_attach_console(); return mc_cli_run(argc, argv); }
 
     App *a = g_new0(App, 1);
     a->preset = -1;

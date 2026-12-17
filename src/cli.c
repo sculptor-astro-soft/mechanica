@@ -104,6 +104,36 @@ static McRunControl control;
 
 static void on_signal(int sig) { (void)sig; control.cancelled = 1; }
 
+#ifdef _WIN32
+/* Windows no tiene SIGSTOP ni le manda SIGTERM a otro proceso: la ventana pide pausa o fin con archivos en la
+ * carpeta de la corrida («pause», «stop»; runpanel.c), que este hilo mira dos veces por segundo. */
+static const char *watch_dir;
+static volatile int watch_done;
+
+static int flag(const char *name, int remove_it)
+{
+    char *p = g_build_filename(watch_dir, name, NULL);
+    int on = g_file_test(p, G_FILE_TEST_EXISTS);
+    if (on && remove_it) g_remove(p);
+    g_free(p);
+    return on;
+}
+
+static gpointer watch_flags(gpointer data)
+{
+    (void)data;
+    flag("stop", 1);
+    flag("pause", 1);
+    while (!watch_done) {
+        if (flag("stop", 1)) control.cancelled = 1;
+        control.paused = flag("pause", 0);
+        g_usleep(500000);
+    }
+    flag("pause", 1);
+    return NULL;
+}
+#endif
+
 typedef struct { const char *dir; double last; int tty; } Prog;
 
 static void human_size(double b, char *out, size_t n)
@@ -207,7 +237,16 @@ static int run_config(McRunConfig *c, const char *dir)
     signal(SIGINT, on_signal);
     signal(SIGTERM, on_signal);
     Prog g = { dir, -10, isatty(2) };
+#ifdef _WIN32
+    watch_dir = dir;
+    watch_done = 0;
+    GThread *w = g_thread_new("flags", watch_flags, NULL);
+#endif
     int rc = mc_run(c, dir, &control, progress, &g, e, sizeof e);
+#ifdef _WIN32
+    watch_done = 1;
+    g_thread_join(w);
+#endif
     if (rc < 0) { fprintf(stderr, "mechanica: %s\n", e); return 1; }
     printf(rc == 1 ? _("Integración detenida; lo integrado quedó guardado.\n") : _("Listo.\n"));
     return rc == 1 ? 3 : 0;

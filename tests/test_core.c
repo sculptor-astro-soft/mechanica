@@ -17,6 +17,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
 
 static int fails, checks;
 
@@ -562,8 +563,6 @@ int main(void)
     resonance_synthetic();
     sbdb_parse();
     printf("%d comprobaciones, %d fallas\n", checks, fails);
-    char cmd[300];
-    snprintf(cmd, sizeof cmd, "rm -rf %s", tmpdir);
-    if (!fails && system(cmd) != 0) printf("no se pudo borrar %s\n", tmpdir);
+    if (!fails && sas_rmtree(tmpdir) != 0) printf("no se pudo borrar %s\n", tmpdir);
     return fails ? 1 : 0;
 }

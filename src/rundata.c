@@ -207,7 +207,7 @@ static double dir_bytes(const char *dir)
     const char *n;
     while ((n = g_dir_read_name(d))) {
         char *f = g_build_filename(dir, n, NULL);
-        struct stat st;
+        GStatBuf st;
         if (g_stat(f, &st) == 0 && S_ISREG(st.st_mode)) total += (double)st.st_size;
         g_free(f);
     }

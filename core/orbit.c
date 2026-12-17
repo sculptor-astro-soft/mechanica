@@ -11,6 +11,7 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 void mc_orbit_helio_state(const McOrbit *o, double s[6])
 {
@@ -404,6 +405,24 @@ char *mc_fetch(const char *url, char *err, int errlen)
         { "curl", "-sS", "-L", "--max-time", "60", "-A", "Mechanica (Sculptor Astro Soft)", NULL },
         { "wget", "-q", "-O", "-", "--timeout=60", "-U", "Mechanica (Sculptor Astro Soft)", NULL },
     };
+#ifdef _WIN32
+    /* Windows: sin fork; curl.exe va junto al programa, sin ventana */
+    for (int t = 0; t < 2; t++) {
+        const char *argv[10];
+        int k = 0;
+        for (; tools[t][k]; k++) argv[k] = tools[t][k];
+        argv[k++] = url;
+        argv[k] = NULL;
+        int code = -1;
+        size_t n = 0;
+        char *buf = sas_capture((char *const *)argv, &n, &code);
+        if (buf && code == 0 && n > 0) return buf;
+        free(buf);
+        if (code == 127) continue;
+        snprintf(err, (size_t)errlen, "%s terminó con error %d bajando %s", tools[t][0], code, url);
+        return NULL;
+    }
+#else
     for (int t = 0; t < 2; t++) {
         int fd[2];
         if (pipe(fd) < 0) break;
@@ -440,6 +459,7 @@ char *mc_fetch(const char *url, char *err, int errlen)
                  WIFEXITED(st) ? WEXITSTATUS(st) : -1, url);
         return NULL;
     }
+#endif
     snprintf(err, (size_t)errlen, "no se encontró curl ni wget para bajar %s", url);
     return NULL;
 }
