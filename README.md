@@ -133,6 +133,15 @@ sudo make install          # o ./mechanica sin instalar
 
 **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl`
 
+**FreeBSD** (y GhostBSD), con GNU make:
+
+```sh
+pkg install gtk2 pkgconf gettext-tools gmake git curl
+gmake
+gmake test
+gmake install              # en /usr/local
+```
+
 **Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
 Makefile usa `$(shell …)`).
 
@@ -154,7 +163,7 @@ Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
 Borra **solo Mechanica**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
 Después **pregunta si se borran también tus archivos de Mechanica** (`~/.local/share/mechanica`, `~/.config/mechanica`,
-`~/.cache/mechanica`); por omisión se conservan. Si hace falta, pide `sudo` solo; los archivos que borra son los del
+`~/.cache/mechanica`); por omisión se conservan. Si hace falta, pide `sudo` (o `doas`) solo; los archivos que borra son los del
 usuario que lo llamó.
 
 **Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
