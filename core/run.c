@@ -387,16 +387,23 @@ static int prepare(const McRunConfig *c, double jd0, Start **out, McRunControl *
 
 /* ------------------------------------------------------------------ hilos */
 
+/* Los hilos toman la próxima partícula libre (no una lista fija): un clon en pleno encuentro cuesta cientos de veces
+ * más que los otros, y con una lista fija un hilo terminaba y el otro seguía solo. */
 typedef struct {
     McParticle **ps;
-    int *active, nactive, group, groups;
+    int *active, nactive;
+    int *next;               /* la próxima partícula libre, compartida por los hilos del tramo */
     double t_end;
 } Job;
 
 static void *worker(void *arg)
 {
     Job *j = arg;
-    for (int k = j->group; k < j->nactive; k += j->groups) mc_particle_advance_to(j->ps[j->active[k]], j->t_end);
+    for (;;) {
+        int k = __sync_fetch_and_add(j->next, 1);
+        if (k >= j->nactive) break;
+        mc_particle_advance_to(j->ps[j->active[k]], j->t_end);
+    }
     return NULL;
 }
 
@@ -566,11 +573,9 @@ int mc_run(const McRunConfig *c, const char *dir, McRunControl *ctl, McProgressF
         int groups = threads < na ? threads : na;
         if (groups > 256) groups = 256;
         pthread_t th[256];
-        Job jobs[256];
-        for (int g = 0; g < groups; g++) {
-            jobs[g] = (Job){ ps, active, na, g, groups, tb };
-            pthread_create(&th[g], NULL, worker, &jobs[g]);
-        }
+        int next_free = 0;
+        Job job = { ps, active, na, &next_free, tb };
+        for (int g = 0; g < groups; g++) pthread_create(&th[g], NULL, worker, &job);
         /* ... mientras este hilo integra los planetas en el tramo siguiente */
         double tn = tb;
         if ((span - tb) * dir_sgn > 1e-9)

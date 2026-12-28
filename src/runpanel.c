@@ -995,6 +995,16 @@ static GtkWidget *tiny_button(const char *label, const char *tip)
     return b;
 }
 
+/* «Ahora»: la fecha juliana de este momento, en TDB como el resto (TT − UTC = 69,184 s desde 2017; TDB − TT no
+ * llega a 2 ms). */
+static void on_start_now(GtkButton *b, App *a)
+{
+    double jd = 2440587.5 + (g_get_real_time() / 1e6 + 69.184) / 86400.0;
+    char t[32];
+    g_ascii_formatd(t, sizeof t, "%.5f", jd);
+    gtk_entry_set_text(GTK_ENTRY(a->start_entry), t);
+}
+
 void rp_build_right(App *a)
 {
     a->sbdb = g_array_new(FALSE, TRUE, sizeof(McSbdbObject));
@@ -1156,6 +1166,9 @@ void rp_build_right(App *a)
                                                   "en otra época se integran antes hasta el comienzo, con los planetas"));
     g_signal_connect(a->start_entry, "changed", ch, a);
     gtk_box_pack_start(GTK_BOX(sh), a->start_entry, TRUE, TRUE, 0);
+    GtkWidget *now_b = tiny_button(_("Ahora"), _("La fecha juliana de este momento (TDB)"));
+    g_signal_connect(now_b, "clicked", G_CALLBACK(on_start_now), a);
+    gtk_box_pack_end(GTK_BOX(sh), now_b, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(ib), sh, FALSE, FALSE, 0);
     /* el integrador: solo el nombre; para qué sirve cada uno está en Ayuda → Referencias. Los simplécticos se ven
      * pero no se pueden elegir hasta la 0.2. */

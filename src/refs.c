@@ -33,8 +33,10 @@ static const Ref INTEGRATION[] = {
     { N_("IAS15"),
       N_("El integrador de todas las integraciones: Gauss–Radau de orden 15, predictor–corrector, con paso adaptativo elegido "
          "para que el error de truncamiento quede debajo del redondeo de la máquina. El tiempo se lleva como suma "
-         "compensada de dos números."),
+         "compensada de dos números. El paso se elige con el criterio de Pham, Rein y Spiegel (aceleración, jerk y "
+         "snap), que no se traba en los encuentros cercanos."),
       "Rein, H. & Spiegel, D. S. 2015, MNRAS 446, 1424\n"
+      "Pham, D., Rein, H. & Spiegel, D. S. 2024, Open J. Astrophys. 7, doi:10.21105/astro.2401.02849\n"
       "Everhart, E. 1985, in Dynamics of Comets (IAU Coll. 83), Reidel, 185\n"
       "Kahan, W. 1965, Comm. ACM 8, 40" },
     { N_("Planetas con salida densa"),
