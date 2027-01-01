@@ -99,15 +99,17 @@ La hoja de ruta completa está en [`docs/DISENO.md`](docs/DISENO.md).
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/mechanica/releases/download/windows/mechanica-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://sculptor-astro.net/escritorio/mechanica.html) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh mechanica`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es de 32 bits y anda también en los de 64.
-
-Se bajan de la release [`windows`](https://github.com/sculptor-astro-soft/mechanica/releases/tag/windows):
+El instalador y la versión portable para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11, de 32 bits; anda también en
+los de 64) se consiguen en la [página de Mechanica](https://sculptor-astro.net/escritorio/mechanica.html), junto con
+el instalador de toda la suite. Instala en `Archivos de programa\Sculptor Observatorium\Mechanica`, con acceso en el
+menú Inicio (carpeta «Sculptor Observatorium»), y se desinstala desde **Agregar o quitar programas**. Como no está
+firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
 
 - **Instalador:** `mechanica-win7-setup.exe`. Instala en «Archivos de programa\Sculptor Observatorium\Mechanica», con
   el acceso en el menú Inicio (carpeta «Sculptor Observatorium») y, si se elige, en el escritorio. En español,
@@ -116,9 +118,7 @@ Se bajan de la release [`windows`](https://github.com/sculptor-astro-soft/mechan
   instala nada.
 
 Los dos traen todo lo que hace falta: GTK 2, las fuentes y `curl.exe` para bajar las órbitas del JPL (Windows 7 no
-lo trae). Se rehacen solos con cada cambio en `main` (la acción `windows` de GitHub), así que siempre son lo último;
-la versión y el commit se ven en «Agregar o quitar programas». El instalador no está firmado: Windows avisa que el
-editor es desconocido.
+lo trae). La versión y el commit se ven en «Agregar o quitar programas».
 
 **Desinstalar:** desde «Agregar o quitar programas» («Aplicaciones» en Windows 10 y 11). Borra solo Mechanica y
 después **pregunta si se borran también tus archivos de Mechanica** (`%LOCALAPPDATA%\mechanica`: integraciones,
@@ -134,9 +134,6 @@ sh tools/windows-installer.sh ZIP                   # en mechanica: el instalado
 ```
 
 `make windows WINROOT=…` compila solo el programa y las pruebas (`build-win/`).
-
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
 
 ### Con la suite
 
