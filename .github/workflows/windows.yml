@@ -1,3 +1,9 @@
+# Desde enero de 2027 este archivo no publica nada: en este repo público solo compila, para comprobar que la
+# versión de Windows no se rompe, y no guarda artefactos. Los instaladores los arma y los guarda el repo privado
+# sculptor-astro-soft/windows-builds, que llama a este mismo archivo (workflow_call). No volver a agregar la
+# subida al release «windows» ni artefactos públicos. El Makefile y el script de NSIS siguen acá: son parte del
+# código fuente según la GPL.
+#
 # Windows: con cada push arma el zip portable y el instalador (Windows 7 en adelante, 32 bits) con la pila GTK2 de
 # observatorium/windows, y corre las pruebas del núcleo. Quedan como artefacto de la ejecución; lo que entra a main
 # reemplaza además los archivos del release «windows», con nombres fijos para que el enlace de descarga no cambie:
@@ -7,15 +13,16 @@
 name: windows
 
 on:
+  workflow_call:   # lo llama sculptor-astro-soft/windows-builds (privado), que guarda los instaladores
   push:
     branches: ["**"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: windows-${{ github.ref }}
+  group: windows-mechanica-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,6 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          repository: sculptor-astro-soft/mechanica
           path: mechanica
       - uses: actions/checkout@v4
         with:
@@ -67,32 +75,9 @@ jobs:
           grep -q " 0 fallas" /tmp/pruebas.txt
 
       - uses: actions/upload-artifact@v4
+        if: github.repository == 'sculptor-astro-soft/windows-builds'   # en el repo público no se guarda nada
         with:
           name: mechanica-windows
           path: |
             out/*.exe
             observatorium/windows/build/i686/mechanica-win7-i686.zip
-
-      - name: Release «windows»
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -e
-          cp out/*-setup.exe mechanica-win7-setup.exe
-          cp observatorium/windows/build/i686/mechanica-win7-i686.zip mechanica-win7-i686.zip
-          SHORT=$(git -C mechanica rev-parse --short HEAD)
-          NOTES="Mechanica para Windows 7 en adelante (32 bits; anda también en los de 64), armado del commit $SHORT de main.
-
-          - **mechanica-win7-setup.exe**: el instalador. Queda en «Archivos de programa\\Sculptor Observatorium», con el acceso en el menú Inicio (carpeta «Sculptor Observatorium») y el desinstalador en «Agregar o quitar programas».
-          - **mechanica-win7-i686.zip**: la versión portable, sin instalar: se descomprime y se abre bin\\mechanica.exe.
-
-          Se rehace solo con cada cambio en main."
-          git -C mechanica tag -f windows
-          git -C mechanica push -f origin refs/tags/windows
-          if gh release view windows -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit windows -R "$GITHUB_REPOSITORY" --notes "$NOTES" --prerelease
-          else
-            gh release create windows -R "$GITHUB_REPOSITORY" --title "Windows (lo último de main)" --notes "$NOTES" --prerelease
-          fi
-          gh release upload windows -R "$GITHUB_REPOSITORY" --clobber mechanica-win7-setup.exe mechanica-win7-i686.zip
