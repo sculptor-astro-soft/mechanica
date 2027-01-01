@@ -99,7 +99,7 @@ La hoja de ruta completa está en [`docs/DISENO.md`](docs/DISENO.md).
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/mechanica/releases/download/windows/mechanica-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | el instalador, desde la [página oficial](https://sculptor-astro.net/escritorio/mechanica.html), o [compilando](#windows-7-8-81-10-y-11) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh mechanica`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
@@ -107,7 +107,8 @@ La hoja de ruta completa está en [`docs/DISENO.md`](docs/DISENO.md).
 
 Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es de 32 bits y anda también en los de 64.
 
-Se bajan de la release [`windows`](https://github.com/sculptor-astro-soft/mechanica/releases/tag/windows):
+El instalador y la versión portable se obtienen desde la página oficial,
+[sculptor-astro.net/escritorio/mechanica.html](https://sculptor-astro.net/escritorio/mechanica.html):
 
 - **Instalador:** `mechanica-win7-setup.exe`. Instala en «Archivos de programa\Sculptor Observatorium\Mechanica», con
   el acceso en el menú Inicio (carpeta «Sculptor Observatorium») y, si se elige, en el escritorio. En español,
@@ -116,16 +117,16 @@ Se bajan de la release [`windows`](https://github.com/sculptor-astro-soft/mechan
   instala nada.
 
 Los dos traen todo lo que hace falta: GTK 2, las fuentes y `curl.exe` para bajar las órbitas del JPL (Windows 7 no
-lo trae). Se rehacen solos con cada cambio en `main` (la acción `windows` de GitHub), así que siempre son lo último;
-la versión y el commit se ven en «Agregar o quitar programas». El instalador no está firmado: Windows avisa que el
-editor es desconocido.
+lo trae). La versión y el commit se ven en «Agregar o quitar programas». El instalador no está firmado: Windows avisa
+que el editor es desconocido.
 
 **Desinstalar:** desde «Agregar o quitar programas» («Aplicaciones» en Windows 10 y 11). Borra solo Mechanica y
 después **pregunta si se borran también tus archivos de Mechanica** (`%LOCALAPPDATA%\mechanica`: integraciones,
 preferencias y caché); por omisión se conservan. **Nunca toca lo que comparten todas las apps**
 (`%LOCALAPPDATA%\sculptor-astro-soft`).
 
-**Compilarlo:** se arma desde Linux, con MinGW-w64 y la pila de GTK 2 para Windows 7 de
+**Compilarlo:** el código para armar el programa y el instalador está en este repo. Se arma desde Linux, con MinGW-w64
+y la pila de GTK 2 para Windows 7 de
 [observatorium/windows](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows):
 
 ```sh
@@ -133,10 +134,12 @@ sh windows/make-app.sh mechanica ../mechanica       # en observatorium: el zip (
 sh tools/windows-installer.sh ZIP                   # en mechanica: el instalador (Debian/Ubuntu: apt install nsis)
 ```
 
-`make windows WINROOT=…` compila solo el programa y las pruebas (`build-win/`).
+`make windows WINROOT=…` compila solo el programa y las pruebas (`build-win/`). La acción `windows` de GitHub hace todo
+eso con cada cambio y corre las pruebas con Wine, para comprobar que la compilación para Windows no se rompe; no
+publica el instalador.
 
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
+Para instalar varias apps de una vez está el instalador de toda la suite (se eligen cuáles), también desde
+[el sitio](https://sculptor-astro.net/escritorio/suite.html).
 
 ### Con la suite
 
