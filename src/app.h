@@ -67,6 +67,7 @@ typedef struct {
 void mc_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 void mc_prefs_dialog(App *a);
 void mc_keys_dialog(App *a);
+void mc_help_dialog(App *a);
 void mc_about_dialog(App *a);
 void mc_refs_dialog(App *a);              /* refs.c */
 

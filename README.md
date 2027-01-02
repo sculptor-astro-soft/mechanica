@@ -85,6 +85,7 @@ de cometas. Está escrita en C con GTK2 y Cairo.
   híbrido de Mercury ya se ven, y llegan en la 0.2.
 - Presentación, ícono, barra de herramientas, pantalla completa (P o F11), F1 con las teclas y los cuatro idiomas
   de la familia (Preferencias → Idioma). Sin visión nocturna: Mechanica no es observacional.
+- **Guía de uso** en el menú Ayuda, en los cuatro idiomas. El texto está en `docs/ayuda/` y entra en el programa al compilar (`tools/make_help.sh`).
 
 En la 0.2 vienen los
 **integradores simplécticos** para 10⁵–10⁶ años, escritos desde los artículos:

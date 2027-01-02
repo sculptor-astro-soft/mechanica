@@ -47,7 +47,7 @@ CORE = core/bodies.o core/kepler.o core/presets.o core/json.o core/ias15.o core/
        core/planets.o core/particle.o core/orbit.o core/run.o core/runfile.o core/resonance.o
 CORE += core/sas_compat.o
 
-SRC  = src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/sculptor_icons.o src/mc_icons.o src/i18n.o src/runpanel.o src/app.o \
+SRC  = src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/help.o src/sculptor_icons.o src/mc_icons.o src/i18n.o src/runpanel.o src/app.o \
        src/rundata.o src/draw.o src/catalog.o src/plotview.o src/orbitview.o src/rotview.o src/resview.o src/encview.o \
        src/views.o src/cpugraph.o src/refs.o
 
@@ -58,6 +58,12 @@ $(APP): $(CORE) $(SRC)
 
 core/%.o: core/%.c core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(I18N) -c -o $@ $<
+
+# La guía de uso (docs/ayuda/*.txt) va dentro del programa: ver src/help.h.
+src/help_text.h: docs/ayuda/*.txt tools/make_help.sh
+	sh tools/make_help.sh src/help_text.h
+
+src/dialogs.o: src/help_text.h
 
 src/%.o: src/%.c src/*.h core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations -DDATADIR='"$(DATADIR)"' $(I18N) $(GTK_CFLAGS) -c -o $@ $<
@@ -152,6 +158,8 @@ $(WB)/tests/test_core.exe: tests/test_core.c $(WCORE)
 $(WB)/core/%.o: core/%.c core/*.h
 	@mkdir -p $(dir $@)
 	$(WCC) $(WCFLAGS) -c -o $@ $<
+
+$(WB)/src/dialogs.o: src/help_text.h
 
 $(WB)/src/%.o: src/%.c src/*.h core/*.h
 	@mkdir -p $(dir $@)

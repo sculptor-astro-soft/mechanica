@@ -1,0 +1,54 @@
+# Mechanica user guide
+
+## Overview
+
+Mechanica numerically integrates the motion of asteroids and comets under the attraction of the Sun and the planets, into the future or the past, over intervals from decades to thousands of years. It is meant for the study of orbital dynamics: the evolution of the elements, planetary encounters, resonances and the growth of uncertainty. It is not a tool for computing pointing positions.
+
+## New run
+
+**File → New run** prepares an integration in the panel on the right. There you define:
+
+- The **problem**: two bodies (the Sun and the object), three bodies (the Sun, a planet and the object) or N bodies (the Sun and the planets chosen as perturbers).
+- The **objects**: type the number, name or designation and the orbit is downloaded from JPL together with its covariance matrix; an object can also be chosen from the included catalogue, in the Objects tab, which needs no connection.
+- The **clones**: copies of each object on slightly different orbits, generated within the uncertainty of the orbit, which allow its statistical evolution to be studied.
+- The **interval**, the **step** and the **integrator**. The step is proposed automatically and can only be reduced.
+- What is **saved** and how often. Before starting, the program computes the disk space the result will take.
+
+Orbits given at another epoch are brought to the start of the integration before it begins.
+
+## Running
+
+**Run → Integrate** starts the computation in a separate, low-priority process. The window shows the progress, and **Pause** and **Stop** suspend or cancel it. The window can be closed without interrupting the integration; when the program is opened again it is found in the **Runs** list.
+
+## Results
+
+A finished integration can be examined in several views, chosen with keys `1` to `6`:
+
+- **Summary**: the data of the integration and the recorded events.
+- **Plots**: the evolution of the orbital elements over time, for the object and its clones.
+- **Orbits**: an animation of the motion in three dimensions.
+- **Rotating**: the motion seen in a frame that rotates with the planet, useful in the three-body problem, where the Lagrange points are shown.
+- **Resonances**: mean-motion resonances with the planets.
+- **Encounters**: approaches to the planets, collisions and ejections from the system.
+
+Only the views that apply to the type of integration are shown. `/` searches for an object within the results.
+
+## Management
+
+In the **Runs** list, `Delete` removes the selected integration. The available integrators, the algorithms and their bibliographic references are described in **Help → References and algorithms**.
+
+## Command line
+
+Integrations can also be run without a window, from the command line, which allows them to run on a server. The options are described in the program's README file.
+
+## Keys
+
+`P` or `F11` turn full screen on, and `Esc` turns it off or closes the search. `F1` shows the full list of keys.
+
+## Location of files
+
+Integrations are stored in the user's folder: on GNU/Linux and BSD, in `~/.local/share/mechanica`; on Windows, in `%LOCALAPPDATA%\mechanica`. Each integration occupies a folder with its configuration and results.
+
+## Reporting problems
+
+The program is in alpha. Errors or unusual results can be reported to info@sculptor-astro.net or in the GitHub repository, with a description of the problem and the configuration of the integration.

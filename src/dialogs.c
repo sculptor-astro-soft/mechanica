@@ -86,6 +86,10 @@ void mc_keys_dialog(App *a)
 
 static void refs_cb(gpointer p) { mc_refs_dialog(p); }
 
+/* La guía de uso: docs/ayuda/<idioma>.txt, metida en el programa por tools/make_help.sh. */
+#include "help_text.h"
+void mc_help_dialog(App *a) { help_show(GTK_WINDOW(a->win), HELP_DOCS); }
+
 void mc_about_dialog(App *a)
 {
     const AboutText t = { "mechanica", "Mechanica", MC_VERSION,
