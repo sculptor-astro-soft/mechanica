@@ -1,0 +1,54 @@
+# Guía de uso de Mechanica
+
+## Descripción general
+
+Mechanica integra numéricamente el movimiento de asteroides y cometas bajo la atracción del Sol y de los planetas, hacia el futuro o hacia el pasado, durante intervalos de décadas a miles de años. Está orientado al estudio de la dinámica orbital: la evolución de los elementos, los encuentros con planetas, las resonancias y el crecimiento de la incertidumbre. No es una herramienta para calcular posiciones de apuntado.
+
+## Integración nueva
+
+La orden **Archivo → Integración nueva** prepara una integración en el panel de la derecha. En él se definen:
+
+- El **problema**: dos cuerpos (el Sol y el objeto), tres cuerpos (el Sol, un planeta y el objeto) o N cuerpos (el Sol y los planetas elegidos como perturbadores).
+- Los **objetos**: se escribe el número, el nombre o la designación y la órbita se descarga del JPL junto con su matriz de covarianza; también puede elegirse un objeto del catálogo incluido, en la pestaña Objetos, que no requiere conexión.
+- Los **clones**: copias de cada objeto con órbitas levemente distintas, generadas dentro de la incertidumbre de la órbita, que permiten estudiar su evolución estadística.
+- El **intervalo**, el **paso** y el **integrador**. El paso se propone automáticamente y solo puede reducirse.
+- Lo que se **guarda** y con qué frecuencia. Antes de comenzar, el programa calcula el espacio en disco que ocupará el resultado.
+
+Las órbitas que corresponden a otra época se llevan al comienzo de la integración antes de iniciarla.
+
+## Ejecución
+
+**Integración → Integrar** inicia el cálculo en un proceso independiente, de baja prioridad. La ventana muestra el avance, y las órdenes **Pausa** y **Detener** permiten suspenderlo o cancelarlo. La ventana puede cerrarse sin interrumpir la integración; al volver a abrir el programa se encuentra en la lista **Integraciones**.
+
+## Resultados
+
+Una integración terminada puede examinarse en varias vistas, que se eligen con las teclas `1` a `6`:
+
+- **Resumen**: los datos de la integración y los eventos registrados.
+- **Gráficas**: la evolución de los elementos orbitales en el tiempo, para el objeto y sus clones.
+- **Órbitas**: una animación del movimiento en tres dimensiones.
+- **Rotante**: el movimiento visto en un sistema que gira con el planeta, útil en el problema de tres cuerpos, donde se muestran los puntos de Lagrange.
+- **Resonancias**: las resonancias de movimiento medio con los planetas.
+- **Encuentros**: los acercamientos a los planetas, los choques y las expulsiones del sistema.
+
+Solo aparecen las vistas que corresponden al tipo de integración. La tecla `/` busca un objeto dentro de los resultados.
+
+## Administración
+
+En la lista **Integraciones**, la tecla `Supr` elimina la integración seleccionada. Los integradores disponibles, los algoritmos y sus referencias bibliográficas se describen en **Ayuda → Referencias y algoritmos**.
+
+## Línea de comandos
+
+Las integraciones también pueden ejecutarse sin ventana, desde la línea de comandos, lo que permite correrlas en un servidor. Las opciones se describen en el archivo README del programa.
+
+## Teclas
+
+`P` o `F11` activan la pantalla completa, y `Esc` la desactiva o cierra la búsqueda. La tecla `F1` muestra la lista completa de teclas.
+
+## Ubicación de los archivos
+
+Las integraciones se guardan en la carpeta del usuario: en GNU/Linux y BSD, en `~/.local/share/mechanica`; en Windows, en `%LOCALAPPDATA%\mechanica`. Cada integración ocupa una carpeta con su configuración y sus resultados.
+
+## Comunicación de errores
+
+El programa se encuentra en versión alfa. Los errores o resultados anómalos pueden comunicarse a info@sculptor-astro.net o en el repositorio de GitHub, con una descripción del problema y la configuración de la integración.
